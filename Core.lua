@@ -9,7 +9,7 @@
 
 local ADDON, ns = ...
 local L = ns.L
-ns.VERSION = "0.9.17"
+ns.VERSION = "0.9.18"
 -- the commit a zip was built from: git fills it in when it packs the zip (export-subst)
 local build = "$Format:%h$"
 ns.BUILD = build:find("^%$") == nil and build ~= "" and build or nil
@@ -45,6 +45,7 @@ local DEFAULTS = {
   oomOutAt   = 0.05,
   fullTimer  = true,    -- "~27 s" to full mana next to the regen, out of combat (0.9.7)
   fullTimerCombat = false, -- the same in a fight, as an estimate (0.9.15, asked for by a player)
+  barMarks   = "all",   -- marks on the bar: all / main (one per icon) / potions / none (0.9.18)
   drinkHint  = false,   -- "Drink" under the regen out of combat while the mana is low (0.9.17)
   drinkAt    = 0.5,     -- ... at or below this share of the mana
   showNews   = true,    -- a short "what's new" window after an update (0.9.17)
@@ -2559,10 +2560,14 @@ local function UpdateBar(maxMana)
   local vertical = db.vertical and true or false
   local len = (vertical and bar:GetHeight() or bar:GetWidth()) or 0
   local thick = db.barThickness or 14
+  -- which marks (0.9.18): "main" keeps one mark per icon (no thin marks of stronger potions),
+  -- "potions" only the potion group's, "none" none at all
+  local marks = db.barMarks or "all"
   for i, group in ipairs(ns.GROUPS) do
     local ticks = bar.ticks[i]
     local used = 0
-    if db.showIcons ~= false and db.enabled[group.key] and ns.ForMyClass(group) then
+    if db.showIcons ~= false and db.enabled[group.key] and ns.ForMyClass(group)
+      and marks ~= "none" and (marks ~= "potions" or group.key == "potion") then
       if group.spells then
         -- one mark per spell icon that can light up now (ready, switched on); a spell on
         -- cooldown has no mark. The unlocked frame marks every spell it previews.
@@ -2580,7 +2585,7 @@ local function UpdateBar(maxMana)
         local c = BandCandidates(i)
         for k = #c, 1, -1 do
           local thr = Threshold(c[k].it, maxMana)
-          if thr > 0 and thr < 1 then
+          if thr > 0 and thr < 1 and (used == 0 or marks ~= "main") then
             used = used + 1
             PlaceTick(ticks[used], thr, len, thick, used == 1, vertical)
           end
@@ -2747,6 +2752,7 @@ local function SelfTestSteps()
   add("cdShow", 0, 30)
   add("runeMargin", 0, 0.6)
   add("drinkAt", 0.1, 0.9)
+  add("barMarks", "all", "main", "potions", "none")
   steps[#steps + 1] = { { "regenText", true }, { "drinkHint", true }, { "drinkAt", 0.9 } }
   -- a few settings that work together
   steps[#steps + 1] = { { "vertical", true }, { "barSide", "left" }, { "barStyle", "markers" } }

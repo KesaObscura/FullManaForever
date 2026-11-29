@@ -3473,3 +3473,36 @@ test("0.9.17: \"what's new\" window once after an update to a version with news,
   M.state.combat = false; M.Fire("PLAYER_REGEN_ENABLED")
   ok(shown(), "news window not shown after the fight")
 end)
+
+-- 0.9.18 ------------------------------------------------------------------------------------
+
+test("0.9.18: marks on the bar: all, one per icon, potions only, none", function()
+  -- two potions: a thick mark where the icon lights up and a thin one for the stronger potion
+  local ns = M.load(nil, { bags = { [3385] = 2, [2455] = 2 }, class = "MAGE" })
+  spellApis({ 12051 })
+  ns.Spells.Rebuild()
+  M.state.manaPct = 0.95
+  local b = bar(ns)
+  local function count(slot)
+    local n = 0
+    for _, t in ipairs(b.ticks[slot]) do if t.front.shown then n = n + 1 end end
+    return n
+  end
+  local potion, spell
+  for i, g in ipairs(ns.GROUPS) do
+    if g.key == "potion" then potion = i elseif g.spells then spell = i end
+  end
+  M.tick()
+  local allPotion, allSpell = count(potion), count(spell)
+  ok(allPotion >= 2, "no thin mark to test with: " .. allPotion)
+  ok(allSpell >= 1, "no spell mark to test with")
+  ns.db.barMarks = "main"; ns.Layout(true); M.tick()
+  eq(count(potion), 1, "one per icon: thin marks still shown")
+  eq(count(spell), allSpell, "one per icon: spell marks lost")
+  ns.db.barMarks = "potions"; ns.Layout(true); M.tick()
+  eq(count(potion), allPotion, "potions only: potion marks lost")
+  eq(count(spell), 0, "potions only: spell marks shown")
+  ns.db.barMarks = "none"; ns.Layout(true); M.tick()
+  eq(count(potion) + count(spell), 0, "none: marks shown")
+  noSpellApis()
+end)

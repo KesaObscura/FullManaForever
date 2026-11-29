@@ -5,6 +5,13 @@ local _, ns = ...
 local strings = {}
 
 strings.enUS = {
+  optMarks = "Marks on the bar",
+  tipMarks = "Which marks the bar shows. All: a thick mark where an icon lights up and thin ones where a stronger potion becomes the best fit. One per icon: only the thick marks. Potions only: only the mana potions' marks. None: the bar without marks.",
+  marksAll = "All",
+  marksMain = "One per icon",
+  marksPotions = "Potions only",
+  marksNone = "None",
+  news0918a = "Marks on the bar: show all of them, one per icon, only the potions' or none (Mana bar section of the settings).",
   drinkHint = "Drink",
   optDrinkHint = "\"Drink\" between fights",
   tipDrinkHint = "Out of combat, \"Drink\" shows under the regen while your mana is at or below the mark below and you are not drinking. It goes away as soon as you drink or your mana is above the mark.",
@@ -296,6 +303,13 @@ strings.enUS = {
 }
 
 strings.deDE = {
+  optMarks = "Marken auf der Leiste",
+  tipMarks = "Welche Marken die Leiste zeigt. Alle: eine dicke Marke, wo ein Symbol aufleuchtet, und dünne, wo ein stärkerer Trank am besten passt. Eine pro Symbol: nur die dicken Marken. Nur Tränke: nur die Marken der Manatränke. Keine: die Leiste ohne Marken.",
+  marksAll = "Alle",
+  marksMain = "Eine pro Symbol",
+  marksPotions = "Nur Tränke",
+  marksNone = "Keine",
+  news0918a = "Marken auf der Leiste: alle, eine pro Symbol, nur die der Tränke oder keine (Abschnitt Manaleiste in den Einstellungen).",
   drinkHint = "Trinken",
   optDrinkHint = "„Trinken“ zwischen Kämpfen",
   tipDrinkHint = "Außerhalb des Kampfes steht „Trinken“ unter der Regeneration, solange dein Mana auf oder unter der Marke darunter ist und du nicht trinkst. Es verschwindet, sobald du trinkst oder dein Mana über der Marke ist.",
@@ -587,6 +601,13 @@ strings.deDE = {
 }
 
 strings.ruRU = {
+  optMarks = "Отметки на полосе",
+  tipMarks = "Какие отметки показывает полоса. Все: толстая там, где загорается иконка, и тонкие там, где лучше подходит зелье сильнее. По одной на иконку: только толстые. Только зелья: только отметки зелий маны. Нет: полоса без отметок.",
+  marksAll = "Все",
+  marksMain = "По одной на иконку",
+  marksPotions = "Только зелья",
+  marksNone = "Нет",
+  news0918a = "Отметки на полосе: все, по одной на иконку, только зелья или никаких (раздел «Полоса маны» в настройках).",
   drinkHint = "Попей",
   optDrinkHint = "«Попей» между боями",
   tipDrinkHint = "Вне боя под регеном появляется «Попей», пока мана не выше отметки ниже и ты не пьёшь. Пропадает, как только начнёшь пить или мана станет выше отметки.",
@@ -878,6 +899,13 @@ strings.ruRU = {
 }
 
 strings.esES = {
+  optMarks = "Marcas en la barra",
+  tipMarks = "Qué marcas muestra la barra. Todas: una marca gruesa donde se ilumina un icono y finas donde una poción más fuerte encaja mejor. Una por icono: solo las gruesas. Solo pociones: solo las de las pociones de maná. Ninguna: la barra sin marcas.",
+  marksAll = "Todas",
+  marksMain = "Una por icono",
+  marksPotions = "Solo pociones",
+  marksNone = "Ninguna",
+  news0918a = "Marcas en la barra: todas, una por icono, solo las de pociones o ninguna (sección Barra de maná de los ajustes).",
   drinkHint = "Bebe",
   optDrinkHint = "«Bebe» entre combates",
   tipDrinkHint = "Fuera de combate, «Bebe» aparece bajo la regeneración mientras tu maná está en la marca de abajo o por debajo y no estás bebiendo. Desaparece en cuanto bebes o tu maná supera la marca.",
@@ -1175,6 +1203,13 @@ strings.esMX = setmetatable({
 }, { __index = strings.esES })
 
 strings.frFR = {
+  optMarks = "Repères sur la barre",
+  tipMarks = "Quels repères la barre affiche. Tous : un repère épais où une icône s'allume et des fins où une potion plus forte convient mieux. Un par icône : seulement les épais. Potions seulement : seulement ceux des potions de mana. Aucun : la barre sans repères.",
+  marksAll = "Tous",
+  marksMain = "Un par icône",
+  marksPotions = "Potions seulement",
+  marksNone = "Aucun",
+  news0918a = "Repères sur la barre : tous, un par icône, ceux des potions seulement ou aucun (section Barre de mana des réglages).",
   drinkHint = "Bois",
   optDrinkHint = "« Bois » entre les combats",
   tipDrinkHint = "Hors combat, « Bois » s'affiche sous la régénération tant que ton mana est au seuil ci-dessous ou en dessous et que tu ne bois pas. Il disparaît dès que tu bois ou que ton mana dépasse le seuil.",
@@ -1466,6 +1501,13 @@ strings.frFR = {
 }
 
 strings.ptBR = {
+  optMarks = "Marcas na barra",
+  tipMarks = "Quais marcas a barra mostra. Todas: uma marca grossa onde um ícone acende e finas onde uma poção mais forte encaixa melhor. Uma por ícone: só as grossas. Só poções: só as das poções de mana. Nenhuma: a barra sem marcas.",
+  marksAll = "Todas",
+  marksMain = "Uma por ícone",
+  marksPotions = "Só poções",
+  marksNone = "Nenhuma",
+  news0918a = "Marcas na barra: todas, uma por ícone, só as das poções ou nenhuma (seção Barra de mana das configurações).",
   drinkHint = "Beba",
   optDrinkHint = "\"Beba\" entre lutas",
   tipDrinkHint = "Fora de combate, \"Beba\" aparece sob a regeneração enquanto sua mana está na marca abaixo ou menos e você não está bebendo. Some assim que você bebe ou a mana passa da marca.",
@@ -1757,6 +1799,13 @@ strings.ptBR = {
 }
 
 strings.koKR = {
+  optMarks = "바의 표시선",
+  tipMarks = "바에 어떤 표시선을 보일지 정합니다. 전부: 아이콘이 켜지는 곳에 굵은 선, 더 강한 물약이 더 잘 맞는 곳에 가는 선. 아이콘당 하나: 굵은 선만. 물약만: 마나 물약의 선만. 없음: 표시선 없는 바.",
+  marksAll = "전부",
+  marksMain = "아이콘당 하나",
+  marksPotions = "물약만",
+  marksNone = "없음",
+  news0918a = "바의 표시선: 전부, 아이콘당 하나, 물약만 또는 없음 (설정의 마나 바 항목).",
   drinkHint = "마시기",
   optDrinkHint = "전투 사이 \"마시기\"",
   tipDrinkHint = "전투 밖에서 마나가 아래 기준 이하이고 마시고 있지 않으면 마나 회복 아래에 \"마시기\"가 표시됩니다. 마시기 시작하거나 마나가 기준보다 많아지면 사라집니다.",
@@ -2048,6 +2097,13 @@ strings.koKR = {
 }
 
 strings.zhCN = {
+  optMarks = "法力条上的标记",
+  tipMarks = "法力条显示哪些标记。全部：图标亮起处一条粗线，更强药水更合适处为细线。每个图标一条：只有粗线。仅药水：只有法力药水的标记。无：不显示标记。",
+  marksAll = "全部",
+  marksMain = "每个图标一条",
+  marksPotions = "仅药水",
+  marksNone = "无",
+  news0918a = "法力条上的标记：全部、每个图标一条、仅药水或无（设置中的“法力条”部分）。",
   drinkHint = "喝水",
   optDrinkHint = "战斗间隙提示“喝水”",
   tipDrinkHint = "脱离战斗时，只要法力不高于下面的标记且你没有在喝水，回复下方就会显示“喝水”。开始喝水或法力高于标记后立即消失。",
@@ -2339,6 +2395,13 @@ strings.zhCN = {
 }
 
 strings.zhTW = {
+  optMarks = "法力條上的標記",
+  tipMarks = "法力條顯示哪些標記。全部：圖示亮起處一條粗線，更強藥水更合適處為細線。每個圖示一條：只有粗線。僅藥水：只有法力藥水的標記。無：不顯示標記。",
+  marksAll = "全部",
+  marksMain = "每個圖示一條",
+  marksPotions = "僅藥水",
+  marksNone = "無",
+  news0918a = "法力條上的標記：全部、每個圖示一條、僅藥水或無（設定中的「法力條」部分）。",
   drinkHint = "喝水",
   optDrinkHint = "戰鬥間隙提示「喝水」",
   tipDrinkHint = "脫離戰鬥時，只要法力不高於下面的標記且你沒有在喝水，回復下方就會顯示「喝水」。開始喝水或法力高於標記後立即消失。",
