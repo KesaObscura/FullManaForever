@@ -3250,7 +3250,13 @@ boot:SetScript("OnEvent", function(self, event, arg1)
       -- also after a new test build of the same version
       Print(L.loaded, ns.VersionText())
       -- a new version (not a new build of the same one) may bring a short "what's new" window
-      if acct.seenVersion ~= ns.VERSION and ns.ShowNews then pcall(ns.ShowNews, ns.VERSION) end
+      -- (a few seconds after the login: the game closes open windows when the loading screen ends)
+      if acct.seenVersion ~= ns.VERSION and ns.ShowNews then
+        C_Timer.After(5, function()
+          local okN, errN = pcall(ns.ShowNews, ns.VERSION)
+          if not okN then Debug("news", tostring(errN)) end
+        end)
+      end
     end
     acct.seenVersion, acct.seenBuild = ns.VERSION, ns.BUILD
   end
