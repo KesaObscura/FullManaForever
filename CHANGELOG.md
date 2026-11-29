@@ -1,5 +1,10 @@
 # Changelog
 
+**Full Mana Forever 0.9.18**
+
+Asked for in the comments:
+- **Marks on the bar** (new list under *Mana bar*): *All* (as before), *One per icon* (only the thick marks, no thin ones for stronger potions), *Potions only* or *None*. Fewer marks over your unit frame with *Only markers*
+
 **Full Mana Forever 0.9.17**
 
 Also new:

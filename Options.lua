@@ -690,6 +690,13 @@ Build = function()
     if v == "markers" then db.barStyle = "markers" else db.barStyle, db.barBorder = "full", v ~= "plain" end
     ns.Layout(true); ns.RefreshOptions()
   end, L.tipBarMarkers)
+  -- which marks the bar shows (0.9.18): fewer marks over a unit frame
+  local markText = { all = L.marksAll, main = L.marksMain, potions = L.marksPotions, none = L.marksNone }
+  local marksLabel, marksDD = LabeledDD(L.optMarks, PAD + 30, {
+    { value = "all", text = markText.all }, { value = "main", text = markText.main },
+    { value = "potions", text = markText.potions }, { value = "none", text = markText.none },
+  }, function() return markText[db.barMarks or "all"] or markText.all end,
+  function(v) db.barMarks = v; ns.Layout(true); ns.RefreshOptions() end, L.tipMarks)
   local colorEntries = {}
   for _, bc in ipairs(ns.BAR_COLORS) do
     colorEntries[#colorEntries + 1] = { value = bc.key, text = L["col_" .. bc.key] }
@@ -749,6 +756,7 @@ Build = function()
   c.Row(blen.label, PAD + 30, 32)
   -- the bar's own look only matters while it is on
   ActiveIf(function() return db.showBar end, styleLabel, styleDD, bpLabel, bp, thick, blen)
+  ActiveIf(function() return db.showBar and db.showIcons ~= false end, marksLabel, marksDD)
   -- "Only markers" draws no fill: its colour has nothing to colour (0.9.1)
   ActiveIf(function() return db.showBar and db.barStyle ~= "markers" end, colLabel, colDD)
   -- the three texts: each has its own switch and text size and also shows without the bar
@@ -1450,6 +1458,7 @@ end
 ------------------------------------------------------------------------
 -- version -> locale keys of its lines (one to three); the newest first
 ns.NEWS = {
+  ["0.9.18"] = { "news0918a" },
   ["0.9.17"] = { "news0917a", "news0917b" },
 }
 local nwin
