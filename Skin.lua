@@ -11,7 +11,7 @@ Skin.ACCENT = { 0.30, 0.55, 1.00 }      -- this addon's colour: line under the t
 Skin.LOGO = "Interface\\AddOns\\FullManaForever\\icon" -- this addon's logo in the round corner
 Skin.GOLD = { 1.00, 0.82, 0.00 }        -- labels, like the game's settings
 Skin.WHITE = { 0.92, 0.92, 0.92 }       -- values
-Skin.GREY = { 0.50, 0.50, 0.50 }        -- greyed out
+Skin.GREY = { 0.60, 0.60, 0.62 }        -- greyed out (lighter since 0.9.19: easier to read)
 Skin.BG = { 0.065, 0.06, 0.055 }        -- window background, warm dark like the game's windows
 Skin.EDGE = { 0.42, 0.35, 0.22 }        -- thin bronze edges (fields, lists, fallback frame)
 
