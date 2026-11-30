@@ -188,7 +188,7 @@ end
 -- x = where the label starts (the caller places it there). o: step, lo, hi, fmt, tip,
 -- next(v, dir) for steppers that do not simply add a step (bar length).
 local function Stepper(parent, x, text, get, set, o)
-  local s = { x = x }
+  local s = { x = x, title = o.title or text }
   -- "Spells at mana <=" ends in a sign already: no colon after it
   s.label = Label(parent, (text == "" or text:sub(-1) == "=") and text or (text .. ":"))
   -- "◄ [value] ►": the value sits in a field, so it reads as something you can type into
@@ -629,18 +629,18 @@ Build = function()
   local unlockCb = Check(col, L.optUnlock, function() return not db.locked end,
     function(v) db.locked = not v; ns.ApplyLock() end, L.tipUnlock)
   c.Row(unlockCb)
-  -- mana numbers, rule seconds and regen: each can be dragged on its own, only while unlocked
-  local freeCb = Check(col, L.optTextFree, function() return db.textFree end,
-    function(v) db.textFree = v; ns.PositionBar(); ns.ApplyLock() end, L.tipTextFree,
-    function() return not db.locked end)
-  -- always one row under unlock, in every language (side by side only where it fitted, the
-  -- layout jumped when the language changed)
-  c.Row(freeCb, PAD + 26) -- a sub-setting of unlock: indented like "Whole seconds"
-  -- the bar apart from the icons, dragged on its own while unlocked; next to "Move texts
-  -- freely" (owner, 21 Oct: both are about placing)
-  c.Row(Check(col, L.optBarFree, function() return db.barFree end,
-    function(v) ns.FreeBar(v) end, L.tipBarFree,
-    function() return not db.locked and db.showBar end), PAD + 26)
+  -- mana numbers, rule seconds and regen: each can be dragged on its own, only while unlocked.
+  -- Both rows show only while the frame is unlocked (0.9.19: the window had grown too tall;
+  -- unlocking rebuilds the window)
+  if not db.locked then
+    local freeCb = Check(col, L.optTextFree, function() return db.textFree end,
+      function(v) db.textFree = v; ns.PositionBar(); ns.ApplyLock() end, L.tipTextFree)
+    c.Row(freeCb, PAD + 26) -- a sub-setting of unlock: indented like "Whole seconds"
+    -- the bar apart from the icons, dragged on its own while unlocked (owner, 21 Oct)
+    c.Row(Check(col, L.optBarFree, function() return db.barFree end,
+      function(v) ns.FreeBar(v) end, L.tipBarFree,
+      function() return db.showBar end), PAD + 26)
+  end
   -- above unit frames of other addons (HIGH strata)
   c.Row(Check(col, L.optOnTop, function() return db.onTop end,
     function(v) db.onTop = v; ns.PositionBar() end, L.tipOnTop))
@@ -762,10 +762,18 @@ Build = function()
   -- the three texts: each has its own switch and text size and also shows without the bar
   -- (the size on its own row below: long names would run into the value)
   local function pct(v) return ("%d%%"):format(math.floor(v * 100 + 0.5)) end
-  local function SizeStepper(key)
-    local st = Stepper(col, PAD + 30, L.optTextSize, function() return db[key] or 1 end,
-      function(v) db[key] = v; ns.Layout(true) end, { step = 0.1, lo = 0.6, hi = 2.0, fmt = pct, tip = L.tipTextSize, scale = 100 })
-    c.Row(st.label, PAD + 30, 28)
+  -- inline: on the row of the text's own switch (0.9.19), the size steppers stay in the column
+  local function SizeStepper(key, inline)
+    local st = Stepper(col, PAD + 30, inline and "" or L.optTextSize, function() return db[key] or 1 end,
+      function(v) db[key] = v; ns.Layout(true) end, { step = 0.1, lo = 0.6, hi = 2.0, fmt = pct,
+        tip = L.tipTextSize, scale = 100, title = L.optTextSize })
+    if inline then
+      -- as high as the switch (24) and on its top line: the arrows sit on the switch's middle
+      st.label:SetHeight(24)
+      st.label:SetPoint("TOPLEFT", col, "TOPLEFT", PAD + 30, inline)
+    else
+      c.Row(st.label, PAD + 30, 28)
+    end
     return st
   end
   -- mana numbers like the game's "Status Text": number, percentage or both
@@ -783,6 +791,7 @@ Build = function()
     ns.RefreshOptions()
   end, L.tipManaText)
   ActiveIf(function() return db.manaTextOn end, SizeStepper("manaScale"))
+  local fsrY = c.y
   c.Row(Check(col, L.optFsr, function() return db.fsr end,
     function(v) db.fsr = v; ns.Layout(true) end, L.tipFsr), PAD, 26)
   -- the seconds: off (the strip alone shows the rule, 0.9.0), whole or tenths; one list since
@@ -800,10 +809,11 @@ Build = function()
     ns.Layout(true); ns.RefreshOptions()
   end, L.tipFsrNum)
   ActiveIf(function() return db.fsr end, secLabel, secDD)
-  ActiveIf(function() return db.fsr and db.fsrNum ~= false end, SizeStepper("fsrScale"))
+  ActiveIf(function() return db.fsr and db.fsrNum ~= false end, SizeStepper("fsrScale", fsrY))
+  local regenY = c.y
   c.Row(Check(col, L.optRegen, function() return db.regenText end,
     function(v) db.regenText = v; ns.PlacePlus() end, L.tipRegen), PAD, 26)
-  ActiveIf(function() return db.regenText end, SizeStepper("regenScale"))
+  ActiveIf(function() return db.regenText end, SizeStepper("regenScale", regenY))
   -- the blessing's and totem's "+" next to the regen in a fight; off: the plain number (0.9.15,
   -- asked for by a player)
   c.Row(Check(col, L.optRegenPlus, function() return db.regenPlus ~= false end,
@@ -1148,6 +1158,15 @@ function ns.RefreshOptions()
   PlaceGroups()
 end
 
+-- the frame was locked or unlocked: the rows that only matter while unlocked come and go (0.9.19)
+local lastLocked
+function ns.OptionsLockChanged()
+  local locked = ns.db and ns.db.locked and true or false
+  if locked == lastLocked then return end
+  lastLocked = locked
+  if win and win:IsShown() then Rebuild() elseif win then stale = true end
+end
+
 function ns.ToggleOptions(forceShow)
   if not win then Build() end
   if forceShow or not win:IsShown() then
@@ -1458,6 +1477,7 @@ end
 ------------------------------------------------------------------------
 -- version -> locale keys of its lines (one to three); the newest first
 ns.NEWS = {
+  ["0.9.19"] = { "news0919a" },
   ["0.9.18"] = { "news0918a" },
   ["0.9.17"] = { "news0917a", "news0917b" },
 }

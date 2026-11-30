@@ -261,7 +261,7 @@ test("options: text size of the mana numbers, the rule's seconds and the regen c
   eq(b.manaBox.scale, 1); eq(b.fsrBox.scale, 1.3, "seconds 130 % by default (0.9.1)"); eq(b.regenBox.scale, 1)
   local sizes = {}
   for _, w in ipairs(M.upvalue(ns.RefreshOptions, "widgets")) do
-    if w.minus and w.label and w.label.text == ns.L.optTextSize .. ":" then sizes[#sizes + 1] = w end
+    if w.minus and w.label and w.title == ns.L.optTextSize then sizes[#sizes + 1] = w end
   end
   eq(#sizes, 3, "size steppers")
   sizes[1].plus.scripts.OnClick(sizes[1].plus)
@@ -327,7 +327,7 @@ test("options: switching a group off shortens the auto bar at once", function()
 end)
 
 test("options: regen settings stay when the bar is off; the free regen text can be switched on", function()
-  local ns = M.load({ showBar = false })
+  local ns = M.load({ showBar = false, locked = false })
   ns.ToggleOptions(true)
   local regenCb, freeCb
   for _, w in ipairs(M.upvalue(ns.RefreshOptions, "widgets")) do
@@ -348,16 +348,24 @@ test("options: 'Move texts freely' sits under unlock and only works while unlock
   local ns = M.load(nil)
   ns.ToggleOptions(true)
   local unlockCb, freeCb, reset, resetSize
-  for _, w in ipairs(M.upvalue(ns.RefreshOptions, "widgets")) do
-    if w.label and w.label.text == ns.L.optUnlock then unlockCb = w end
-    if w.label and w.label.text == ns.L.optTextFree then freeCb = w end
+  local function find()
+    unlockCb, freeCb = nil, nil
+    for _, w in ipairs(M.upvalue(ns.RefreshOptions, "widgets")) do
+      if w.label and w.label.text == ns.L.optUnlock then unlockCb = w end
+      if w.label and w.label.text == ns.L.optTextFree then freeCb = w end
+    end
   end
-  ok(unlockCb and freeCb, "unlock or free text switch missing")
-  ok(freeCb.points[1][5] > -120, "free text switch not near the top")
-  ok(not freeCb:IsEnabled(), "free text switch usable while locked")
+  find()
+  ok(unlockCb, "unlock switch missing")
+  ok(not freeCb, "free text switch shown while locked (0.9.19: only while unlocked)")
   unlockCb:SetChecked(true); unlockCb.scripts.OnClick(unlockCb)
   eq(ns.db.locked, false)
-  ok(freeCb:IsEnabled(), "free text switch greyed out while unlocked")
+  find()
+  ok(freeCb and freeCb:IsEnabled(), "free text switch missing or greyed out while unlocked")
+  ok(freeCb.points[1][5] > -120, "free text switch not near the top")
+  unlockCb:SetChecked(false); unlockCb.scripts.OnClick(unlockCb)
+  find()
+  ok(not freeCb, "free text switch still shown after locking")
   for _, f in ipairs(M.all) do
     if f.kind == "Button" and f.text == ns.L.optReset then reset = f end
     if f.kind == "Button" and f.text == ns.L.optResetSize then resetSize = f end
@@ -370,8 +378,7 @@ test("options: 'Move texts freely' sits under unlock and only works while unlock
   eq(rp[4] + reset.w + 8, sp[4], "gap between the reset buttons")
   -- 0.9.9: in the footer under the right column, as wide as that column's content
   eq(sp[4] + resetSize.w, 880 - (rp[4] - 440), "reset buttons do not fill the row")
-  eq(freeCb.points[1][4], unlockCb.points[1][4] + 26, "free text switch not indented under unlock")
-  ok(freeCb.points[1][5] < unlockCb.points[1][5] and rp[5] < freeCb.points[1][5], "order: unlock, free texts, resets")
+  ok(rp[5] < unlockCb.points[1][5], "order: unlock above the resets")
 end)
 
 
@@ -405,7 +412,7 @@ test("options: settings of a switched-off part stay in place, greyed out", funct
   for _, w in ipairs(M.upvalue(ns.RefreshOptions, "widgets")) do
     if w.entries and w.entries[1] and w.entries[1].value == "below" then barDD = w end
     if w.entries and w.entries[2] and w.entries[2].value == "number" then manaDD = w end
-    if w.minus and w.label and w.label.text == ns.L.optTextSize .. ":" then sizes[#sizes + 1] = w end
+    if w.minus and w.label and w.title == ns.L.optTextSize then sizes[#sizes + 1] = w end
   end
   ok(barDD and barDD.shown, "bar position hidden instead of greyed out")
   ok(not barDD:IsEnabled(), "bar position usable with the bar off")
@@ -413,7 +420,7 @@ test("options: settings of a switched-off part stay in place, greyed out", funct
   ok(not sizes[1].plus:IsEnabled() and not sizes[1].minus:IsEnabled(), "mana size usable while off")
   ok(not sizes[2].plus:IsEnabled(), "rule size usable while off")
   ok(sizes[3].plus:IsEnabled(), "regen size greyed out although the regen is on")
-  eq(sizes[1].label.color[1], 0.5, "label of a switched-off size not grey")
+  eq(sizes[1].label.color[1], 0.6, "label of a switched-off size not grey")
   ns.db.showBar, ns.db.manaTextOn = true, true
   ns.RefreshOptions()
   ok(barDD:IsEnabled(), "settings stay grey after switching on")
@@ -517,7 +524,7 @@ end)
 
 test("options: 'Move texts freely' is one row under unlock in every language", function()
   for _, lang in ipairs({ "enUS", "deDE", "ruRU", "esES", "frFR", "ptBR", "koKR", "zhCN", "zhTW" }) do
-    local ns = M.load({ language = lang })
+    local ns = M.load({ language = lang, locked = false })
     ns.ToggleOptions(true)
     local unlockCb, freeCb
     for _, w in ipairs(M.upvalue(ns.RefreshOptions, "widgets")) do
@@ -641,4 +648,26 @@ test("0.9.6: a click on a stepper's value lets you type it (exact, within limits
   -- a greyed-out stepper cannot be typed into either
   ns.db.showBar = false; ns.RefreshOptions()
   ok(not thick.valueBtn:IsEnabled(), "typing into a greyed-out setting")
+end)
+
+
+test("0.9.19: the rule's and the regen's text size sit on the row of their own switch", function()
+  local ns = M.load(nil)
+  ns.ToggleOptions(true)
+  local rows = {}
+  for _, w in ipairs(M.upvalue(ns.RefreshOptions, "widgets")) do
+    if w.label and (w.label.text == ns.L.optFsr or w.label.text == ns.L.optRegen) and w.GetChecked then
+      rows[w.label.text] = w.points[1][5]
+    end
+  end
+  local inline = 0
+  for _, w in ipairs(M.upvalue(ns.RefreshOptions, "widgets")) do
+    if w.title == ns.L.optTextSize and w.label.text == "" then
+      local y = w.label.points[#w.label.points][5]
+      eq(w.label.h, 24, "inline size not as high as its switch")
+      ok(y == rows[ns.L.optFsr] or y == rows[ns.L.optRegen], "size stepper not on a switch row: " .. tostring(y))
+      inline = inline + 1
+    end
+  end
+  eq(inline, 2, "inline size steppers")
 end)

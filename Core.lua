@@ -9,7 +9,7 @@
 
 local ADDON, ns = ...
 local L = ns.L
-ns.VERSION = "0.9.18"
+ns.VERSION = "0.9.19"
 -- the commit a zip was built from: git fills it in when it packs the zip (export-subst)
 local build = "$Format:%h$"
 ns.BUILD = build:find("^%$") == nil and build ~= "" and build or nil
@@ -1667,6 +1667,7 @@ function ns.ApplyLock()
     bar:EnableMouse(unlocked)
     bar.dragBg:SetShown(unlocked and db.barFree and true or false)
   end
+  if ns.OptionsLockChanged then ns.OptionsLockChanged() end
 end
 
 function ns.OnLanguageChanged()
