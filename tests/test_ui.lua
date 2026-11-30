@@ -663,7 +663,8 @@ test("0.9.19: the rule's and the regen's text size sit on the row of their own s
   local inline = 0
   for _, w in ipairs(M.upvalue(ns.RefreshOptions, "widgets")) do
     if w.title == ns.L.optTextSize and w.label.text == "" then
-      local y = w.label.points[#w.label.points][5] - 2
+      local y = w.label.points[#w.label.points][5]
+      eq(w.label.h, 24, "inline size not as high as its switch")
       ok(y == rows[ns.L.optFsr] or y == rows[ns.L.optRegen], "size stepper not on a switch row: " .. tostring(y))
       inline = inline + 1
     end

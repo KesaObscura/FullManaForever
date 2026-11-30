@@ -768,7 +768,9 @@ Build = function()
       function(v) db[key] = v; ns.Layout(true) end, { step = 0.1, lo = 0.6, hi = 2.0, fmt = pct,
         tip = L.tipTextSize, scale = 100, title = L.optTextSize })
     if inline then
-      st.label:SetPoint("TOPLEFT", col, "TOPLEFT", PAD + 30, inline + 2)
+      -- as high as the switch (24) and on its top line: the arrows sit on the switch's middle
+      st.label:SetHeight(24)
+      st.label:SetPoint("TOPLEFT", col, "TOPLEFT", PAD + 30, inline)
     else
       c.Row(st.label, PAD + 30, 28)
     end
