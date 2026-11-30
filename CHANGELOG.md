@@ -2,7 +2,7 @@
 
 **Full Mana Forever 0.9.19**
 
-- **A shorter settings window:** *Move texts freely* and *Move the bar separately* show only while the frame is unlocked; the text size of the five-second rule and of the regen sits on the row of their own switch. The window is easier to read and no longer shrinks on a 1080p screen
+- **A shorter settings window:** *Move texts freely* and *Move the bar separately* show only while the frame is unlocked; the text size of the five-second rule and of the regen sits on the row of their own switch. The window is shorter and easier to read
 - Greyed-out settings are easier to read; in English *Mana to chat* is now *Warn my group* and the new list is called *Markers on the bar*
 
 **Full Mana Forever 0.9.18**
