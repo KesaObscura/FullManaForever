@@ -105,7 +105,10 @@ local function Print(msg, ...)
 end
 ns.Print = Print
 
+local loggedOnce = {}
 local function Debug(key, msg)
+  -- into a running /fmf log once per key and session (0.9.20: what happens in raids)
+  if not loggedOnce[key] and ns.DiagLog then loggedOnce[key] = true; ns.DiagLog("debug " .. key .. ": " .. msg) end
   if acct and acct.debug and not warned["d:" .. key] then
     warned["d:" .. key] = true
     Print("|cffff9900debug|r " .. msg)
@@ -892,13 +895,8 @@ local function ChatLocked()
   if RA then
     local T = Enum and Enum.AddOnRestrictionType
     local ok, st = pcall(RA, T and T.Chat or 5)
-    if not ok or IsSecret(st) then return true end -- unknown: better silent than blocked
+    if not ok or IsSecret(st) then return true end -- the game's answer unreadable: silent
     if type(st) == "number" and st > 0 then return true end
-  end
-  -- boss fights restrict the chat for addons: nothing is sent there (1.0 review)
-  if IsEncounterInProgress then
-    local ok, v = pcall(IsEncounterInProgress)
-    if not ok or IsSecret(v) or v then return true end
   end
   return false
 end
@@ -908,7 +906,7 @@ local function OomChannel(mode)
   local okR, raid = pcall(IsInRaid)
   local okG, group = pcall(IsInGroup)
   if not okR or not okG or IsSecret(raid) or IsSecret(group) then return nil end
-  if InBattleground() then return nil end -- battleground groups use another channel: silent
+  if InBattleground() then return nil end -- battlegrounds: not tested, nothing is sent
   if mode == "raid" then return raid and "RAID" or nil end
   if mode == "party" then return (raid or group) and "PARTY" or nil end
   if raid then return "RAID" end
@@ -1056,7 +1054,8 @@ local lowLast
 local function OomSend(text, channel)
   local send = (C_ChatInfo and C_ChatInfo.SendChatMessage) or SendChatMessage
   if not send then return false end
-  local ok = pcall(send, text, channel)
+  local ok, err = pcall(send, text, channel)
+  if ns.DiagLog then ns.DiagLog(("warn sent to %s: %s%s"):format(channel, ok and "ok" or "error ", ok and "" or tostring(err))) end
   if not ok and not oomToldBlocked then Print(L.oomBlocked); oomToldBlocked = true end
   return ok
 end
@@ -1071,6 +1070,7 @@ function ns.AnnounceOom(kind)
   local channel = OomChannel(mode)
   if not channel then return false end
   if ChatLocked() then
+    if ns.DiagLog then ns.DiagLog("warn " .. kind .. " not sent: chat restricted " .. (ns.DiagChatState and ns.DiagChatState() or "")) end
     if not oomToldBlocked then Print(L.oomBlocked) end
     oomToldBlocked = true
     return false

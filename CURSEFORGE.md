@@ -4,7 +4,7 @@ A mana potion, rune, mana gem or your own mana spell (Evocation, Innervate, Mana
 
 ![A mana potion lights up the moment it fits into your missing mana](https://raw.githubusercontent.com/KesaObscura/FullManaForever/main/docs/images/mana-potion-at-the-right-moment.png)
 
-**New in 0.9.20:** safer for the raids (no group warning in boss fights), Burst of Knowledge. **0.9.18:** choose which markers the bar shows.
+**New in 0.9.20:** Burst of Knowledge; checked once more before the raids. **0.9.18:** choose which markers the bar shows.
 
 *Features asked for in the comments get built. Tell us what you need: comment here or open an issue on [GitHub](https://github.com/KesaObscura/FullManaForever/issues).*
 
@@ -21,7 +21,7 @@ A mana potion, rune, mana gem or your own mana spell (Evocation, Innervate, Mana
 - **Your own mana spells too.** Evocation, Innervate, Mana Tide Totem, Inner Focus, Life Tap and the racials Eureka! (gnome) and Read Leyline (Skyborne) light up when the spell is ready and your mana is at or below its own threshold (a sensible default per spell, changeable in the list). Two spells ready at once? Each gets its own icon. Life Tap lights up like a potion when its mana fits, with the same health check as runes; set a mana threshold for it too if you tap only lower down.
 - **See it coming.** Potions, runes, gems, gear and your own spells already show in the last seconds of their cooldown — grey, counting down like your action bar — so you are ready the moment they light up. 5 seconds by default, up to 120 (the whole potion cooldown), or off.
 - **Made for wanding.** Each wand shot blocks potions and spells for a moment. The icon stays lit and shows that short wait as a sweep, like the action bar: the potion fits, stop shooting and drink.
-- **"Low mana!" and "Out of mana!" to your group.** Switch it on (party chat, raid chat, or party or raid: the raid chat in a raid, else the party chat) and the addon warns your group in a fight, at most every 30 seconds each. Not during boss fights, where the game locks the chat for addons, and not in battlegrounds. Each warning has its own switch and its own mark (30 % and 5 % of your mana by default). Off by default.
+- **"Low mana!" and "Out of mana!" to your group.** Switch it on (party chat, raid chat, or party or raid: the raid chat in a raid, else the party chat) and the addon warns your group in a fight, at most every 30 seconds each. Not while the game restricts the chat for addons, and not in battlegrounds (not tested there). Each warning has its own switch and its own mark (30 % and 5 % of your mana by default). Off by default.
 - **Hold potions.** `/fmf hold` (best in a macro) holds mana potions until the end of the next fight, for when you want the potion cooldown for something else. The potion icon turns grey with "HOLD"; after the fight it releases by itself.
 - **Only what you can use:** items above your level, other classes' items and battleground-only items outside battlegrounds are skipped.
 

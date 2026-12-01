@@ -234,6 +234,9 @@ local function ToLog(text)
   log.lines[n + 1] = Stamp() .. " " .. text
 end
 
+-- other files write a line into the running log (nothing when the log is off)
+function ns.DiagLog(text) ToLog(text) end
+
 local function Emit(text, chatToo)
   ToLog(text)
   -- chat lines count from the start of the probe, even when the log was already running
@@ -243,13 +246,63 @@ local function Emit(text, chatToo)
 end
 
 local EVENTS = { "UNIT_SPELLCAST_SUCCEEDED", "UNIT_SPELLCAST_CHANNEL_START", "UNIT_POWER_UPDATE",
-  "UNIT_AURA", "PLAYER_REGEN_DISABLED", "PLAYER_REGEN_ENABLED", "UNIT_MAXPOWER" }
+  "UNIT_AURA", "PLAYER_REGEN_DISABLED", "PLAYER_REGEN_ENABLED", "UNIT_MAXPOWER",
+  "ENCOUNTER_START", "ENCOUNTER_END", "ADDON_ACTION_BLOCKED", "ADDON_ACTION_FORBIDDEN" }
+
+-- what the game says about the chat right now (0.9.20: measured in dungeons and raids instead of
+-- assumed): the six restriction states, a boss fight, the chat lockdown
+local function ChatState()
+  local parts = {}
+  local RA = C_RestrictedActions and C_RestrictedActions.GetAddOnRestrictionState
+  if RA then
+    for i, name in ipairs({ "combat", "encounter", "challenge", "pvp", "map", "chat" }) do
+      local ok, v = pcall(RA, i - 1)
+      parts[#parts + 1] = name .. "=" .. (ok and Show(v) or "?")
+    end
+  else
+    parts[#parts + 1] = "restrictions=noAPI"
+  end
+  if IsEncounterInProgress then
+    local ok, v = pcall(IsEncounterInProgress)
+    parts[#parts + 1] = "boss=" .. (ok and Show(v) or "?")
+  end
+  local CI = C_ChatInfo
+  if CI and CI.InChatMessagingLockdown then
+    local ok, v = pcall(CI.InChatMessagingLockdown)
+    parts[#parts + 1] = "lockdown=" .. (ok and Show(v) or "?")
+  end
+  -- what is secret right now (raids and boss fights may hide more than dungeon trash)
+  local CS = C_Secrets
+  for _, k in ipairs({ "ShouldCooldownsBeSecret", "ShouldAurasBeSecret", "ShouldUnitStatsBeSecret" }) do
+    if CS and CS[k] then
+      local ok, v = pcall(CS[k])
+      parts[#parts + 1] = k:gsub("Should", ""):gsub("BeSecret", "") .. "Secret=" .. (ok and Show(v) or "?")
+    end
+  end
+  local okM, max = pcall(UnitPowerMax, "player", MANA)
+  parts[#parts + 1] = "maxMana=" .. (okM and Show(max) or "?")
+  if C_Container and C_Container.GetItemCooldown then
+    local okC, st, dur = pcall(C_Container.GetItemCooldown, 3385) -- a mana potion: its cooldown readable?
+    parts[#parts + 1] = "potionCd=" .. (okC and (Show(st) .. "+" .. Show(dur)) or "?")
+  end
+  return table.concat(parts, " ")
+end
+ns.DiagChatState = ChatState
 
 local function Active() return probe.running or (log and log.on) end
 
 local function OnEvent(_, event, unit, arg2, arg3)
   if event == "PLAYER_REGEN_DISABLED" or event == "PLAYER_REGEN_ENABLED" then
     Emit((event == "PLAYER_REGEN_DISABLED" and "combat start  " or "combat end  ") .. RegenText())
+    Emit("chat state " .. ChatState())
+  elseif event == "ENCOUNTER_START" or event == "ENCOUNTER_END" then
+    Emit(("%s id=%s  chat state %s"):format(event == "ENCOUNTER_START" and "boss start" or "boss end",
+      Show(unit), ChatState()))
+    if event == "ENCOUNTER_START" and C_Timer then
+      C_Timer.After(5, function() if Active() then Emit("boss +5s chat state " .. ChatState()) end end)
+    end
+  elseif event == "ADDON_ACTION_BLOCKED" or event == "ADDON_ACTION_FORBIDDEN" then
+    Emit(("%s addon=%s action=%s"):format(event, Show(unit), Show(arg2)))
   elseif unit ~= "player" then
     return
   elseif event == "UNIT_POWER_UPDATE" then
@@ -462,8 +515,14 @@ function ns.LogCommand(arg)
     if channel and C_ChatInfo and C_ChatInfo.SendAddonMessage then
       okG, resG = pcall(C_ChatInfo.SendAddonMessage, "FMF", "test", channel)
     end
-    local text = ("chat test combat=%s prefix=%s group=%s %s %s"):format(
-      tostring(InCombatLockdown()), tostring(okP), Show(channel), okG and "sent" or "error", Show(resG))
+    -- and a visible line in the group chat, as "Warn my group" would send it (0.9.20: does the
+    -- game let it through in a boss fight?)
+    local okS, resS = false, "no group"
+    local send = (C_ChatInfo and C_ChatInfo.SendChatMessage) or SendChatMessage
+    if channel and send then okS, resS = pcall(send, "[Full Mana Forever] chat test", channel) end
+    local text = ("chat test combat=%s prefix=%s group=%s addonmsg=%s %s say=%s %s | %s"):format(
+      tostring(InCombatLockdown()), tostring(okP), Show(channel), okG and "sent" or "error", Show(resG),
+      okS and "sent" or "error", Show(resS), ChatState())
     ToLog(text)
     ns.Print(text .. (log.on and "" or "  (/fmf log on first, to record the answer)"))
   elseif arg == "clear" then

@@ -3,12 +3,13 @@
 **Full Mana Forever 0.9.20**
 
 Checked before the raids:
-- **Warn my group** stays silent during boss fights, where the game locks the chat for addons, and in battlegrounds
+- **Warn my group** also stays silent when the game's answer about the chat cannot be read, and in battlegrounds (not tested there)
 - A potion whose cooldown the game hides stays dark until its cooldown is over, if the cooldown was seen running before
 - `/fmf selftest` lists only this addon's errors, not those of other addons
 - The settings window is no longer built anew at the pull when the frame was unlocked
 - The "what's new" window is not lost after a long loading screen or a quick /reload
 - Less work while you rest or drink
+- `/fmf log` also records what the game says about the chat and what it hides at the start of every fight and boss fight, and `/fmf log chat` sends one test line to the group chat: for reports from dungeons and raids
 
 Also new:
 - **Burst of Knowledge** in the gear group: it saves mana instead of restoring it, so it lights up when about 450 are missing (about three spells' worth, like Eureka!)
