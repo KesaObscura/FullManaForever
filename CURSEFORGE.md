@@ -4,7 +4,7 @@ A mana potion, rune, mana gem or your own mana spell (Evocation, Innervate, Mana
 
 ![A mana potion lights up the moment it fits into your missing mana](https://raw.githubusercontent.com/KesaObscura/FullManaForever/main/docs/images/mana-potion-at-the-right-moment.png)
 
-**New in 0.9.18:** choose which marks the bar shows. **0.9.17:** "Drink" between fights, and a short "what's new" window after an update.
+**New in 0.9.20:** safer for the raids (no group warning in boss fights), Burst of Knowledge. **0.9.18:** choose which markers the bar shows.
 
 *Features asked for in the comments get built. Tell us what you need: comment here or open an issue on [GitHub](https://github.com/KesaObscura/FullManaForever/issues).*
 
@@ -21,7 +21,7 @@ A mana potion, rune, mana gem or your own mana spell (Evocation, Innervate, Mana
 - **Your own mana spells too.** Evocation, Innervate, Mana Tide Totem, Inner Focus, Life Tap and the racials Eureka! (gnome) and Read Leyline (Skyborne) light up when the spell is ready and your mana is at or below its own threshold (a sensible default per spell, changeable in the list). Two spells ready at once? Each gets its own icon. Life Tap lights up like a potion when its mana fits, with the same health check as runes; set a mana threshold for it too if you tap only lower down.
 - **See it coming.** Potions, runes, gems, gear and your own spells already show in the last seconds of their cooldown — grey, counting down like your action bar — so you are ready the moment they light up. 5 seconds by default, up to 120 (the whole potion cooldown), or off.
 - **Made for wanding.** Each wand shot blocks potions and spells for a moment. The icon stays lit and shows that short wait as a sweep, like the action bar: the potion fits, stop shooting and drink.
-- **"Low mana!" and "Out of mana!" to your group.** Switch it on (party chat, raid chat or both) and the addon warns your group in a fight, at most every 30 seconds each. Each warning has its own switch and its own mark (30 % and 5 % of your mana by default). Off by default.
+- **"Low mana!" and "Out of mana!" to your group.** Switch it on (party chat, raid chat, or party or raid: the raid chat in a raid, else the party chat) and the addon warns your group in a fight, at most every 30 seconds each. Not during boss fights, where the game locks the chat for addons, and not in battlegrounds. Each warning has its own switch and its own mark (30 % and 5 % of your mana by default). Off by default.
 - **Hold potions.** `/fmf hold` (best in a macro) holds mana potions until the end of the next fight, for when you want the potion cooldown for something else. The potion icon turns grey with "HOLD"; after the fight it releases by itself.
 - **Only what you can use:** items above your level, other classes' items and battleground-only items outside battlegrounds are skipped.
 
@@ -73,7 +73,7 @@ Works in combat and follows Forever's addon rules: the right icon lights up at t
 - **Runes:** Demonic Rune, Dark Rune.
 - **Mana gems (mage):** Ruby, Citrine, Jade, Agate.
 - **Other:** Night Dragon's Breath, Scroll of Minor Evocation (mage), Forever's Power Recycler (20 % of your max health into 20 % of your max mana, with the health check of the runes).
-- **Gear:** Mindtap Talisman, Second Wind, Warmth of Forgiveness, Energy Cloak, Earthen Sigil, Major/Minor Recombobulator; for druids the Veildust Medicine Bag; for mages Robe of the Archmage, Celestial Orb, Arcane Orb and Ley Orb.
+- **Gear:** Mindtap Talisman, Second Wind, Burst of Knowledge (saves mana: lights up when about 450 are missing), Warmth of Forgiveness, Energy Cloak, Earthen Sigil, Major/Minor Recombobulator; for druids the Veildust Medicine Bag; for mages Robe of the Archmage, Celestial Orb, Arcane Orb and Ley Orb.
 
 ## Commands
 
@@ -117,11 +117,11 @@ The settings are also in *Options → AddOns → Full Mana Forever* and in the a
 - "Low mana!" and "Out of mana!" in the party chat.
 - The bar over the mana bar of Forever Unit Frames (only markers, moved separately, above other frames).
 - Items, restore values and the shared potion cooldown checked against the game's own item data.
-- **Not confirmed in game yet:** level-60 items (runes, raid trinkets), Evocation, Innervate, Mana Tide, Life Tap and druid forms. Playing one of them? Tell us in the comments.
+- **Not confirmed in game yet:** raids (they open on 9 December), level-60 items (runes, raid trinkets such as Burst of Knowledge), Evocation, Innervate, Mana Tide, Life Tap and druid forms. Playing one of them? Tell us in the comments.
 
 ## Planned
 
-Pre-pull checklist (consumables, buffs), who in your group has Innervate / Mana Tide ready, group sync of mana cooldowns (Innervate, Mana Tide) and a helper for the druid or shaman giving them out.
+Pre-pull checklist (consumables, buffs).
 
 ## Bug reports
 

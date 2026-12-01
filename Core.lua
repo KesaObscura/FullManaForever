@@ -9,7 +9,7 @@
 
 local ADDON, ns = ...
 local L = ns.L
-ns.VERSION = "0.9.19"
+ns.VERSION = "0.9.20"
 -- the commit a zip was built from: git fills it in when it packs the zip (export-subst)
 local build = "$Format:%h$"
 ns.BUILD = build:find("^%$") == nil and build ~= "" and build or nil
@@ -367,7 +367,12 @@ local ReadCooldown
 ReadCooldown = function(id)
   local s, d, enable = C_Container.GetItemCooldown(id)
   if IsSecret(s) or IsSecret(d) or IsSecret(enable) then
-    Debug("cdsecret", "item cooldown is secret - treating as ready")
+    -- 1.0 review: a cooldown seen running before still counts (a potion drunk before the
+    -- cooldown turned secret must not light up again); unknown: ready, as before
+    local own = longUntil[id]
+    local left = own and own - GetTime() or 0
+    Debug("cdsecret", "item cooldown is secret - last known end used")
+    if left > 0.05 then return false, left end
     return true, 0
   end
   if s and d and d > 0 and d <= SHORT_CD and s + d > GetTime() then lockStart, lockDur = s, d end
@@ -885,8 +890,15 @@ local function ChatLocked()
   end
   local RA = C_RestrictedActions and C_RestrictedActions.GetAddOnRestrictionState
   if RA then
-    local ok, st = pcall(RA, 5) -- Enum.AddOnRestrictionType: chat
-    if ok and not IsSecret(st) and type(st) == "number" and st > 0 then return true end
+    local T = Enum and Enum.AddOnRestrictionType
+    local ok, st = pcall(RA, T and T.Chat or 5)
+    if not ok or IsSecret(st) then return true end -- unknown: better silent than blocked
+    if type(st) == "number" and st > 0 then return true end
+  end
+  -- boss fights restrict the chat for addons: nothing is sent there (1.0 review)
+  if IsEncounterInProgress then
+    local ok, v = pcall(IsEncounterInProgress)
+    if not ok or IsSecret(v) or v then return true end
   end
   return false
 end
@@ -896,6 +908,7 @@ local function OomChannel(mode)
   local okR, raid = pcall(IsInRaid)
   local okG, group = pcall(IsInGroup)
   if not okR or not okG or IsSecret(raid) or IsSecret(group) then return nil end
+  if InBattleground() then return nil end -- battleground groups use another channel: silent
   if mode == "raid" then return raid and "RAID" or nil end
   if mode == "party" then return (raid or group) and "PARTY" or nil end
   if raid then return "RAID" end
@@ -2270,7 +2283,8 @@ local function UpdateFullTimer(visible)
   local scale = Scale()
   -- in a fight the rule runs almost all the time: its seconds count in half-second steps there,
   -- so the curve is not built anew on every update
-  local kl = fight and math.floor(left * 2 + 0.5) * 5 or math.floor(left * 10 + 0.5)
+  -- half-second steps (the text shows whole seconds): the curve is not built anew on every update
+  local kl = math.floor(left * 2 + 0.5) * 5
   local kb, kc = math.floor(base * 100 + 0.5), math.floor(c * 100 + 0.5)
   local kn = type(normal) == "number" and math.floor(normal * 100 + 0.5) or 0
   local tk = timerKey
@@ -2318,13 +2332,17 @@ end
 local drinkNum, drinkKey
 local function UpdateDrinkHint(visible)
   local fs = bar.drink
-  local drinking = ns.DrinkLeft and ns.DrinkLeft()
-  if not visible or not db.drinkHint or not db.regenText or InCombatLockdown() or drinking
-    or UnitIsDeadOrGhost("player") then
+  -- cheap checks first: the drink search walks the buffs (1.0 review)
+  local hide = not visible or not db.drinkHint or not db.regenText or InCombatLockdown()
+  if not hide then
+    local okD, dead = pcall(UnitIsDeadOrGhost, "player")
+    hide = not okD or IsSecret(dead) or dead or (ns.DrinkLeft and ns.DrinkLeft())
+  end
+  if hide then
     if fs:IsShown() then fs:Hide() end
     return
   end
-  local at = type(db.drinkAt) == "number" and db.drinkAt or 0.5
+  local at = type(db.drinkAt) == "number" and math.max(0.1, math.min(0.9, db.drinkAt)) or 0.5
   local key = at * 1000 + Scale()
   if key ~= drinkKey then
     drinkNum = numericOK and C_CurveUtil and C_CurveUtil.CreateCurve and Enum and Enum.LuaCurveType
@@ -2848,7 +2866,8 @@ function ns.SelfTest(arg)
   if okH and old and seterrorhandler then
     t.oldHandler = old
     pcall(seterrorhandler, function(e)
-      if selfTest then selfTest.Note(e) end
+      -- only this addon's errors: other addons' errors in a raid are not ours (1.0 review)
+      if selfTest and type(e) == "string" and e:find("FullManaForever", 1, true) then selfTest.Note(e) end
       return old(e)
     end)
   end
@@ -3258,12 +3277,16 @@ boot:SetScript("OnEvent", function(self, event, arg1)
       Print(L.loaded, ns.VersionText())
       -- a new version (not a new build of the same one) may bring a short "what's new" window
       -- (a few seconds after the login: the game closes open windows when the loading screen ends)
-      if acct.seenVersion ~= ns.VERSION and ns.ShowNews then
-        C_Timer.After(5, function()
-          local okN, errN = pcall(ns.ShowNews, ns.VERSION)
-          if not okN then Debug("news", tostring(errN)) end
-        end)
-      end
+      if acct.seenVersion ~= ns.VERSION then acct.newsPending = ns.VERSION end
+    end
+    -- the news wait until they were shown: a long loading screen or a quick /reload does not
+    -- lose them (1.0 review)
+    if acct.newsPending and ns.ShowNews then
+      C_Timer.After(5, function()
+        local okN, shown = pcall(ns.ShowNews, acct.newsPending)
+        if not okN then Debug("news", tostring(shown)) end
+        if okN then acct.newsPending = nil end
+      end)
     end
     acct.seenVersion, acct.seenBuild = ns.VERSION, ns.BUILD
   end

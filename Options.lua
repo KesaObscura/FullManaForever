@@ -1164,7 +1164,21 @@ function ns.OptionsLockChanged()
   local locked = ns.db and ns.db.locked and true or false
   if locked == lastLocked then return end
   lastLocked = locked
-  if win and win:IsShown() then Rebuild() elseif win then stale = true end
+  -- in a fight (the pull locks the frame) the window is not built anew: it waits for the
+  -- fight's end (1.0 review: hundreds of new frames at the pull)
+  if win and win:IsShown() and not InCombatLockdown() then
+    Rebuild()
+  elseif win then
+    stale = true
+    if win:IsShown() then
+      local f = CreateFrame("Frame")
+      f:RegisterEvent("PLAYER_REGEN_ENABLED")
+      f:SetScript("OnEvent", function(self)
+        self:UnregisterAllEvents()
+        if stale and win and win:IsShown() then pcall(Rebuild) end
+      end)
+    end
+  end
 end
 
 function ns.ToggleOptions(forceShow)
@@ -1477,6 +1491,7 @@ end
 ------------------------------------------------------------------------
 -- version -> locale keys of its lines (one to three); the newest first
 ns.NEWS = {
+  ["0.9.20"] = { "news0920a" },
   ["0.9.19"] = { "news0919a" },
   ["0.9.18"] = { "news0918a" },
   ["0.9.17"] = { "news0917a", "news0917b" },
@@ -1534,11 +1549,17 @@ function ns.ShowNews(version, force)
   if InCombatLockdown() then
     local f = CreateFrame("Frame")
     f:RegisterEvent("PLAYER_REGEN_ENABLED")
-    f:SetScript("OnEvent", function(self) self:UnregisterAllEvents(); ns.ShowNews(version, force) end)
+    f:SetScript("OnEvent", function(self) self:UnregisterAllEvents(); pcall(ns.ShowNews, version, force) end)
     return true
   end
-  if nwin then nwin:Hide(); nwin = nil end -- built anew: the language may have changed
-  BuildNews(version)
+  -- built once per version and language (1.0 review: a new window on every /fmf news)
+  local key = version .. (ns.acct and ns.acct.language or "")
+  if not nwin or nwin.key ~= key then
+    if nwin then nwin:Hide() end
+    BuildNews(version)
+    nwin.key = key
+  end
+  EscListed(nwin, "FullManaForeverNews")
   nwin:Show()
   nwin:Raise()
   return true

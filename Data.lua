@@ -79,6 +79,9 @@ ns.GROUPS = {
       { id = 20525, min = 400, max = 400 },   -- Earthen Sigil (trinket, 400 over 10 s, 3 min)
       { id = 15866, min = 250, max = 250, class = "DRUID" }, -- Veildust Medicine Bag (off-hand, 250 over 15 s)
       { id = 4381, min = 96, max = 160 },   -- Minor Recombobulator (trinket, 96-160 mana + health, 5 min)
+      -- Burst of Knowledge (trinket, spells cost 150 less for 10 s, 6 min): saves about three
+      -- spells' worth, like Eureka!; "save": the list says it saves, not restores (1.0 review)
+      { id = 11832, min = 450, max = 450, save = true },
     },
   },
   {

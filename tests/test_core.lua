@@ -3506,3 +3506,40 @@ test("0.9.18: marks on the bar: all, one per icon, potions only, none", function
   eq(count(potion) + count(spell), 0, "none: marks shown")
   noSpellApis()
 end)
+
+-- 0.9.20 (1.0 review) ------------------------------------------------------------------------
+
+test("0.9.20: a cooldown that turns secret keeps the last known end; unknown counts as ready", function()
+  local ns = M.load(nil, { bags = { [3385] = 2 } })
+  M.state.manaPct, M.state.time = 0.5, 100
+  M.state.cooldowns[3385] = { 90, 120 } -- drunk 10 s ago
+  M.tick()
+  ok(not slotVisible(ns, 1), "lit on cooldown")
+  local real = C_Container.GetItemCooldown
+  C_Container.GetItemCooldown = function() return M.secret(90), M.secret(120), M.secret(1) end
+  M.state.time = 110; M.tick()
+  ok(not slotVisible(ns, 1), "lit again when the cooldown turned secret")
+  M.state.time = 215; M.tick()
+  ok(slotVisible(ns, 1), "not lit after the known end")
+  C_Container.GetItemCooldown = real
+end)
+
+test("0.9.20: no group warning during a boss fight or in a battleground", function()
+  local ns = M.load({ oomChat = "auto" })
+  local sent = {}
+  _G.SendChatMessage = function(msg, ch) sent[#sent + 1] = ch end
+  _G.ERR_OUT_OF_MANA = "Not enough mana"
+  M.state.group, M.state.raid, M.state.combat = true, true, true
+  _G.IsEncounterInProgress = function() return true end
+  M.state.time = 100; M.Fire("UI_ERROR_MESSAGE", 51, "Not enough mana")
+  eq(#sent, 0, "sent during a boss fight")
+  _G.IsEncounterInProgress = function() return false end
+  M.state.instance = "pvp"
+  M.state.time = 200; M.tick(); M.Fire("UI_ERROR_MESSAGE", 51, "Not enough mana")
+  M.state.time = 240; M.Fire("UI_ERROR_MESSAGE", 51, "Not enough mana")
+  eq(#sent, 0, "sent in a battleground")
+  M.state.instance = "none"
+  M.state.time = 300; M.tick(); M.Fire("UI_ERROR_MESSAGE", 51, "Not enough mana")
+  eq(sent[1], "RAID", "nothing sent outside the boss fight")
+  _G.IsEncounterInProgress, _G.SendChatMessage = nil, nil
+end)
