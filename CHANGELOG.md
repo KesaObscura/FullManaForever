@@ -1,5 +1,14 @@
 # Changelog
 
+**Full Mana Forever 1.0.0**
+
+Made for the raids that open on 9 December. No new features in this version: it is 0.9.20, tested in dungeons in a group of five, on seven dungeon bosses and with the self-test in and out of combat. Raids themselves are not tested yet; tell us what you see there. What came since 0.9.15:
+- **Life Tap with its own threshold** (0.9.16)
+- **"Drink" between fights** and a short **what's new** window after an update (0.9.17)
+- **Markers on the bar:** all, one per icon, potions only or none (0.9.18)
+- **A shorter settings window** (0.9.19)
+- **Burst of Knowledge**, and everything checked once more before the raids (0.9.20)
+
 **Full Mana Forever 0.9.20**
 
 Checked before the raids:
