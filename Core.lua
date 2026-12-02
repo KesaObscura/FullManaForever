@@ -2799,7 +2799,12 @@ local function SelfTestFinish(stopped)
   local t = selfTest
   selfTest = nil
   ns.selfTestNote = nil
-  if t.oldHandler then pcall(seterrorhandler, t.oldHandler) end
+  -- the old handler comes back only while ours is still in place: a handler another addon set
+  -- during the run stays (1.0.0)
+  if t.oldHandler then
+    local okC, cur = pcall(geterrorhandler)
+    if okC and cur == t.ourHandler then pcall(seterrorhandler, t.oldHandler) end
+  end
   SelfTestRestore(t.backup)
   wipe(warned)
   local n = 0
@@ -2865,11 +2870,12 @@ function ns.SelfTest(arg)
   local okH, old = pcall(geterrorhandler)
   if okH and old and seterrorhandler then
     t.oldHandler = old
-    pcall(seterrorhandler, function(e)
+    t.ourHandler = function(e)
       -- only this addon's errors: other addons' errors in a raid are not ours (1.0 review)
       if selfTest and type(e) == "string" and e:find("FullManaForever", 1, true) then selfTest.Note(e) end
       return old(e)
-    end)
+    end
+    pcall(seterrorhandler, t.ourHandler)
   end
   Print(("self-test: %d settings, about %.0f s. Your settings come back at the end. /fmf selftest stop ends it."):format(
     #steps, #steps * SELFTEST_WAIT))
