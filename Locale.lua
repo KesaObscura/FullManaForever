@@ -5,6 +5,8 @@ local _, ns = ...
 local strings = {}
 
 strings.enUS = {
+  libSave = "saves ~%d",
+  news0920a = "Burst of Knowledge in the gear group: it saves mana, so it lights up when about 450 mana are missing.",
   news0919a = "A shorter settings window: the switches for moving texts and the bar apart show only while the frame is unlocked.",
   optMarks = "Markers on the bar",
   tipMarks = "Which markers the bar shows. All: a thick marker where an icon lights up and thin ones where a stronger potion becomes the best fit. One per icon: only the thick markers. Potions only: only the mana potions' markers. None: the bar without markers.",
@@ -304,6 +306,8 @@ strings.enUS = {
 }
 
 strings.deDE = {
+  libSave = "spart ~%d",
+  news0920a = "Ausbruch des Wissens in der Ausrüstung: er spart Mana und leuchtet daher, wenn etwa 450 Mana fehlen.",
   news0919a = "Ein kürzeres Einstellungsfenster: die Schalter zum getrennten Verschieben von Texten und Leiste erscheinen nur bei entsperrtem Rahmen.",
   optMarks = "Marken auf der Leiste",
   tipMarks = "Welche Marken die Leiste zeigt. Alle: eine dicke Marke, wo ein Symbol aufleuchtet, und dünne, wo ein stärkerer Trank am besten passt. Eine pro Symbol: nur die dicken Marken. Nur Tränke: nur die Marken der Manatränke. Keine: die Leiste ohne Marken.",
@@ -603,6 +607,8 @@ strings.deDE = {
 }
 
 strings.ruRU = {
+  libSave = "экономит ~%d",
+  news0920a = "Амулет Озарения в группе экипировки: он экономит ману, поэтому загорается, когда не хватает примерно 450 маны.",
   news0919a = "Окно настроек стало короче: пункты «двигать тексты и полосу отдельно» видны только при разблокированной рамке.",
   optMarks = "Отметки на полосе",
   tipMarks = "Какие отметки показывает полоса. Все: толстая там, где загорается иконка, и тонкие там, где лучше подходит зелье сильнее. По одной на иконку: только толстые. Только зелья: только отметки зелий маны. Нет: полоса без отметок.",
@@ -902,6 +908,8 @@ strings.ruRU = {
 }
 
 strings.esES = {
+  libSave = "ahorra ~%d",
+  news0920a = "Ráfaga de conocimiento en el equipo: ahorra maná, así que se ilumina cuando faltan unos 450 de maná.",
   news0919a = "Una ventana de ajustes más corta: los interruptores para mover textos y barra por separado solo aparecen con el marco desbloqueado.",
   optMarks = "Marcas en la barra",
   tipMarks = "Qué marcas muestra la barra. Todas: una marca gruesa donde se ilumina un icono y finas donde una poción más fuerte encaja mejor. Una por icono: solo las gruesas. Solo pociones: solo las de las pociones de maná. Ninguna: la barra sin marcas.",
@@ -1207,6 +1215,8 @@ strings.esMX = setmetatable({
 }, { __index = strings.esES })
 
 strings.frFR = {
+  libSave = "économise ~%d",
+  news0920a = "Explosion de savoir dans l'équipement : elle économise du mana, elle s'allume donc quand il manque environ 450 points de mana.",
   news0919a = "Une fenêtre de réglages plus courte : les options pour déplacer textes et barre séparément n'apparaissent que cadre déverrouillé.",
   optMarks = "Repères sur la barre",
   tipMarks = "Quels repères la barre affiche. Tous : un repère épais où une icône s'allume et des fins où une potion plus forte convient mieux. Un par icône : seulement les épais. Potions seulement : seulement ceux des potions de mana. Aucun : la barre sans repères.",
@@ -1506,6 +1516,8 @@ strings.frFR = {
 }
 
 strings.ptBR = {
+  libSave = "economiza ~%d",
+  news0920a = "Explosão de Conhecimento no equipamento: economiza mana, então acende quando faltam cerca de 450 de mana.",
   news0919a = "Uma janela de configurações mais curta: as opções de mover textos e barra separadamente só aparecem com o quadro destravado.",
   optMarks = "Marcas na barra",
   tipMarks = "Quais marcas a barra mostra. Todas: uma marca grossa onde um ícone acende e finas onde uma poção mais forte encaixa melhor. Uma por ícone: só as grossas. Só poções: só as das poções de mana. Nenhuma: a barra sem marcas.",
@@ -1805,6 +1817,8 @@ strings.ptBR = {
 }
 
 strings.koKR = {
+  libSave = "약 %d 절약",
+  news0920a = "장비 항목에 지식의 분출 추가: 마나를 아껴 주므로 마나가 약 450 부족할 때 켜집니다.",
   news0919a = "설정 창이 짧아졌습니다: 텍스트와 바를 따로 옮기는 옵션은 프레임 잠금을 풀었을 때만 보입니다.",
   optMarks = "바의 표시선",
   tipMarks = "바에 어떤 표시선을 보일지 정합니다. 전부: 아이콘이 켜지는 곳에 굵은 선, 더 강한 물약이 더 잘 맞는 곳에 가는 선. 아이콘당 하나: 굵은 선만. 물약만: 마나 물약의 선만. 없음: 표시선 없는 바.",
@@ -2104,6 +2118,8 @@ strings.koKR = {
 }
 
 strings.zhCN = {
+  libSave = "节省约 %d",
+  news0920a = "装备中加入“知识迸发”：它节省法力，因此在缺少约 450 点法力时亮起。",
   news0919a = "设置窗口更短了：单独移动文字和法力条的开关只在解锁框体时显示。",
   optMarks = "法力条上的标记",
   tipMarks = "法力条显示哪些标记。全部：图标亮起处一条粗线，更强药水更合适处为细线。每个图标一条：只有粗线。仅药水：只有法力药水的标记。无：不显示标记。",
@@ -2403,6 +2419,8 @@ strings.zhCN = {
 }
 
 strings.zhTW = {
+  libSave = "節省約 %d",
+  news0920a = "裝備中加入「知識迸發」：它節省法力，因此在缺少約 450 點法力時亮起。",
   news0919a = "設定視窗更短了：單獨移動文字和法力條的開關只在解鎖框體時顯示。",
   optMarks = "法力條上的標記",
   tipMarks = "法力條顯示哪些標記。全部：圖示亮起處一條粗線，更強藥水更合適處為細線。每個圖示一條：只有粗線。僅藥水：只有法力藥水的標記。無：不顯示標記。",

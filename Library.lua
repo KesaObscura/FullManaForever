@@ -282,7 +282,7 @@ local function BuildContent()
           if it.pct then
             r.amount:SetText(L.libRestorePct:format(math.floor(it.pct * 100 + 0.5)))
           else
-            r.amount:SetText(L.libRestore:format(it.max))
+            r.amount:SetText((it.save and L.libSave or L.libRestore):format(it.max))
           end
         end
         local steps = sp and true or false

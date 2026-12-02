@@ -692,7 +692,7 @@ test("/fmf log records group members' casts and the chat test", function()
   M.Fire("UNIT_SPELLCAST_SUCCEEDED", "party1", "g", 19742)
   M.Fire("UNIT_SPELLCAST_SUCCEEDED", M.secret("party1"), "g", 1)
   local sent = {}
-  _G.SendChatMessage = function(text, kind, _, to) sent[#sent + 1] = kind .. ":" .. to end
+  _G.SendChatMessage = function(text, kind, _, to) sent[#sent + 1] = kind .. ":" .. tostring(to) end
   _G.C_ChatInfo = { RegisterAddonMessagePrefix = function() return true end,
     SendAddonMessage = function(p, text, kind, to) sent[#sent + 1] = "addon:" .. p .. ":" .. tostring(to or kind); return 0 end }
   SlashCmdList.FULLMANAFOREVER("log chat")
@@ -717,8 +717,9 @@ test("/fmf log records group members' casts and the chat test", function()
   eq(count("WATCH Wisdom"), 2, "a mana spell is logged every time")
   ok(all:find("group cast unit=SECRET spell=1", 1, true), "secret unit")
   -- no whisper any more (one's own first name does not arrive in Forever), only the group
-  eq(sent[1], "addon:FMF:PARTY"); eq(sent[2], nil)
-  ok(all:find("chat test combat=false prefix=true group=PARTY sent 0", 1, true), "chat test line")
+  -- 0.9.20: and one visible line in the group chat, with the game's chat state
+  eq(sent[1], "addon:FMF:PARTY"); eq(sent[2], "PARTY:nil"); eq(sent[3], nil)
+  ok(all:find("chat test combat=false prefix=true group=PARTY addonmsg=sent 0 say=sent", 1, true), "chat test line: " .. all)
   ok(all:find("addon msg text=test channel=WHISPER sender=readable", 1, true), "addon message not logged")
   ok(not all:find("sender=Me", 1, true), "the sender's name in the log")
 end)
@@ -3505,4 +3506,59 @@ test("0.9.18: marks on the bar: all, one per icon, potions only, none", function
   ns.db.barMarks = "none"; ns.Layout(true); M.tick()
   eq(count(potion) + count(spell), 0, "none: marks shown")
   noSpellApis()
+end)
+
+-- 0.9.20 (1.0 review) ------------------------------------------------------------------------
+
+test("0.9.20: a cooldown that turns secret keeps the last known end; unknown counts as ready", function()
+  local ns = M.load(nil, { bags = { [3385] = 2 } })
+  M.state.manaPct, M.state.time = 0.5, 100
+  M.state.cooldowns[3385] = { 90, 120 } -- drunk 10 s ago
+  M.tick()
+  ok(not slotVisible(ns, 1), "lit on cooldown")
+  local real = C_Container.GetItemCooldown
+  C_Container.GetItemCooldown = function() return M.secret(90), M.secret(120), M.secret(1) end
+  M.state.time = 110; M.tick()
+  ok(not slotVisible(ns, 1), "lit again when the cooldown turned secret")
+  M.state.time = 215; M.tick()
+  ok(slotVisible(ns, 1), "not lit after the known end")
+  C_Container.GetItemCooldown = real
+end)
+
+test("0.9.20: no group warning with an unreadable chat state or in a battleground", function()
+  local ns = M.load({ oomChat = "auto" })
+  local sent = {}
+  _G.SendChatMessage = function(msg, ch) sent[#sent + 1] = ch end
+  _G.ERR_OUT_OF_MANA = "Not enough mana"
+  M.state.group, M.state.raid, M.state.combat = true, true, true
+  -- the game's answer about the chat cannot be read: silent
+  _G.C_RestrictedActions = { GetAddOnRestrictionState = function() return M.secret(0) end }
+  M.state.time = 100; M.Fire("UI_ERROR_MESSAGE", 51, "Not enough mana")
+  eq(#sent, 0, "sent although the chat state was unreadable")
+  _G.C_RestrictedActions = nil
+  M.state.instance = "pvp"
+  M.state.time = 200; M.tick(); M.Fire("UI_ERROR_MESSAGE", 51, "Not enough mana")
+  M.state.time = 240; M.Fire("UI_ERROR_MESSAGE", 51, "Not enough mana")
+  eq(#sent, 0, "sent in a battleground")
+  M.state.instance = "none"
+  M.state.time = 300; M.tick(); M.Fire("UI_ERROR_MESSAGE", 51, "Not enough mana")
+  eq(sent[1], "RAID", "nothing sent outside the boss fight")
+  _G.SendChatMessage = nil
+end)
+
+test("0.9.20: /fmf log records the chat state at the start of fights and boss fights", function()
+  local ns = M.load(nil)
+  SlashCmdList.FULLMANAFOREVER("log clear")
+  SlashCmdList.FULLMANAFOREVER("log on")
+  _G.C_RestrictedActions = { GetAddOnRestrictionState = function(i) return i == 5 and 2 or 0 end }
+  _G.IsEncounterInProgress = function() return true end
+  M.state.combat = true; M.Fire("PLAYER_REGEN_DISABLED")
+  M.Fire("ENCOUNTER_START", 1234, "Boss", 1, 5)
+  M.Fire("ADDON_ACTION_BLOCKED", "FullManaForever", "SendChatMessage()")
+  SlashCmdList.FULLMANAFOREVER("log off")
+  local all = table.concat(FullManaForeverLog.lines, "\n")
+  _G.C_RestrictedActions, _G.IsEncounterInProgress = nil, nil
+  ok(all:find("chat state combat=0 encounter=0 challenge=0 pvp=0 map=0 chat=2 boss=true", 1, true), "chat state: " .. all)
+  ok(all:find("boss start id=1234", 1, true), "boss start not logged")
+  ok(all:find("ADDON_ACTION_BLOCKED addon=FullManaForever", 1, true), "blocked action not logged")
 end)
