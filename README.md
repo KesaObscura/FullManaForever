@@ -14,7 +14,7 @@ is wasted: drink on cooldown, stay near full mana, and never panic-chug at 5 %. 
 shows the **five-second rule (5SR)**, your **live mana regen per second, also in combat**, and the
 **time to full mana** while you drink.
 
-![A mana potion lights up when it fits into the missing mana](docs/images/mana-potion-at-the-right-moment.png)
+![One fight: the cast cost on the bar, the five-second rule, time to full mana and the mana potion lighting up when it fits](docs/images/full-mana-forever-one-fight.gif)
 
 *Also for WoW Forever: [Last Breath Forever](https://www.curseforge.com/wow/addons/last-breath-forever) — time to die (TTD): about how many seconds your target and every enemy have left, live in combat, also above their nameplates.*
 
@@ -22,9 +22,9 @@ shows the **five-second rule (5SR)**, your **live mana regen per second, also in
 |---|---|---|
 | ![Several potions: the strongest one that will not overflow lights up](docs/images/right-mana-potion-for-missing-mana.png) | ![Regen colours: blue normal, green while drinking, red under Resurrection Sickness](docs/images/live-mana-regen-five-second-rule.png) | ![Evocation, Innervate, Eureka! and other mana spells](docs/images/own-mana-spells-evocation-innervate.png) |
 
-| See it coming: grey with a countdown, then it lights up | Five-second rule: 5 to 1 at 0.0/s, then the regen runs again |
+| See it coming: grey with a countdown, then it lights up | Five-second rule: 5 to 1 at the casting regen, then the regen runs again |
 |---|---|
-| ![The mana potion shows up grey with a countdown, lights up, and is drunk](docs/images/see-it-coming-mana-potion.gif) | ![A spell starts the five-second rule: gold strip and seconds, regen 0.0/s, then 15.5/s again](docs/images/five-second-rule-live-regen.gif) |
+| ![The mana potion shows up grey with a countdown, lights up, and is drunk](docs/images/see-it-coming-mana-potion.gif) | ![A spell starts the five-second rule: gold strip and seconds at the casting regen, then the full regen again](docs/images/five-second-rule-live-regen.gif) |
 
 ## Built for WoW Forever's addon rules
 

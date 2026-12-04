@@ -2,7 +2,7 @@
 
 A mana potion, rune, mana gem or your own mana spell (Evocation, Innervate, Mana Tide, ...) lights up the moment it is ready **and** fits into your missing mana, so you do not waste it. Plus a compact mana bar with the **five-second rule (5SR)**, your **live mana regen per second, also in combat**, the **time to full mana** (in a fight as an estimate) and **what your cast costs**. For healers and every other mana user: priests, druids, shamans, paladins, mages, warlocks and hunters.
 
-![A mana potion lights up the moment it fits into your missing mana](https://raw.githubusercontent.com/KesaObscura/FullManaForever/main/docs/images/mana-potion-at-the-right-moment.png)
+![One fight: the cast cost on the bar, the five-second rule, time to full mana and the mana potion lighting up when it fits](https://raw.githubusercontent.com/KesaObscura/FullManaForever/main/docs/images/full-mana-forever-one-fight.gif)
 
 **New in 1.0:** made for the raids: tested in dungeons and on their bosses. Since 0.9.15: Life Tap with its own threshold, "Drink" between fights, a choice of markers on the bar, a shorter settings window, Burst of Knowledge.
 
@@ -35,6 +35,8 @@ A mana potion, rune, mana gem or your own mana spell (Evocation, Innervate, Mana
 
 - **Mana bar with markers.** A compact mana bar with the current value and a marker for every potion step. Icons stand in the order they light up, so lit icons never leave a gap. Icons in a row or in a column, growing either way (to the left they start at the bar's far end), bar under, above, left or right; bar color, with or without its border, all marks, one per icon, only the potions' or none, thickness and length (auto: room for the groups you switched on), icon size and spacing are adjustable, and every number can be typed in. Nothing is shown while you are dead or a ghost.
 - **See what your cast costs.** While you cast, the end of the fill turns darker by the spell's mana cost: you see where your mana will be when the cast lands, also in combat. A bar faded at full mana shows at once when you start such a cast.
+
+![While you cast, the end of the bar turns darker by the spell's cost](https://raw.githubusercontent.com/KesaObscura/FullManaForever/main/docs/images/see-what-your-cast-costs.gif)
 - **Works with unit frame addons.** *Only markers* hides the bar's fill, background and border: lay the potion markers and the five-second strip over the mana bar of your unit frame (see the FAQ for the four steps).
 - **Five-second rule.** After a spell that costs mana, a gold strip and the seconds next to the mana bar count down the 5 seconds of reduced regen (wands, potions and food do not start it) — in whole seconds (5, 4, 3 ...) or with tenths, or just the strip without the number. The strip runs down smoothly.
 ### Know when to drink: live mana regen and time to full mana
@@ -45,7 +47,7 @@ A mana potion, rune, mana gem or your own mana spell (Evocation, Innervate, Mana
 - **Mana text** like the game's status text: numeric value, percentage or both, with its own switch and text size.
 - **Your layout.** The mana numbers, the five-second seconds and the regen also show with the mana bar switched off, and *Move texts freely* lets you drag each of them anywhere.
 
-![Five-second rule: a spell, the gold strip counts 5 to 1 at 0.0/s, then the regen runs again](https://raw.githubusercontent.com/KesaObscura/FullManaForever/main/docs/images/five-second-rule-live-regen.gif)
+![Five-second rule: after a spell the gold strip counts 5 to 1 at the lower casting regen, then the full regen runs again](https://raw.githubusercontent.com/KesaObscura/FullManaForever/main/docs/images/five-second-rule-live-regen.gif)
 
 ![Regen colours: blue normal, green while drinking, red under Resurrection Sickness](https://raw.githubusercontent.com/KesaObscura/FullManaForever/main/docs/images/live-mana-regen-five-second-rule.png)
 
