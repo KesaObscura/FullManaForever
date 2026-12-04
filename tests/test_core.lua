@@ -3562,3 +3562,27 @@ test("0.9.20: /fmf log records the chat state at the start of fights and boss fi
   ok(all:find("boss start id=1234", 1, true), "boss start not logged")
   ok(all:find("ADDON_ACTION_BLOCKED addon=FullManaForever", 1, true), "blocked action not logged")
 end)
+
+test("1.0.0: the self-test hands errors on, notes only its own and leaves another addon's new handler in place", function()
+  local ns = M.load(nil)
+  local handler
+  local function bugsack(e) return "bugsack" end
+  handler = bugsack
+  _G.geterrorhandler = function() return handler end
+  _G.seterrorhandler = function(f) handler = f end
+  -- a normal run: our handler while it runs, BugSack's again afterwards
+  local during
+  local realAfter = C_Timer.After
+  C_Timer.After = function(_, f) if not during then during = handler end f() end
+  SlashCmdList.FULLMANAFOREVER("selftest")
+  ok(during ~= bugsack, "no own handler during the run")
+  eq(during("other addon broke"), "bugsack", "an error not handed on")
+  eq(handler, bugsack, "the old handler not back after the run")
+  -- another addon sets its handler during the run: it stays
+  local function foreign() return "foreign" end
+  during = nil
+  C_Timer.After = function(_, f) if not during then during = true; handler = foreign end f() end
+  SlashCmdList.FULLMANAFOREVER("selftest")
+  eq(handler, foreign, "another addon's handler replaced at the end")
+  C_Timer.After, _G.geterrorhandler, _G.seterrorhandler = realAfter, nil, nil
+end)

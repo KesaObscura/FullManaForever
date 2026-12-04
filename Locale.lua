@@ -5,6 +5,7 @@ local _, ns = ...
 local strings = {}
 
 strings.enUS = {
+  news100a = "Full Mana Forever 1.0, made for the raids: tested in dungeons and on their bosses. Thank you for every report! Found something in a raid? /fmf selftest and a comment on CurseForge.",
   libSave = "saves ~%d",
   news0920a = "Burst of Knowledge in the gear group: it saves mana, so it lights up when about 450 mana are missing.",
   news0919a = "A shorter settings window: the switches for moving texts and the bar apart show only while the frame is unlocked.",
@@ -306,6 +307,7 @@ strings.enUS = {
 }
 
 strings.deDE = {
+  news100a = "Full Mana Forever 1.0, gemacht für die Schlachtzüge: getestet in Dungeons und an ihren Bossen. Danke für jede Rückmeldung! Etwas im Schlachtzug gefunden? /fmf selftest und ein Kommentar auf CurseForge.",
   libSave = "spart ~%d",
   news0920a = "Ausbruch des Wissens in der Ausrüstung: er spart Mana und leuchtet daher, wenn etwa 450 Mana fehlen.",
   news0919a = "Ein kürzeres Einstellungsfenster: die Schalter zum getrennten Verschieben von Texten und Leiste erscheinen nur bei entsperrtem Rahmen.",
@@ -607,6 +609,7 @@ strings.deDE = {
 }
 
 strings.ruRU = {
+  news100a = "Full Mana Forever 1.0, сделан для рейдов: проверен в подземельях и на их боссах. Спасибо за каждый отзыв! Нашёл что-то в рейде? /fmf selftest и комментарий на CurseForge.",
   libSave = "экономит ~%d",
   news0920a = "Амулет Озарения в группе экипировки: он экономит ману, поэтому загорается, когда не хватает примерно 450 маны.",
   news0919a = "Окно настроек стало короче: пункты «двигать тексты и полосу отдельно» видны только при разблокированной рамке.",
@@ -908,6 +911,7 @@ strings.ruRU = {
 }
 
 strings.esES = {
+  news100a = "Full Mana Forever 1.0, hecho para las bandas: probado en mazmorras y con sus jefes. ¡Gracias por cada aviso! ¿Algo raro en una banda? /fmf selftest y un comentario en CurseForge.",
   libSave = "ahorra ~%d",
   news0920a = "Ráfaga de conocimiento en el equipo: ahorra maná, así que se ilumina cuando faltan unos 450 de maná.",
   news0919a = "Una ventana de ajustes más corta: los interruptores para mover textos y barra por separado solo aparecen con el marco desbloqueado.",
@@ -1215,6 +1219,7 @@ strings.esMX = setmetatable({
 }, { __index = strings.esES })
 
 strings.frFR = {
+  news100a = "Full Mana Forever 1.0, fait pour les raids : testé en donjon et sur leurs boss. Merci pour chaque retour ! Un souci en raid ? /fmf selftest et un commentaire sur CurseForge.",
   libSave = "économise ~%d",
   news0920a = "Explosion de savoir dans l'équipement : elle économise du mana, elle s'allume donc quand il manque environ 450 points de mana.",
   news0919a = "Une fenêtre de réglages plus courte : les options pour déplacer textes et barre séparément n'apparaissent que cadre déverrouillé.",
@@ -1516,6 +1521,7 @@ strings.frFR = {
 }
 
 strings.ptBR = {
+  news100a = "Full Mana Forever 1.0, feito para as raides: testado em masmorras e nos seus chefes. Obrigado por cada relato! Achou algo numa raide? /fmf selftest e um comentário no CurseForge.",
   libSave = "economiza ~%d",
   news0920a = "Explosão de Conhecimento no equipamento: economiza mana, então acende quando faltam cerca de 450 de mana.",
   news0919a = "Uma janela de configurações mais curta: as opções de mover textos e barra separadamente só aparecem com o quadro destravado.",
@@ -1817,6 +1823,7 @@ strings.ptBR = {
 }
 
 strings.koKR = {
+  news100a = "Full Mana Forever 1.0, 공격대를 위해 만들었습니다: 던전과 그 우두머리에서 검증했습니다. 모든 제보에 감사드립니다! 공격대에서 문제를 찾았다면 /fmf selftest 후 CurseForge에 댓글을 남겨 주세요.",
   libSave = "약 %d 절약",
   news0920a = "장비 항목에 지식의 분출 추가: 마나를 아껴 주므로 마나가 약 450 부족할 때 켜집니다.",
   news0919a = "설정 창이 짧아졌습니다: 텍스트와 바를 따로 옮기는 옵션은 프레임 잠금을 풀었을 때만 보입니다.",
@@ -2118,6 +2125,7 @@ strings.koKR = {
 }
 
 strings.zhCN = {
+  news100a = "Full Mana Forever 1.0，为团队副本而做：已在地下城及其首领战中测试。感谢每一份反馈！在团队副本中发现问题？请运行 /fmf selftest 并在 CurseForge 留言。",
   libSave = "节省约 %d",
   news0920a = "装备中加入“知识迸发”：它节省法力，因此在缺少约 450 点法力时亮起。",
   news0919a = "设置窗口更短了：单独移动文字和法力条的开关只在解锁框体时显示。",
@@ -2419,6 +2427,7 @@ strings.zhCN = {
 }
 
 strings.zhTW = {
+  news100a = "Full Mana Forever 1.0，為團隊副本而做：已在地城及其首領戰中測試。感謝每一份回報！在團隊副本中發現問題？請執行 /fmf selftest 並在 CurseForge 留言。",
   libSave = "節省約 %d",
   news0920a = "裝備中加入「知識迸發」：它節省法力，因此在缺少約 450 點法力時亮起。",
   news0919a = "設定視窗更短了：單獨移動文字和法力條的開關只在解鎖框體時顯示。",
