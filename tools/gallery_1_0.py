@@ -9,8 +9,8 @@ import gallery as g
 A = (895, 215, 1475, 380)          # icons, bar, regen, time to full and mana text (shots by the sea)
 B = (870, 215, 1500, 380)          # the same with two or three icons
 F = (450, 135, 845, 215)           # the game's player frame with the bar laid over its mana
-BLUR = ((535, 150, 660, 182),)     # the character name on the player frame
-NAMES = ((598, 512, 790, 578),)    # character names in the profiles window
+BLUR = ()                           # the owner's character name stays (it is the CurseForge name)
+NAMES = ()                          # the owner's characters stay too
 
 
 def bar(y0, y1):
