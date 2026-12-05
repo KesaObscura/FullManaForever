@@ -1544,8 +1544,32 @@ local function BuildNews(version)
 end
 
 -- shows the news of this version now, or after the fight; true when there is something to show
+-- the news of a version, or of the newest earlier version that has news: a small fix without
+-- news of its own (1.0.1) still shows what came last (1.0.1)
+local function VersionParts(v)
+  local a, b, c = tostring(v):match("^(%d+)%.(%d+)%.(%d+)")
+  return tonumber(a) or 0, tonumber(b) or 0, tonumber(c) or 0
+end
+local function NotNewer(v, than)
+  local a1, b1, c1 = VersionParts(v)
+  local a2, b2, c2 = VersionParts(than)
+  if a1 ~= a2 then return a1 < a2 end
+  if b1 ~= b2 then return b1 < b2 end
+  return c1 <= c2
+end
+function ns.NewsVersion(version)
+  if not ns.NEWS then return nil end
+  if ns.NEWS[version] then return version end
+  local best
+  for v in pairs(ns.NEWS) do
+    if NotNewer(v, version) and (not best or NotNewer(best, v)) then best = v end
+  end
+  return best
+end
+
 function ns.ShowNews(version, force)
-  if not (ns.NEWS and ns.NEWS[version]) then return false end
+  version = ns.NewsVersion(version)
+  if not version then return false end
   if not force and ns.db and ns.db.showNews == false then return false end
   if InCombatLockdown() then
     local f = CreateFrame("Frame")

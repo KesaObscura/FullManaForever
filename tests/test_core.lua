@@ -3459,12 +3459,9 @@ test("0.9.17: \"what's new\" window once after an update to a version with news,
   if hasNews then
     ok(shown(), "no news after the update")
   else
-    -- a version without news (a small fix, 1.0.1): no window, /fmf news says so
-    ok(not shown(), "a window for a version without news")
-    M.printed = {}
-    SlashCmdList.FULLMANAFOREVER("news")
-    ok(table.concat(M.printed, "\n"):find(ns.L.newsNone, 1, true), "/fmf news did not say there is nothing new")
-    ns.NEWS[ns.VERSION] = { "news0917a" } -- the rest of the test with news in this version
+    -- a version without news of its own (a small fix, 1.0.1): the newest earlier news show
+    ok(shown(), "the last news were lost by a version without news")
+    ok(ns.NewsVersion(ns.VERSION) ~= ns.VERSION, "news found for this version")
   end
   _G.FullManaForeverNews = nil
   ns.acct.seenVersion = ns.VERSION

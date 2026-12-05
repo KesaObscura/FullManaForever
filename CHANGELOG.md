@@ -3,6 +3,7 @@
 **Full Mana Forever 1.0.1**
 
 - *Time to full mana* no longer shows "full in ~0 s" in the last moment before your mana is full
+- Updating from an older version still shows the 1.0 "what's new" window, and `/fmf news` shows the latest news
 
 **Full Mana Forever 1.0.0**
 
