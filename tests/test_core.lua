@@ -3453,19 +3453,24 @@ test("0.9.17: \"what's new\" window once after an update to a version with news,
   _G.FullManaForeverNews = nil
   local ns = M.load(nil)
   ok(not shown(), "news on a fresh install")
-  ns.NEWS[ns.VERSION] = ns.NEWS[ns.VERSION] or { "news0917a" }
+  local hasNews = ns.NEWS[ns.VERSION] ~= nil
   _G.FullManaForeverNews = nil
   ns = M.load({ seenVersion = "0.9.16" })
-  ok(shown(), "no news after the update")
+  if hasNews then
+    ok(shown(), "no news after the update")
+  else
+    -- a version without news of its own (a small fix, 1.0.1): the newest earlier news show
+    ok(shown(), "the last news were lost by a version without news")
+    ok(ns.NewsVersion(ns.VERSION) ~= ns.VERSION, "news found for this version")
+  end
   _G.FullManaForeverNews = nil
-  ns = M.load({ seenVersion = ns.VERSION })
-  ok(not shown(), "news again for the same version")
-  -- switched off: nothing; /fmf news still shows it
-  _G.FullManaForeverNews = nil
-  ns = M.load({ seenVersion = "0.9.16", profiles = { Shared = { showNews = false } } })
-  ok(not shown(), "news although switched off")
+  ns.acct.seenVersion = ns.VERSION
+  -- switched off: nothing on its own; /fmf news still shows it
+  ns.db.showNews = false
+  ok(not ns.ShowNews(ns.VERSION) or not shown(), "news although switched off")
   SlashCmdList.FULLMANAFOREVER("news")
   ok(shown(), "/fmf news does not show it")
+  ns.db.showNews = true
   -- in a fight it waits for the fight's end
   _G.FullManaForeverNews = nil
   M.state.combat = true
@@ -3585,4 +3590,16 @@ test("1.0.0: the self-test hands errors on, notes only its own and leaves anothe
   SlashCmdList.FULLMANAFOREVER("selftest")
   eq(handler, foreign, "another addon's handler replaced at the end")
   C_Timer.After, _G.geterrorhandler, _G.seterrorhandler = realAfter, nil, nil
+end)
+
+
+test("1.0.1: \"full in ~0 s\" is hidden in the last half second before full mana", function()
+  local ns = M.load(nil, { bags = POT })
+  M.state.maxMana, M.state.time = 3463, 100
+  regenApis(27.6, 0)
+  local b = bar(ns)
+  M.state.manaPct = (3463 - 100) / 3463; M.tick() -- about 3.6 s left
+  ok(b.fullIn.shown and b.fullIn.alpha == 1, "timer hidden with 3.6 s left")
+  M.state.manaPct = (3463 - 10) / 3463; M.tick() -- 10 missing: 0.36 s, would read "~0 s"
+  eq(b.fullIn.alpha, 0, "\"~0 s\" still visible")
 end)

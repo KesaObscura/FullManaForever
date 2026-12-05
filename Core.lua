@@ -9,7 +9,7 @@
 
 local ADDON, ns = ...
 local L = ns.L
-ns.VERSION = "1.0.0"
+ns.VERSION = "1.0.1"
 -- the commit a zip was built from: git fills it in when it packs the zip (export-subst)
 local build = "$Format:%h$"
 ns.BUILD = build:find("^%$") == nil and build ~= "" and build or nil
@@ -2261,6 +2261,8 @@ local function UpdateFullTimer(visible)
   -- the curve's points (x = share of max mana, y = seconds): two or three, kept in upvalues so
   -- no table is made per update; the curve is built again only when one of its inputs changed
   local x2, y1, y2, n = 1, 0, 0, 2
+  -- the rate of the curve's last part (the one that ends at full mana), for hiding "~0 s" (1.0.1)
+  local rLast = (left > 0 and c > 0) and c or base
   if dleft and type(normal) == "number" and normal > 0 and normal < base then
     local m1 = dleft * base                                 -- mana still coming from the drink
     if m1 >= max then
@@ -2307,17 +2309,20 @@ local function UpdateFullTimer(visible)
     return
   end
   fs:SetText(text)
-  -- hidden at full mana
-  if max ~= timerFullMax or scale ~= timerFullScale then
-    timerFullNum = numericOK and NumCurve(0, 1, (1 - 0.5 / max) * scale, 0) or nil
-    timerFull, timerFullMax, timerFullScale = nil, max, scale
+  -- hidden at full mana, and while less than half a second is left, where the text would read
+  -- "~0 s" (1.0.1): the missing mana is then below half a second of the last part's rate
+  local hideMissing = math.max(0.5, math.floor(rLast * 0.5 * 10 + 0.5) / 10)
+  if max ~= timerFullMax or scale ~= timerFullScale or hideMissing ~= fs.hideMissing then  -- on the frame: the chunk is at its limit of 200 locals
+    local at = math.max(0, 1 - hideMissing / max)
+    timerFullNum = numericOK and NumCurve(0, 1, at * scale, 0) or nil
+    timerFull, timerFullMax, timerFullScale, fs.hideMissing = nil, max, scale, hideMissing
   end
   if not NumAlpha(fs, timerFullNum) then
     if not timerFull then
       local fc = C_CurveUtil.CreateColorCurve()
       fc:SetType(Enum.LuaCurveType.Step)
       fc:AddPoint(0, CreateColor(1, 1, 1, 1))
-      fc:AddPoint((1 - 0.5 / max) * scale, CreateColor(1, 1, 1, 0))
+      fc:AddPoint(math.max(0, 1 - hideMissing / max) * scale, CreateColor(1, 1, 1, 0))
       timerFull = fc
     end
     ApplyAlpha(fs, PowerColor(timerFull), 0)

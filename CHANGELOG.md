@@ -1,5 +1,10 @@
 # Changelog
 
+**Full Mana Forever 1.0.1**
+
+- *Time to full mana* no longer shows "full in ~0 s" in the last moment before your mana is full
+- Updating from an older version still shows the 1.0 "what's new" window, and `/fmf news` shows the latest news
+
 **Full Mana Forever 1.0.0**
 
 Made for the raids that open on 9 December. No new features in this version: it is 0.9.20, tested in dungeons in a group of five, on seven dungeon bosses and with the self-test in and out of combat. Raids themselves are not tested yet; tell us what you see there. What came since 0.9.15:
