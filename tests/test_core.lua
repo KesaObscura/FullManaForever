@@ -3469,14 +3469,18 @@ test("0.9.17: \"what's new\" window once after an update to a version with news,
   eq(A("1.0.1", "1.0.1"), nil)
   eq(A("0.9.20", "1.0.1"), "1.0.0", "1.0 news lost when updating from 0.9.20")
   eq(A(nil, "1.0.1"), "1.0.0", "settings from before 0.8.3")
-  eq(A("1.0.1", "1.0.2"), nil, "1.0 news again after 1.0.2")
+  eq(A("1.0.1", "1.0.2"), nil, "a window for 1.0.2, which is not important")
+  eq(A("0.9.20", "1.0.2"), "1.0.0", "1.0 lost when updating from 0.9.20 to 1.0.2")
+  -- every version has its own news, and /fmf news shows them
+  ok(ns.NEWS[ns.VERSION], "no news for " .. ns.VERSION)
+  eq(ns.NewsVersion(ns.VERSION), ns.VERSION)
   _G.FullManaForeverNews = nil
   ns = M.load({ seenVersion = ns.VERSION })
   ok(not shown(), "news of the same version again")
   -- a waiting entry for a version without news of its own (left from a test build) shows nothing
   _G.FullManaForeverNews = nil
   ns = M.load({ seenVersion = ns.VERSION, newsPending = "1.0.2" })
-  if not ns.NEWS["1.0.2"] then ok(not shown(), "old news from a waiting entry") end
+  ok(not shown(), "1.0.2 news (not important) or old news from a waiting entry")
   _G.FullManaForeverNews = nil
   ns.acct.seenVersion = ns.VERSION
   -- switched off: nothing on its own; /fmf news still shows it

@@ -1532,12 +1532,15 @@ end
 -- combat, at most once per version; a switch in the settings turns it off
 ------------------------------------------------------------------------
 -- version -> locale keys of its lines (one to three); the newest first
+-- every version has its news (/fmf news shows them); popup = the window opens on its own after
+-- the update (only releases we call important)
 ns.NEWS = {
-  ["1.0.0"] = { "news100a" },
-  ["0.9.20"] = { "news0920a" },
-  ["0.9.19"] = { "news0919a" },
-  ["0.9.18"] = { "news0918a" },
-  ["0.9.17"] = { "news0917a", "news0917b" },
+  ["1.0.2"] = { "news102a" },
+  ["1.0.0"] = { "news100a", popup = true },
+  ["0.9.20"] = { "news0920a", popup = true },
+  ["0.9.19"] = { "news0919a", popup = true },
+  ["0.9.18"] = { "news0918a", popup = true },
+  ["0.9.17"] = { "news0917a", "news0917b", popup = true },
 }
 local nwin
 local NW = 420
@@ -1610,14 +1613,19 @@ function ns.NewsVersion(version)
 end
 
 -- after an update from seen to version: the news to show, or nil when the player saw them already
+-- (the newest important news between the two: someone updating from 0.9.20 to 1.0.2 gets 1.0)
 function ns.NewsAfterUpdate(seen, version)
-  local nv = ns.NewsVersion(version)
-  if nv and not (seen and NotNewer(nv, seen)) then return nv end
+  local best
+  for v, n in pairs(ns.NEWS or {}) do
+    if n.popup and NotNewer(v, version) and not (seen and NotNewer(v, seen))
+      and (not best or NotNewer(best, v)) then best = v end
+  end
+  return best
 end
 
--- on its own only the news of exactly that version; /fmf news (force) also the newest earlier ones
+-- on its own only important news; /fmf news (force) the news of this version
 function ns.ShowNews(version, force)
-  version = force and ns.NewsVersion(version) or (ns.NEWS and ns.NEWS[version] and version)
+  version = force and ns.NewsVersion(version) or (ns.NEWS and ns.NEWS[version] and ns.NEWS[version].popup and version)
   if not version then return false end
   if not force and ns.db and ns.db.showNews == false then return false end
   if InCombatLockdown() then
