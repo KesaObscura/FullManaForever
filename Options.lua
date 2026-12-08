@@ -1016,10 +1016,52 @@ Build = function()
     local st = Stepper(col, PAD, "", function() return db[atKey] end, function(v) db[atKey] = v end, o)
     st.label:SetPoint("TOPLEFT", col, "TOPLEFT", PAD, c.y - 13) -- on the line of the switch text
     c.Row(cb, PAD, 28)
-    ActiveIf(function() return OomOn() and db[key] ~= false end, st)
+    local function on() return OomOn() and db[key] ~= false end
+    ActiveIf(on, st)
+    -- the player's own words for this warning (1.0.2); empty: the addon's, shown greyed inside
+    local textKey, default = o.textKey, o.default
+    local ttip = L.tipOomText:format(default)
+    local lbl = Label(col, L.optOomText .. ":")
+    lbl:SetPoint("TOPLEFT", col, "TOPLEFT", PAD + 26, c.y - 3)
+    TipArea(col, lbl, L.optOomText, ttip)
+    local e = CreateFrame("EditBox", nil, col)
+    e:SetSize(W - 2 * PAD - 110, 20)
+    e:SetPoint("TOPLEFT", col, "TOPLEFT", PAD + 110, c.y)
+    e:SetAutoFocus(false)
+    e:SetFontObject("ChatFontNormal")
+    e:SetMaxLetters(255)
+    e:SetTextInsets(5, 5, 0, 0)
+    Skin.Field(e)
+    Tip(e, L.optOomText, ttip)
+    local hint = Label(e, default, "GameFontDisable")
+    hint:SetPoint("LEFT", e, "LEFT", 6, 0)
+    local function showHint() if (e:GetText() or "") == "" then hint:Show() else hint:Hide() end end
+    local function save()
+      local t = ns.CleanOomText(e:GetText())
+      db[textKey] = t
+      e:SetText(t)
+      showHint()
+    end
+    e:SetScript("OnEnterPressed", function(self) save(); self:ClearFocus() end)
+    e:SetScript("OnEditFocusLost", save)
+    e:SetScript("OnEscapePressed", function(self) self:SetText(db[textKey] or ""); self:ClearFocus() end)
+    -- greyed out while the warning is off: no typing, the tooltip stays
+    e:SetScript("OnEditFocusGained", function(self) hint:Hide(); if not on() then self:ClearFocus() end end)
+    e:SetScript("OnTextChanged", function() if e.HasFocus and e:HasFocus() then hint:Hide() else showHint() end end)
+    registry[#registry + 1] = { Refresh = function()
+      if not (e.HasFocus and e:HasFocus()) then e:SetText(ns.CleanOomText(db[textKey])) end
+      showHint()
+      local a = on()
+      e:SetAlpha(a and 1 or 0.5)
+      local lc = a and GOLD or GREY
+      lbl:SetTextColor(lc[1], lc[2], lc[3])
+    end }
+    c.y = c.y - 24
   end
-  OomRow(L.optOomLow, L.tipOomLow, "oomLow", "oomLowAt", { step = 0.05, lo = 0.10, hi = 0.60 })
-  OomRow(L.optOomOut, L.tipOomOut, "oomOut", "oomOutAt", { step = 0.01, lo = 0.02, hi = 0.20 })
+  OomRow(L.optOomLow, L.tipOomLow, "oomLow", "oomLowAt",
+    { step = 0.05, lo = 0.10, hi = 0.60, textKey = "oomLowText", default = L.lowMsg })
+  OomRow(L.optOomOut, L.tipOomOut, "oomOut", "oomOutAt",
+    { step = 0.01, lo = 0.02, hi = 0.20, textKey = "oomOutText", default = L.oomMsg })
   PlaceGroups(true)
 
   -- footer across both columns (0.9.9): what belongs to the whole window or the account, not to

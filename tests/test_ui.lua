@@ -671,3 +671,32 @@ test("0.9.19: the rule's and the regen's text size sit on the row of their own s
   end
   eq(inline, 2, "inline size steppers")
 end)
+
+test("1.0.2: a text field under each warning: saves the cleaned text, shows the addon's text while empty, no typing while the warning is off", function()
+  local ns = M.load({ oomChat = "party" })
+  ns.ToggleOptions(true)
+  local boxes = {}
+  for _, f in ipairs(M.all) do
+    if f.kind == "EditBox" and f.maxLetters == 255 then boxes[#boxes + 1] = f end
+  end
+  eq(#boxes, 2, "two warning text fields")
+  local low = boxes[1]
+  ok(low.scripts.OnEnter, "no tooltip on the text field")
+  low:SetText("Mana | low\n"); low.scripts.OnEnterPressed(low)
+  eq(ns.db.oomLowText, "Mana low"); eq(low:GetText(), "Mana low")
+  low:SetText(""); low.scripts.OnEditFocusLost(low)
+  eq(ns.db.oomLowText, "", "emptied")
+  -- Escape puts the saved text back
+  ns.db.oomLowText = "kept"; low:SetText("typo"); low.scripts.OnEscapePressed(low)
+  eq(low:GetText(), "kept")
+  -- warning switched off: focus is given up at once, the field is greyed
+  ns.db.oomLow = false; ns.RefreshOptions()
+  local cleared = false
+  local orig = low.ClearFocus
+  low.ClearFocus = function() cleared = true end
+  low.scripts.OnEditFocusGained(low)
+  ok(cleared, "typing into a field of a switched-off warning")
+  low.ClearFocus = orig
+  eq(low.alpha, 0.5, "field not greyed")
+  ns.db.oomChat = "off"; ns.db.oomLow = true
+end)

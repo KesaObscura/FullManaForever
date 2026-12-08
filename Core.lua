@@ -9,7 +9,7 @@
 
 local ADDON, ns = ...
 local L = ns.L
-ns.VERSION = "1.0.1"
+ns.VERSION = "1.0.2"
 -- the commit a zip was built from: git fills it in when it packs the zip (export-subst)
 local build = "$Format:%h$"
 ns.BUILD = build:find("^%$") == nil and build ~= "" and build or nil
@@ -43,6 +43,8 @@ local DEFAULTS = {
   oomLowAt   = 0.30,
   oomOut     = true,    -- "Out of mana!" below oomOutAt, or when a cast fails for lack of mana
   oomOutAt   = 0.05,
+  oomLowText = "",      -- the player's own words for the warnings; empty: the addon's (1.0.2)
+  oomOutText = "",
   fullTimer  = true,    -- "~27 s" to full mana next to the regen, out of combat (0.9.7)
   fullTimerCombat = false, -- the same in a fight, as an estimate (0.9.15, asked for by a player)
   barMarks   = "all",   -- marks on the bar: all / main (one per icon) / potions / none (0.9.18)
@@ -1049,6 +1051,19 @@ function ns.OomInfo()
   return oomLow and oomLow.cost / oomMax or nil, oomOut and oomOut.cost / oomMax or nil
 end
 
+-- the player's own warning text, as the chat takes it: no "|", one line, at most 255 bytes,
+-- cut between characters; "" when nothing is left
+function ns.CleanOomText(t)
+  if type(t) ~= "string" then return "" end
+  t = t:gsub("|", ""):gsub("[\r\n\t]", " "):gsub("^%s+", ""):gsub("%s+$", ""):gsub("%s%s+", " ")
+  if #t > 255 then
+    local i = 256
+    while i > 1 and t:byte(i) >= 0x80 and t:byte(i) < 0xC0 do i = i - 1 end
+    t = t:sub(1, i - 1):gsub("%s+$", "")
+  end
+  return t
+end
+
 -- kind: "out" (default) or "low".
 local lowLast
 local function OomSend(text, channel)
@@ -1078,7 +1093,8 @@ function ns.AnnounceOom(kind)
   if kind == "low" then lowLast = now else oomLast = now end
   -- party and raid chat take addon messages without a key press (quest addons write there;
   -- only SAY, EMOTE and the like need one: owner's test, 11 Nov)
-  return OomSend(kind == "low" and L.lowMsg or L.oomMsg, channel)
+  local own = ns.CleanOomText(db[kind == "low" and "oomLowText" or "oomOutText"])
+  return OomSend(own ~= "" and own or (kind == "low" and L.lowMsg or L.oomMsg), channel)
 end
 local oomFrame = CreateFrame("Frame")
 pcall(oomFrame.RegisterEvent, oomFrame, "UI_ERROR_MESSAGE")
@@ -2741,6 +2757,7 @@ ns.SELFTEST_SKIP = {
   point = "frame position", textPoints = "dragged text positions", barPoint = "free bar position",
   locked = "unlocking shows the test frame", oomChat = "writes to the group chat",
   oomLow = "group chat", oomLowAt = "group chat", oomOut = "group chat", oomOutAt = "group chat",
+  oomLowText = "group chat", oomOutText = "group chat",
   potionSound = "plays a sound", potionSoundKind = "plays a sound",
   spellThr = "per-spell table", spellOff = "per-spell table", enabled = "groups table",
   disabled = "items table",

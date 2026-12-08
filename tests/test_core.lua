@@ -3603,3 +3603,25 @@ test("1.0.1: \"full in ~0 s\" is hidden in the last half second before full mana
   M.state.manaPct = (3463 - 10) / 3463; M.tick() -- 10 missing: 0.36 s, would read "~0 s"
   eq(b.fullIn.alpha, 0, "\"~0 s\" still visible")
 end)
+
+test("1.0.2: own warning texts: cleaned (no '|', one line, at most 255 bytes between characters), empty keeps the addon's", function()
+  local ns = M.load({ oomChat = "auto" })
+  local C = ns.CleanOomText
+  eq(C(nil), ""); eq(C(12), ""); eq(C("   "), "")
+  eq(C("  Need |cffff0000mana|r\nnow\t "), "Need cffff0000manar now")
+  eq(#C(("a"):rep(300)), 255)
+  local ru = C(("ж"):rep(200)) -- 2 bytes each: cut at 254, not in the middle of a letter
+  eq(#ru, 254); eq(ru, ("ж"):rep(127))
+  eq(#C(("a"):rep(254) .. "€"), 254, "three-byte character across the end")
+  local sent = {}
+  _G.SendChatMessage = function(msg, ch) sent[#sent + 1] = ch .. ":" .. msg end
+  M.state.group, M.state.raid, M.state.time = true, false, 100
+  ns.db.oomOutText = " Mana leer | "
+  ok(ns.AnnounceOom("out")); eq(sent[1], "PARTY:Mana leer")
+  ns.db.oomLowText = ""
+  M.state.time = 200; ok(ns.AnnounceOom("low")); eq(sent[2], "PARTY:" .. ns.L.lowMsg, "empty text: the addon's")
+  ns.db.oomLowText = "Low on mana, slow down"
+  M.state.time = 300; ok(ns.AnnounceOom("low")); eq(sent[3], "PARTY:Low on mana, slow down")
+  _G.SendChatMessage = nil
+  M.state.group, M.state.time = false, nil
+end)

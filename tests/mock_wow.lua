@@ -19,6 +19,7 @@ for _, name in ipairs({ "SetAtlas", "SetNormalAtlas", "SetPushedAtlas", "SetChec
   "SetObeyStepOnDrag", "SetHitRectInsets", "SetDisabledFontObject", "SetShadowColor", "SetShadowOffset" }) do
   methods[name] = M.noop
 end
+function methods:SetMaxLetters(n) self.maxLetters = n end
 
 M.created = 0
 M.all = {}
