@@ -3473,6 +3473,10 @@ test("0.9.17: \"what's new\" window once after an update to a version with news,
   _G.FullManaForeverNews = nil
   ns = M.load({ seenVersion = ns.VERSION })
   ok(not shown(), "news of the same version again")
+  -- a waiting entry for a version without news of its own (left from a test build) shows nothing
+  _G.FullManaForeverNews = nil
+  ns = M.load({ seenVersion = ns.VERSION, newsPending = "1.0.2" })
+  if not ns.NEWS["1.0.2"] then ok(not shown(), "old news from a waiting entry") end
   _G.FullManaForeverNews = nil
   ns.acct.seenVersion = ns.VERSION
   -- switched off: nothing on its own; /fmf news still shows it

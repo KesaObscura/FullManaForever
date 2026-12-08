@@ -1615,8 +1615,9 @@ function ns.NewsAfterUpdate(seen, version)
   if nv and not (seen and NotNewer(nv, seen)) then return nv end
 end
 
+-- on its own only the news of exactly that version; /fmf news (force) also the newest earlier ones
 function ns.ShowNews(version, force)
-  version = ns.NewsVersion(version)
+  version = force and ns.NewsVersion(version) or (ns.NEWS and ns.NEWS[version] and version)
   if not version then return false end
   if not force and ns.db and ns.db.showNews == false then return false end
   if InCombatLockdown() then
