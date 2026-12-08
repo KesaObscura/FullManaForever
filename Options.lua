@@ -1533,7 +1533,6 @@ end
 ------------------------------------------------------------------------
 -- version -> locale keys of its lines (one to three); the newest first
 ns.NEWS = {
-  ["1.0.2"] = { "news102a" },
   ["1.0.0"] = { "news100a" },
   ["0.9.20"] = { "news0920a" },
   ["0.9.19"] = { "news0919a" },

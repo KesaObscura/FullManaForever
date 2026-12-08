@@ -5,7 +5,6 @@ local _, ns = ...
 local strings = {}
 
 strings.enUS = {
-  news102a = "Warn my group: type your own words for \"Low mana!\" and \"Out of mana!\" under each warning. Leave the field empty for the addon's text.",
   news100a = "Full Mana Forever 1.0, made for the raids: tested in dungeons and on their bosses. Thank you for every report! Found something in a raid? /fmf selftest and a comment on CurseForge.",
   libSave = "saves ~%d",
   news0920a = "Burst of Knowledge in the gear group: it saves mana, so it lights up when about 450 mana are missing.",
@@ -310,7 +309,6 @@ strings.enUS = {
 }
 
 strings.deDE = {
-  news102a = "Mana in den Chat: unter jeder Warnung kannst du deine eigenen Worte für „Wenig Mana!“ und „Kein Mana!“ eintragen. Leer lassen für den Text des Addons.",
   news100a = "Full Mana Forever 1.0, gemacht für die Schlachtzüge: getestet in Dungeons und an ihren Bossen. Danke für jede Rückmeldung! Etwas im Schlachtzug gefunden? /fmf selftest und ein Kommentar auf CurseForge.",
   libSave = "spart ~%d",
   news0920a = "Ausbruch des Wissens in der Ausrüstung: er spart Mana und leuchtet daher, wenn etwa 450 Mana fehlen.",
@@ -615,7 +613,6 @@ strings.deDE = {
 }
 
 strings.ruRU = {
-  news102a = "Мана в чат: под каждым предупреждением можно вписать свои слова вместо «Мало маны!» и «Нет маны!». Пустое поле — текст аддона.",
   news100a = "Full Mana Forever 1.0, сделан для рейдов: проверен в подземельях и на их боссах. Спасибо за каждый отзыв! Нашёл что-то в рейде? /fmf selftest и комментарий на CurseForge.",
   libSave = "экономит ~%d",
   news0920a = "Амулет Озарения в группе экипировки: он экономит ману, поэтому загорается, когда не хватает примерно 450 маны.",
@@ -920,7 +917,6 @@ strings.ruRU = {
 }
 
 strings.esES = {
-  news102a = "Maná al chat: escribe tus propias palabras para «¡Poco maná!» y «¡Sin maná!» bajo cada aviso. Deja el campo vacío para el texto del addon.",
   news100a = "Full Mana Forever 1.0, hecho para las bandas: probado en mazmorras y con sus jefes. ¡Gracias por cada aviso! ¿Algo raro en una banda? /fmf selftest y un comentario en CurseForge.",
   libSave = "ahorra ~%d",
   news0920a = "Ráfaga de conocimiento en el equipo: ahorra maná, así que se ilumina cuando faltan unos 450 de maná.",
@@ -1231,7 +1227,6 @@ strings.esMX = setmetatable({
 }, { __index = strings.esES })
 
 strings.frFR = {
-  news102a = "Mana dans le chat : écris tes propres mots pour « Mana faible ! » et « Plus de mana ! » sous chaque avertissement. Laisse le champ vide pour le texte de l'addon.",
   news100a = "Full Mana Forever 1.0, fait pour les raids : testé en donjon et sur leurs boss. Merci pour chaque retour ! Un souci en raid ? /fmf selftest et un commentaire sur CurseForge.",
   libSave = "économise ~%d",
   news0920a = "Explosion de savoir dans l'équipement : elle économise du mana, elle s'allume donc quand il manque environ 450 points de mana.",
@@ -1536,7 +1531,6 @@ strings.frFR = {
 }
 
 strings.ptBR = {
-  news102a = "Mana no chat: escreva suas próprias palavras para \"Pouca mana!\" e \"Sem mana!\" sob cada aviso. Deixe o campo vazio para o texto do addon.",
   news100a = "Full Mana Forever 1.0, feito para as raides: testado em masmorras e nos seus chefes. Obrigado por cada relato! Achou algo numa raide? /fmf selftest e um comentário no CurseForge.",
   libSave = "economiza ~%d",
   news0920a = "Explosão de Conhecimento no equipamento: economiza mana, então acende quando faltam cerca de 450 de mana.",
@@ -1841,7 +1835,6 @@ strings.ptBR = {
 }
 
 strings.koKR = {
-  news102a = "마나 알림: 각 경고 아래에 \"마나 부족!\"과 \"마나 없음!\" 대신 쓸 문구를 직접 입력할 수 있습니다. 비워 두면 애드온 문구를 보냅니다.",
   news100a = "Full Mana Forever 1.0, 공격대를 위해 만들었습니다: 던전과 그 우두머리에서 검증했습니다. 모든 제보에 감사드립니다! 공격대에서 문제를 찾았다면 /fmf selftest 후 CurseForge에 댓글을 남겨 주세요.",
   libSave = "약 %d 절약",
   news0920a = "장비 항목에 지식의 분출 추가: 마나를 아껴 주므로 마나가 약 450 부족할 때 켜집니다.",
@@ -2146,7 +2139,6 @@ strings.koKR = {
 }
 
 strings.zhCN = {
-  news102a = "法力提醒：可在每条警告下方为“蓝不多了！”和“没蓝了！”填写你自己的话。留空则使用插件的文字。",
   news100a = "Full Mana Forever 1.0，为团队副本而做：已在地下城及其首领战中测试。感谢每一份反馈！在团队副本中发现问题？请运行 /fmf selftest 并在 CurseForge 留言。",
   libSave = "节省约 %d",
   news0920a = "装备中加入“知识迸发”：它节省法力，因此在缺少约 450 点法力时亮起。",
@@ -2451,7 +2443,6 @@ strings.zhCN = {
 }
 
 strings.zhTW = {
-  news102a = "法力提醒：可在每條警告下方為「魔不多了！」和「沒魔了！」填寫你自己的話。留空則使用插件的文字。",
   news100a = "Full Mana Forever 1.0，為團隊副本而做：已在地城及其首領戰中測試。感謝每一份回報！在團隊副本中發現問題？請執行 /fmf selftest 並在 CurseForge 留言。",
   libSave = "節省約 %d",
   news0920a = "裝備中加入「知識迸發」：它節省法力，因此在缺少約 450 點法力時亮起。",
