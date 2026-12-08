@@ -4,7 +4,7 @@ A mana potion, rune, mana gem or your own mana spell (Evocation, Innervate, Mana
 
 ![One fight: the cast cost on the bar, the five-second rule, time to full mana and the mana potion lighting up when it fits](https://raw.githubusercontent.com/KesaObscura/FullManaForever/main/docs/images/full-mana-forever-one-fight.gif)
 
-**New in 1.0:** made for the raids: tested in dungeons and on their bosses. Since 0.9.15: Life Tap with its own threshold, "Drink" between fights, a choice of markers on the bar, a shorter settings window, Burst of Knowledge.
+**New in 1.0.1:** no more "full in ~0 s". **1.0:** made for the raids: tested in dungeons and on their bosses. Since 0.9.15: Life Tap with its own threshold, "Drink" between fights, a choice of markers on the bar, a shorter settings window, Burst of Knowledge.
 
 *Features asked for in the comments get built. Tell us what you need: comment here or open an issue on [GitHub](https://github.com/KesaObscura/FullManaForever/issues).*
 
