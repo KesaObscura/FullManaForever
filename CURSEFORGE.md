@@ -120,7 +120,7 @@ The settings are also in *Options → AddOns → Full Mana Forever* and in the a
 - Five-second rule and the regen colours: drinking, Spirit Tap, Read Leyline, Blessing of Wisdom, Mana Spring Totem, Resurrection Sickness; fading out of combat; time to full mana while drinking and in a fight; the cast cost on the bar, also in combat.
 - Profiles across several characters, `/fmf hold`, the icon order, the item list as priest, mage and druid.
 - "Low mana!" and "Out of mana!" in the party chat: sent on trash, held back on seven dungeon bosses, where the game locks the chat for addons.
-- The bar over the mana bar of Forever Unit Frames (only markers, moved separately, above other frames).
+- The bar over the mana bar of the game's own player frame (only markers, moved separately, above other frames).
 - Items, restore values and the shared potion cooldown checked against the game's own item data.
 - **Not confirmed in game yet:** raids (they open on 9 December), level-60 items (runes, raid trinkets such as Burst of Knowledge), Evocation, Innervate, Mana Tide, Life Tap and druid forms. Playing one of them? Tell us in the comments.
 

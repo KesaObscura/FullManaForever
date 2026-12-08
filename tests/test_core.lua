@@ -3485,7 +3485,12 @@ test("0.9.17: \"what's new\" window once after an update to a version with news,
   ns.acct.seenVersion = ns.VERSION
   -- switched off: nothing on its own; /fmf news still shows it
   ns.db.showNews = false
-  ok(not ns.ShowNews(ns.VERSION) or not shown(), "news although switched off")
+  ok(not ns.ShowNews("1.0.0") and not shown(), "news although switched off")
+  ns.db.showNews = true
+  ok(ns.ShowNews("1.0.0") and shown(), "important news not shown with the switch on")
+  ok(not ns.ShowNews(ns.NEWS[ns.VERSION].popup and "0.0.0" or ns.VERSION), "a version that is not important opened the window")
+  _G.FullManaForeverNews = nil
+  ns.db.showNews = false
   SlashCmdList.FULLMANAFOREVER("news")
   ok(shown(), "/fmf news does not show it")
   ns.db.showNews = true

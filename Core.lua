@@ -1828,6 +1828,9 @@ end
 -- another profile is in use (switch, copy, reset, undo): every part reads it again
 local RefreshLibrary -- set with the slash commands below
 function ns.ApplyProfile()
+  -- a running self-test puts its settings back into the profile it started in first
+  if ns.SelfTest then ns.SelfTest("stop") end
+  ns.profileGen = (ns.profileGen or 0) + 1 -- open text fields drop what was typed before
   db = ns.Profiles.ActiveTable()
   CopyDefaults(DEFAULTS, db)
   ns.db = db
@@ -2547,7 +2550,7 @@ local function ManaCost(spellID)
   local ok, t = pcall(C_Spell.GetSpellPowerCost, spellID)
   if not ok or type(t) ~= "table" or IsSecret(t) then return 0 end
   for _, ci in pairs(t) do
-    if type(ci) == "table" and ci.type == MANA and type(ci.cost) == "number" and not IsSecret(ci.cost) then
+    if type(ci) == "table" and not IsSecret(ci.type) and ci.type == MANA and type(ci.cost) == "number" and not IsSecret(ci.cost) then
       return ci.cost > 0 and ci.cost or 0
     end
   end
@@ -2563,7 +2566,8 @@ end
 castFrame:SetScript("OnEvent", function(_, event, unit, _, spellID)
   if unit ~= "player" then return end
   if event == "UNIT_SPELLCAST_START" then
-    castCost = ManaCost(spellID)
+    local okC, c = pcall(ManaCost, spellID) -- never an error on each cast, whatever the game hides
+    castCost = okC and c or 0
   else
     -- a cast that ended while another one runs keeps the running one's cost
     local ok, name = pcall(UnitCastingInfo, "player")
@@ -3308,7 +3312,7 @@ boot:SetScript("OnEvent", function(self, event, arg1)
       -- only news the player has not seen yet: a version without news of its own shows the
       -- newest earlier news only when they are newer than the version updated from (1.0.2)
       if acct.seenVersion ~= ns.VERSION and ns.NewsAfterUpdate then
-        acct.newsPending = ns.NewsAfterUpdate(acct.seenVersion, ns.VERSION)
+        acct.newsPending = ns.NewsAfterUpdate(acct.seenVersion, ns.VERSION) or acct.newsPending
       end
     end
     -- the news wait until they were shown: a long loading screen or a quick /reload does not
@@ -3317,7 +3321,8 @@ boot:SetScript("OnEvent", function(self, event, arg1)
       C_Timer.After(5, function()
         local okN, shown = pcall(ns.ShowNews, acct.newsPending)
         if not okN then Debug("news", tostring(shown)) end
-        if okN then acct.newsPending = nil end
+        -- nothing to show (switched off, not important): done; shown ones clear themselves
+        if okN and not shown then acct.newsPending = nil end
       end)
     end
     acct.seenVersion, acct.seenBuild = ns.VERSION, ns.BUILD

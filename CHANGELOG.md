@@ -4,6 +4,7 @@
 
 - **Your own words for the warnings:** under *Low mana!* and *Out of mana!* in *Warn my group*, type what your group should read instead (one line); leave it empty for the addon's text
 - The "what's new" window no longer shows news you have already seen again after a small update; `/fmf news` shows the news of the version you have
+- Switching profiles while `/fmf selftest` runs no longer mixes the settings of the two profiles
 
 **Full Mana Forever 1.0.1**
 

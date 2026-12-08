@@ -69,7 +69,7 @@ when the icon lights up.
   bar stays) or nothing. *Fade the bar to* any opacity, *When it fades*: at full mana (back as soon
   as you spend mana), at full mana also in combat, or after a fight. *Show icons* off: only the bar.
 - **See it coming**: icons already show in the last seconds of their cooldown (5 s by default,
-  up to 60), grey and counting down like the action bar; at 0 only when ready.
+  up to 120), grey and counting down like the action bar; at 0 only when ready.
 - **Sound when your potion is ready again** (optional, off by default): three sounds of the addon's own.
 - **Items and spells** (`/fmf items`): every supported item, on/off per item, add your own;
   your class's mana spells with their threshold and, if you lack one, why (level, talent,
@@ -131,7 +131,7 @@ otherwise the game does not load it.
 | `/fmf probe 5sr` | 30 seconds of casts and regen in the chat, for bug reports |
 | `/fmf selftest` | tries every setting for a moment and lists any error (about 20 s; your settings come back at the end), for bug reports |
 | `/fmf news` | show the "what's new" window of this version again |
-| `/fmf log chat` | test whether the addon may send addon messages to your group (an invisible message to the party or raid, also in combat); the answer goes into the log |
+| `/fmf log chat` | test whether the addon may send addon messages to your group (an invisible addon message and one visible line "[Full Mana Forever] chat test" in the party or raid chat, also in combat); the answer goes into the log |
 | `/fmf debug` | debug messages on/off |
 | `/fmf scale` | switch the curve scale 0..1 / 0..100 (only if icons never react) |
 | `/fmf reset` | reset the position |

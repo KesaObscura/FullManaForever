@@ -681,22 +681,40 @@ test("1.0.2: a text field under each warning: saves the cleaned text, shows the 
   end
   eq(#boxes, 2, "two warning text fields")
   local low = boxes[1]
+  local hint
+  for _, f in ipairs(M.all) do if f.parent == low and f.text == ns.L.lowMsg then hint = f end end
+  ok(hint, "no grey default text in the field")
+  ok(hint.shown ~= false, "default text hidden while the field is empty")
   ok(low.scripts.OnEnter, "no tooltip on the text field")
-  low:SetText("Mana | low\n"); low.scripts.OnEnterPressed(low)
-  eq(ns.db.oomLowText, "Mana low"); eq(low:GetText(), "Mana low")
-  low:SetText(""); low.scripts.OnEditFocusLost(low)
-  eq(ns.db.oomLowText, "", "emptied")
+  -- typing: Enter saves the cleaned text and the default text goes away
+  low:SetFocus(); low:SetText("Mana | low\n")
+  ns.RefreshOptions(); eq(low:GetText(), "Mana | low\n", "a refresh overwrote the typing")
+  low.scripts.OnEnterPressed(low)
+  eq(ns.db.oomLowText, "Mana low"); eq(low:GetText(), "Mana low"); ok(not low:HasFocus())
+  ok(hint.shown == false, "default text over the own text")
+  -- emptied and left: back to the addon's text
+  low:SetFocus(); low:SetText(""); low:ClearFocus()
+  eq(ns.db.oomLowText, "", "emptied"); ok(hint.shown ~= false, "default text not back")
   -- Escape puts the saved text back
-  ns.db.oomLowText = "kept"; low:SetText("typo"); low.scripts.OnEscapePressed(low)
+  ns.db.oomLowText = "kept"; low:SetFocus(); low:SetText("typo"); low.scripts.OnEscapePressed(low)
+  eq(low:GetText(), "kept"); eq(ns.db.oomLowText, "kept")
+  -- typing, then another profile: the typing is dropped, nothing lands in the new profile
+  low:SetFocus(); low:SetText("for Shared")
+  ns.Profiles.Use("own")
+  ok(not low:HasFocus(), "field kept the focus across a profile switch")
+  eq(ns.db.oomLowText, "kept", "typing saved into the other profile")
   eq(low:GetText(), "kept")
+  ns.Profiles.Use("shared")
+  eq(ns.db.oomLowText, "kept", "typing saved after all")
+  -- the same after a reset of the profile in use
+  low:SetFocus(); low:SetText("before the reset")
+  ns.Profiles.Reset()
+  ok(not low:HasFocus(), "field kept the focus across a reset")
+  eq(ns.db.oomLowText, "", "typing saved into the reset profile")
   -- warning switched off: focus is given up at once, the field is greyed
   ns.db.oomLow = false; ns.RefreshOptions()
-  local cleared = false
-  local orig = low.ClearFocus
-  low.ClearFocus = function() cleared = true end
-  low.scripts.OnEditFocusGained(low)
-  ok(cleared, "typing into a field of a switched-off warning")
-  low.ClearFocus = orig
+  low:SetFocus()
+  ok(not low:HasFocus(), "typing into a field of a switched-off warning")
   eq(low.alpha, 0.5, "field not greyed")
   ns.db.oomChat = "off"; ns.db.oomLow = true
 end)

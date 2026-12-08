@@ -1030,6 +1030,7 @@ Build = function()
     e:SetAutoFocus(false)
     e:SetFontObject("ChatFontNormal")
     e:SetMaxLetters(255)
+    if e.SetMaxBytes then e:SetMaxBytes(256) end -- the chat takes 255 bytes, not letters
     e:SetTextInsets(5, 5, 0, 0)
     Skin.Field(e)
     Tip(e, L.optOomText, ttip)
@@ -1037,6 +1038,13 @@ Build = function()
     hint:SetPoint("LEFT", e, "LEFT", 6, 0)
     local function showHint() if (e:GetText() or "") == "" then hint:Show() else hint:Hide() end end
     local function save()
+      -- typed before a profile switch, copy, reset or undo: dropped, the field shows this one's
+      if e.focusGen and e.focusGen ~= (ns.profileGen or 0) then
+        e.focusGen = nil
+        e:SetText(ns.CleanOomText(db[textKey])); showHint()
+        return
+      end
+      e.focusGen = nil
       local t = ns.CleanOomText(e:GetText())
       db[textKey] = t
       e:SetText(t)
@@ -1046,9 +1054,14 @@ Build = function()
     e:SetScript("OnEditFocusLost", save)
     e:SetScript("OnEscapePressed", function(self) self:SetText(db[textKey] or ""); self:ClearFocus() end)
     -- greyed out while the warning is off: no typing, the tooltip stays
-    e:SetScript("OnEditFocusGained", function(self) hint:Hide(); if not on() then self:ClearFocus() end end)
+    e:SetScript("OnEditFocusGained", function(self)
+      self.focusGen = ns.profileGen or 0
+      hint:Hide()
+      if not on() then self:ClearFocus() end
+    end)
     e:SetScript("OnTextChanged", function() if e.HasFocus and e:HasFocus() then hint:Hide() else showHint() end end)
     registry[#registry + 1] = { Refresh = function()
+      if e.focusGen and e.focusGen ~= (ns.profileGen or 0) then e:ClearFocus() end -- another profile: drop the typing
       if not (e.HasFocus and e:HasFocus()) then e:SetText(ns.CleanOomText(db[textKey])) end
       showHint()
       local a = on()
@@ -1528,8 +1541,8 @@ function ns.InitOptions()
 end
 
 ------------------------------------------------------------------------
--- "what's new" after an update (0.9.17): only for versions with news (ns.NEWS), only out of
--- combat, at most once per version; a switch in the settings turns it off
+-- "what's new" after an update (0.9.17): out of combat, at most once per version, only for
+-- versions marked popup; a switch in the settings turns it off
 ------------------------------------------------------------------------
 -- version -> locale keys of its lines (one to three); the newest first
 -- every version has its news (/fmf news shows them); popup = the window opens on its own after
@@ -1589,8 +1602,6 @@ local function BuildNews(version)
 end
 
 -- shows the news of this version now, or after the fight; true when there is something to show
--- the news of a version, or of the newest earlier version that has news: a small fix without
--- news of its own (1.0.1) still shows what came last (1.0.1)
 local function VersionParts(v)
   local a, b, c = tostring(v):match("^(%d+)%.(%d+)%.(%d+)")
   return tonumber(a) or 0, tonumber(b) or 0, tonumber(c) or 0
@@ -1642,6 +1653,8 @@ function ns.ShowNews(version, force)
     nwin.key = key
   end
   EscListed(nwin, "FullManaForeverNews")
+  -- waiting news count as seen only once the window really shows (not when it waits for a fight)
+  if not force and ns.acct and ns.acct.newsPending == version then ns.acct.newsPending = nil end
   nwin:Show()
   nwin:Raise()
   return true
