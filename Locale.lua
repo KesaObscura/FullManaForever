@@ -5,6 +5,7 @@ local _, ns = ...
 local strings = {}
 
 strings.enUS = {
+  news102a = "Warn my group: type your own words for \"Low mana!\" and \"Out of mana!\" under each warning. Leave the field empty for the addon's text.",
   news100a = "Full Mana Forever 1.0, made for the raids: tested in dungeons and on their bosses. Thank you for every report! Found something in a raid? /fmf selftest and a comment on CurseForge.",
   libSave = "saves ~%d",
   news0920a = "Burst of Knowledge in the gear group: it saves mana, so it lights up when about 450 mana are missing.",
@@ -22,7 +23,7 @@ strings.enUS = {
   optDrinkAt = "Drink at mana <=",
   tipDrinkAt = "\"Drink\" shows when your mana is at or below this.",
   optShowNews = "Show what's new after an update",
-  tipShowNews = "After an update with something new, a short window lists it once, out of combat. /fmf news shows it again.",
+  tipShowNews = "After a bigger update, a short window lists what is new once, out of combat. /fmf news shows the news of this version.",
   newsTitle = "Full Mana Forever %s: what's new",
   newsSettings = "Open settings",
   tipNewsSettings = "Opens the settings, where the new options are.",
@@ -57,6 +58,8 @@ strings.enUS = {
   optOomOut = "\"Out of mana!\" under",
   tipOomLow = "Says \"Low mana!\" when your mana drops below about this share.",
   tipOomOut = "Says \"Out of mana!\" when your mana drops below about this share, or a spell fails for lack of mana.",
+  optOomText = "Text",
+  tipOomText = "Your own words for this warning in the group chat. Leave it empty for \"%s\". Enter keeps it.",
   oomBlocked = "The game blocks addon chat right now. Use the game's own emote: /oom",
   tipOom = "In a fight, tells your party or raid \"Low mana!\" and \"Out of mana!\", each at most every 30 seconds.",
   optBarHdr = "Mana bar",
@@ -307,6 +310,7 @@ strings.enUS = {
 }
 
 strings.deDE = {
+  news102a = "Mana in den Chat: unter jeder Warnung kannst du deine eigenen Worte für „Wenig Mana!“ und „Kein Mana!“ eintragen. Leer lassen für den Text des Addons.",
   news100a = "Full Mana Forever 1.0, gemacht für die Schlachtzüge: getestet in Dungeons und an ihren Bossen. Danke für jede Rückmeldung! Etwas im Schlachtzug gefunden? /fmf selftest und ein Kommentar auf CurseForge.",
   libSave = "spart ~%d",
   news0920a = "Ausbruch des Wissens in der Ausrüstung: er spart Mana und leuchtet daher, wenn etwa 450 Mana fehlen.",
@@ -324,7 +328,7 @@ strings.deDE = {
   optDrinkAt = "Trinken bei Mana <=",
   tipDrinkAt = "„Trinken“ erscheint, wenn dein Mana auf oder unter diesem Wert ist.",
   optShowNews = "Neues nach einem Update zeigen",
-  tipShowNews = "Nach einem Update mit Neuem zeigt ein kurzes Fenster es einmal, außerhalb des Kampfes. /fmf news zeigt es erneut.",
+  tipShowNews = "Nach einem größeren Update zeigt ein kurzes Fenster einmal das Neue, außerhalb des Kampfes. /fmf news zeigt die Neuigkeiten dieser Version.",
   newsTitle = "Full Mana Forever %s: Neu",
   newsSettings = "Einstellungen öffnen",
   tipNewsSettings = "Öffnet die Einstellungen mit den neuen Optionen.",
@@ -359,6 +363,8 @@ strings.deDE = {
   optOomOut = "„Kein Mana!“ unter",
   tipOomLow = "Meldet „Wenig Mana!“, wenn dein Mana unter etwa diesen Anteil fällt.",
   tipOomOut = "Meldet „Kein Mana!“, wenn dein Mana unter etwa diesen Anteil fällt oder ein Zauber an fehlendem Mana scheitert.",
+  optOomText = "Text",
+  tipOomText = "Deine eigenen Worte für diese Warnung im Gruppenchat. Leer lassen für „%s“. Eingabe übernimmt sie.",
   oomBlocked = "Das Spiel sperrt gerade Addon-Chat. Nutze das Emote des Spiels: /oom",
   tipOom = "Meldet deiner Gruppe oder deinem Schlachtzug im Kampf „Wenig Mana!“ und „Kein Mana!“, jeweils höchstens alle 30 Sekunden.",
   optBarHdr = "Manaleiste",
@@ -609,6 +615,7 @@ strings.deDE = {
 }
 
 strings.ruRU = {
+  news102a = "Мана в чат: под каждым предупреждением можно вписать свои слова вместо «Мало маны!» и «Нет маны!». Пустое поле — текст аддона.",
   news100a = "Full Mana Forever 1.0, сделан для рейдов: проверен в подземельях и на их боссах. Спасибо за каждый отзыв! Нашёл что-то в рейде? /fmf selftest и комментарий на CurseForge.",
   libSave = "экономит ~%d",
   news0920a = "Амулет Озарения в группе экипировки: он экономит ману, поэтому загорается, когда не хватает примерно 450 маны.",
@@ -626,7 +633,7 @@ strings.ruRU = {
   optDrinkAt = "Попей при мане <=",
   tipDrinkAt = "«Попей» появляется, когда мана не выше этого значения.",
   optShowNews = "Показывать новое после обновления",
-  tipShowNews = "После обновления с новыми функциями один раз, вне боя, открывается короткое окно о них. /fmf news покажет его снова.",
+  tipShowNews = "После крупного обновления один раз, вне боя, открывается короткое окно о новом. /fmf news показывает новости этой версии.",
   newsTitle = "Full Mana Forever %s: что нового",
   newsSettings = "Открыть настройки",
   tipNewsSettings = "Открывает настройки, где новые пункты.",
@@ -661,6 +668,8 @@ strings.ruRU = {
   optOomOut = "«Нет маны!» ниже",
   tipOomLow = "Пишет «Мало маны!», когда мана опускается примерно ниже этой доли.",
   tipOomOut = "Пишет «Нет маны!», когда мана опускается примерно ниже этой доли или заклинание не проходит из-за маны.",
+  optOomText = "Текст",
+  tipOomText = "Свои слова для этого предупреждения в чате группы. Пусто — «%s». Enter сохраняет.",
   oomBlocked = "Игра сейчас блокирует чат аддонов. Используй эмоцию игры: /oom",
   tipOom = "В бою пишет группе или рейду «Мало маны!» и «Нет маны!», каждое не чаще раза в 30 секунд.",
   optBarHdr = "Полоса маны",
@@ -911,6 +920,7 @@ strings.ruRU = {
 }
 
 strings.esES = {
+  news102a = "Maná al chat: escribe tus propias palabras para «¡Poco maná!» y «¡Sin maná!» bajo cada aviso. Deja el campo vacío para el texto del addon.",
   news100a = "Full Mana Forever 1.0, hecho para las bandas: probado en mazmorras y con sus jefes. ¡Gracias por cada aviso! ¿Algo raro en una banda? /fmf selftest y un comentario en CurseForge.",
   libSave = "ahorra ~%d",
   news0920a = "Ráfaga de conocimiento en el equipo: ahorra maná, así que se ilumina cuando faltan unos 450 de maná.",
@@ -928,7 +938,7 @@ strings.esES = {
   optDrinkAt = "Bebe con maná <=",
   tipDrinkAt = "«Bebe» aparece cuando tu maná está en este valor o por debajo.",
   optShowNews = "Mostrar novedades tras una actualización",
-  tipShowNews = "Tras una actualización con novedades, una ventana corta las muestra una vez, fuera de combate. /fmf news la vuelve a mostrar.",
+  tipShowNews = "Tras una actualización importante, una ventana corta muestra las novedades una vez, fuera de combate. /fmf news muestra las novedades de esta versión.",
   newsTitle = "Full Mana Forever %s: novedades",
   newsSettings = "Abrir ajustes",
   tipNewsSettings = "Abre los ajustes, donde están las nuevas opciones.",
@@ -963,6 +973,8 @@ strings.esES = {
   optOomOut = "«¡Sin maná!» bajo",
   tipOomLow = "Avisa «¡Poco maná!» cuando tu maná baja de aproximadamente esta parte.",
   tipOomOut = "Avisa «¡Sin maná!» cuando tu maná baja de aproximadamente esta parte o un hechizo falla por falta de maná.",
+  optOomText = "Texto",
+  tipOomText = "Tus propias palabras para este aviso en el chat de grupo. Déjalo vacío para «%s». Intro lo guarda.",
   oomBlocked = "El juego bloquea ahora el chat de addons. Usa el emote del juego: /oom",
   tipOom = "En combate avisa a tu grupo o banda «¡Poco maná!» y «¡Sin maná!», cada uno como máximo cada 30 segundos.",
   optBarHdr = "Barra de maná",
@@ -1219,6 +1231,7 @@ strings.esMX = setmetatable({
 }, { __index = strings.esES })
 
 strings.frFR = {
+  news102a = "Mana dans le chat : écris tes propres mots pour « Mana faible ! » et « Plus de mana ! » sous chaque avertissement. Laisse le champ vide pour le texte de l'addon.",
   news100a = "Full Mana Forever 1.0, fait pour les raids : testé en donjon et sur leurs boss. Merci pour chaque retour ! Un souci en raid ? /fmf selftest et un commentaire sur CurseForge.",
   libSave = "économise ~%d",
   news0920a = "Explosion de savoir dans l'équipement : elle économise du mana, elle s'allume donc quand il manque environ 450 points de mana.",
@@ -1236,7 +1249,7 @@ strings.frFR = {
   optDrinkAt = "Bois à mana <=",
   tipDrinkAt = "« Bois » s'affiche quand ton mana est à cette valeur ou en dessous.",
   optShowNews = "Afficher les nouveautés après une mise à jour",
-  tipShowNews = "Après une mise à jour avec des nouveautés, une petite fenêtre les montre une fois, hors combat. /fmf news la réaffiche.",
+  tipShowNews = "Après une mise à jour importante, une petite fenêtre montre les nouveautés une fois, hors combat. /fmf news affiche les nouveautés de cette version.",
   newsTitle = "Full Mana Forever %s : nouveautés",
   newsSettings = "Ouvrir les réglages",
   tipNewsSettings = "Ouvre les réglages, où se trouvent les nouvelles options.",
@@ -1271,6 +1284,8 @@ strings.frFR = {
   optOomOut = "« Plus de mana ! » sous",
   tipOomLow = "Dit « Mana faible ! » quand ton mana passe sous environ cette part.",
   tipOomOut = "Dit « Plus de mana ! » quand ton mana passe sous environ cette part ou qu'un sort échoue faute de mana.",
+  optOomText = "Texte",
+  tipOomText = "Tes propres mots pour cet avertissement dans la discussion de groupe. Laisse vide pour « %s ». Entrée l'enregistre.",
   oomBlocked = "Le jeu bloque le chat des addons en ce moment. Utilise l'emote du jeu : /oom",
   tipOom = "En combat, prévient ton groupe ou ton raid : « Mana faible ! » et « Plus de mana ! », chacun au plus toutes les 30 secondes.",
   optBarHdr = "Barre de mana",
@@ -1521,6 +1536,7 @@ strings.frFR = {
 }
 
 strings.ptBR = {
+  news102a = "Mana no chat: escreva suas próprias palavras para \"Pouca mana!\" e \"Sem mana!\" sob cada aviso. Deixe o campo vazio para o texto do addon.",
   news100a = "Full Mana Forever 1.0, feito para as raides: testado em masmorras e nos seus chefes. Obrigado por cada relato! Achou algo numa raide? /fmf selftest e um comentário no CurseForge.",
   libSave = "economiza ~%d",
   news0920a = "Explosão de Conhecimento no equipamento: economiza mana, então acende quando faltam cerca de 450 de mana.",
@@ -1538,7 +1554,7 @@ strings.ptBR = {
   optDrinkAt = "Beba com mana <=",
   tipDrinkAt = "\"Beba\" aparece quando sua mana está neste valor ou abaixo.",
   optShowNews = "Mostrar novidades após uma atualização",
-  tipShowNews = "Após uma atualização com novidades, uma janela curta as mostra uma vez, fora de combate. /fmf news mostra de novo.",
+  tipShowNews = "Após uma atualização maior, uma janela curta mostra as novidades uma vez, fora de combate. /fmf news mostra as novidades desta versão.",
   newsTitle = "Full Mana Forever %s: novidades",
   newsSettings = "Abrir configurações",
   tipNewsSettings = "Abre as configurações, onde estão as novas opções.",
@@ -1573,6 +1589,8 @@ strings.ptBR = {
   optOomOut = "\"Sem mana!\" abaixo de",
   tipOomLow = "Avisa \"Pouca mana!\" quando sua mana cai abaixo de cerca desta parte.",
   tipOomOut = "Avisa \"Sem mana!\" quando sua mana cai abaixo de cerca desta parte ou um feitiço falha por falta de mana.",
+  optOomText = "Texto",
+  tipOomText = "Suas próprias palavras para este aviso no chat do grupo. Deixe vazio para \"%s\". Enter salva.",
   oomBlocked = "O jogo está bloqueando o chat de addons agora. Use o emote do jogo: /oom",
   tipOom = "Em combate avisa o seu grupo ou raide \"Pouca mana!\" e \"Sem mana!\", cada um no máximo a cada 30 segundos.",
   optBarHdr = "Barra de mana",
@@ -1823,6 +1841,7 @@ strings.ptBR = {
 }
 
 strings.koKR = {
+  news102a = "마나 알림: 각 경고 아래에 \"마나 부족!\"과 \"마나 없음!\" 대신 쓸 문구를 직접 입력할 수 있습니다. 비워 두면 애드온 문구를 보냅니다.",
   news100a = "Full Mana Forever 1.0, 공격대를 위해 만들었습니다: 던전과 그 우두머리에서 검증했습니다. 모든 제보에 감사드립니다! 공격대에서 문제를 찾았다면 /fmf selftest 후 CurseForge에 댓글을 남겨 주세요.",
   libSave = "약 %d 절약",
   news0920a = "장비 항목에 지식의 분출 추가: 마나를 아껴 주므로 마나가 약 450 부족할 때 켜집니다.",
@@ -1840,7 +1859,7 @@ strings.koKR = {
   optDrinkAt = "마시기 마나 <=",
   tipDrinkAt = "마나가 이 값 이하이면 \"마시기\"가 표시됩니다.",
   optShowNews = "업데이트 후 새 기능 보기",
-  tipShowNews = "새 기능이 있는 업데이트 후 전투 밖에서 한 번 짧은 창으로 알려 줍니다. /fmf news로 다시 볼 수 있습니다.",
+  tipShowNews = "큰 업데이트 후 전투 밖에서 한 번 짧은 창으로 새 기능을 알려 줍니다. /fmf news로 이 버전의 소식을 볼 수 있습니다.",
   newsTitle = "Full Mana Forever %s: 새 기능",
   newsSettings = "설정 열기",
   tipNewsSettings = "새 옵션이 있는 설정을 엽니다.",
@@ -1875,6 +1894,8 @@ strings.koKR = {
   optOomOut = "\"마나 없음!\" 기준",
   tipOomLow = "마나가 대략 이 비율 아래로 내려가면 \"마나 부족!\"을 알립니다.",
   tipOomOut = "마나가 대략 이 비율 아래로 내려가거나 마나 부족으로 주문이 실패하면 \"마나 없음!\"을 알립니다.",
+  optOomText = "문구",
+  tipOomText = "파티 대화에 보낼 이 경고의 직접 쓴 문구입니다. 비워 두면 \"%s\"을 보냅니다. Enter로 저장합니다.",
   oomBlocked = "지금은 게임이 애드온 대화를 막고 있습니다. 게임의 감정 표현을 사용하세요: /oom",
   tipOom = "전투 중 파티나 공격대에 \"마나 부족!\"과 \"마나 없음!\"을 알립니다(각각 최대 30초에 한 번).",
   optBarHdr = "마나 바",
@@ -2125,6 +2146,7 @@ strings.koKR = {
 }
 
 strings.zhCN = {
+  news102a = "法力提醒：可在每条警告下方为“蓝不多了！”和“没蓝了！”填写你自己的话。留空则使用插件的文字。",
   news100a = "Full Mana Forever 1.0，为团队副本而做：已在地下城及其首领战中测试。感谢每一份反馈！在团队副本中发现问题？请运行 /fmf selftest 并在 CurseForge 留言。",
   libSave = "节省约 %d",
   news0920a = "装备中加入“知识迸发”：它节省法力，因此在缺少约 450 点法力时亮起。",
@@ -2142,7 +2164,7 @@ strings.zhCN = {
   optDrinkAt = "法力 <= 时喝水",
   tipDrinkAt = "法力等于或低于此值时显示“喝水”。",
   optShowNews = "更新后显示新内容",
-  tipShowNews = "有新内容的更新后，脱离战斗时用小窗口显示一次。/fmf news 可再次查看。",
+  tipShowNews = "较大的更新后，脱离战斗时用小窗口显示一次新内容。/fmf news 可查看此版本的新内容。",
   newsTitle = "Full Mana Forever %s：新内容",
   newsSettings = "打开设置",
   tipNewsSettings = "打开设置，新选项就在其中。",
@@ -2177,6 +2199,8 @@ strings.zhCN = {
   optOomOut = "“没蓝了！”低于",
   tipOomLow = "法力降到大约这个比例以下时发送“蓝不多了！”。",
   tipOomOut = "法力降到大约这个比例以下，或法术因法力不足而失败时发送“没蓝了！”。",
+  optOomText = "文字",
+  tipOomText = "在队伍聊天中为这条警告使用你自己的话。留空则发送“%s”。按回车保存。",
   oomBlocked = "游戏当前禁止插件发言。请使用游戏自带的表情：/oom",
   tipOom = "战斗中在小队或团队里发送“蓝不多了！”和“没蓝了！”，各自最多每 30 秒一次。",
   optBarHdr = "法力条",
@@ -2427,6 +2451,7 @@ strings.zhCN = {
 }
 
 strings.zhTW = {
+  news102a = "法力提醒：可在每條警告下方為「魔不多了！」和「沒魔了！」填寫你自己的話。留空則使用插件的文字。",
   news100a = "Full Mana Forever 1.0，為團隊副本而做：已在地城及其首領戰中測試。感謝每一份回報！在團隊副本中發現問題？請執行 /fmf selftest 並在 CurseForge 留言。",
   libSave = "節省約 %d",
   news0920a = "裝備中加入「知識迸發」：它節省法力，因此在缺少約 450 點法力時亮起。",
@@ -2444,7 +2469,7 @@ strings.zhTW = {
   optDrinkAt = "法力 <= 時喝水",
   tipDrinkAt = "法力等於或低於此值時顯示「喝水」。",
   optShowNews = "更新後顯示新內容",
-  tipShowNews = "有新內容的更新後，脫離戰鬥時用小視窗顯示一次。/fmf news 可再次查看。",
+  tipShowNews = "較大的更新後，脫離戰鬥時用小視窗顯示一次新內容。/fmf news 可查看此版本的新內容。",
   newsTitle = "Full Mana Forever %s：新內容",
   newsSettings = "開啟設定",
   tipNewsSettings = "開啟設定，新選項就在其中。",
@@ -2479,6 +2504,8 @@ strings.zhTW = {
   optOomOut = "「沒魔了！」低於",
   tipOomLow = "法力降到大約這個比例以下時發送「魔不多了！」。",
   tipOomOut = "法力降到大約這個比例以下，或法術因法力不足而失敗時發送「沒魔了！」。",
+  optOomText = "文字",
+  tipOomText = "在隊伍聊天中為這條警告使用你自己的話。留空則發送「%s」。按 Enter 儲存。",
   oomBlocked = "遊戲目前禁止插件發言。請使用遊戲內建的表情：/oom",
   tipOom = "戰鬥中在小隊或團隊裡發送「魔不多了！」和「沒魔了！」，各自最多每 30 秒一次。",
   optBarHdr = "法力條",

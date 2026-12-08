@@ -378,3 +378,24 @@ test("Esc after a language change: the item list closes first, then the settings
   ok(found, "second Esc: the game did not find the settings (its menu would open at once)")
   ok(not win:IsShown(), "second Esc did not close the settings")
 end)
+
+test("1.0.2: a profile switch during /fmf selftest puts the first profile back and leaves the other alone", function()
+  local ns = M.load({ dbVersion = 8, iconSize = 40 })
+  local P = ns.Profiles
+  P.Use("own"); ns.db.iconSize = 77; P.Use("shared")
+  local queue, realAfter = {}, C_Timer.After
+  C_Timer.After = function(_, fn) queue[#queue + 1] = fn end
+  SlashCmdList.FULLMANAFOREVER("selftest")
+  for _ = 1, 5 do local q = queue; queue = {}; for _, fn in ipairs(q) do fn() end end
+  P.Use("own")
+  for _ = 1, 500 do
+    local q = queue; queue = {}
+    for _, fn in ipairs(q) do fn() end
+    if #queue == 0 then break end
+  end
+  C_Timer.After = realAfter
+  eq(ns.db.iconSize, 77, "own profile overwritten by the self-test")
+  eq(ns.db.selftestBackup, nil)
+  P.Use("shared")
+  eq(ns.db.iconSize, 40, "Shared not put back"); eq(ns.db.selftestBackup, nil, "backup left in Shared")
+end)

@@ -19,6 +19,19 @@ for _, name in ipairs({ "SetAtlas", "SetNormalAtlas", "SetPushedAtlas", "SetChec
   "SetObeyStepOnDrag", "SetHitRectInsets", "SetDisabledFontObject", "SetShadowColor", "SetShadowOffset" }) do
   methods[name] = M.noop
 end
+function methods:SetMaxLetters(n) self.maxLetters = n end
+-- edit box focus as the game has it: gaining and losing it run the box's scripts
+function methods:SetFocus()
+  if self.focus then return end
+  self.focus = true
+  if self.scripts.OnEditFocusGained then self.scripts.OnEditFocusGained(self) end
+end
+function methods:ClearFocus()
+  if not self.focus then return end
+  self.focus = false
+  if self.scripts.OnEditFocusLost then self.scripts.OnEditFocusLost(self) end
+end
+function methods:HasFocus() return self.focus and true or false end
 
 M.created = 0
 M.all = {}

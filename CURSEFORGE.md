@@ -4,11 +4,15 @@ A mana potion, rune, mana gem or your own mana spell (Evocation, Innervate, Mana
 
 ![One fight: the cast cost on the bar, the five-second rule, time to full mana and the mana potion lighting up when it fits](https://raw.githubusercontent.com/KesaObscura/FullManaForever/main/docs/images/full-mana-forever-one-fight.gif)
 
-**New in 1.0.1:** no more "full in ~0 s". **1.0:** made for the raids: tested in dungeons and on their bosses. Since 0.9.15: Life Tap with its own threshold, "Drink" between fights, a choice of markers on the bar, a shorter settings window, Burst of Knowledge.
+**New in 1.0.2:** your own words for "Low mana!" and "Out of mana!". **1.0.1:** no more "full in ~0 s". **1.0:** made for the raids: tested in dungeons and on their bosses. Since 0.9.15: Life Tap with its own threshold, "Drink" between fights, a choice of markers on the bar, a shorter settings window, Burst of Knowledge.
 
 *Features asked for in the comments get built. Tell us what you need: comment here or open an issue on [GitHub](https://github.com/KesaObscura/FullManaForever/issues).*
 
 *Also for WoW Forever: [Last Breath Forever](https://www.curseforge.com/wow/addons/last-breath-forever) — time to die (TTD): about how many seconds your target and every enemy have left, live in combat, also above their nameplates.*
+
+## Looking for a mana tick, mp5 or five-second rule tracker in WoW Forever?
+
+Forever's mana regen is continuous: there are no 2-second mana ticks, and addons cannot read your mana or regen in combat, so classic mana tick and mp5 trackers do not work here. Full Mana Forever shows what really counts in Forever: the **five-second rule** countdown after each spell and the **regen running right now, per second**, in and out of combat.
 
 ## Features: mana potions, mana bar, five-second rule
 
@@ -21,7 +25,7 @@ A mana potion, rune, mana gem or your own mana spell (Evocation, Innervate, Mana
 - **Your own mana spells too.** Evocation, Innervate, Mana Tide Totem, Inner Focus, Life Tap and the racials Eureka! (gnome) and Read Leyline (Skyborne) light up when the spell is ready and your mana is at or below its own threshold (a sensible default per spell, changeable in the list). Two spells ready at once? Each gets its own icon. Life Tap lights up like a potion when its mana fits, with the same health check as runes; set a mana threshold for it too if you tap only lower down.
 - **See it coming.** Potions, runes, gems, gear and your own spells already show in the last seconds of their cooldown — grey, counting down like your action bar — so you are ready the moment they light up. 5 seconds by default, up to 120 (the whole potion cooldown), or off.
 - **Made for wanding.** Each wand shot blocks potions and spells for a moment. The icon stays lit and shows that short wait as a sweep, like the action bar: the potion fits, stop shooting and drink.
-- **"Low mana!" and "Out of mana!" to your group.** Switch it on (party chat, raid chat, or party or raid: the raid chat in a raid, else the party chat) and the addon warns your group in a fight, at most every 30 seconds each. Not during boss fights: there the game locks the chat for addons (checked in dungeons); and not in battlegrounds (not tested there). Each warning has its own switch and its own mark (30 % and 5 % of your mana by default). Off by default.
+- **"Low mana!" and "Out of mana!" to your group.** Switch it on (party chat, raid chat, or party or raid: the raid chat in a raid, else the party chat) and the addon warns your group in a fight, at most every 30 seconds each. Not during boss fights: there the game locks the chat for addons (checked in dungeons); and not in battlegrounds (not tested there). Each warning has its own switch, its own mark (30 % and 5 % of your mana by default) and, if you like, your own words. Off by default.
 - **Hold potions.** `/fmf hold` (best in a macro) holds mana potions until the end of the next fight, for when you want the potion cooldown for something else. The potion icon turns grey with "HOLD"; after the fight it releases by itself.
 - **Only what you can use:** items above your level, other classes' items and battleground-only items outside battlegrounds are skipped.
 
@@ -60,10 +64,6 @@ A mana potion, rune, mana gem or your own mana spell (Evocation, Innervate, Mana
 - **Show only where you need it.** Solo, in a party, in a raid — any combination, and optionally only in combat.
 - **Fades out of combat if you like.** The bar and its texts fade to the opacity you choose, at full mana (spend mana and the bar is back at once), also in combat if you like, or after every fight. *Out of combat: Without icons* hides the icons between pulls and keeps the bar; *Show icons* off leaves just the bar.
 - **9 languages:** English, Deutsch, Español (EU and AL), Français, Русский, 한국어, Português, 简体中文, 繁體中文.
-
-## Looking for a mana tick, mp5 or five-second rule tracker in WoW Forever?
-
-Forever's mana regen is continuous: there are no 2-second mana ticks, and addons cannot read your mana or regen in combat, so classic mana tick and mp5 trackers do not work here. Full Mana Forever shows what really counts in Forever: the **five-second rule** countdown after each spell and the **regen running right now, per second**, in and out of combat.
 
 ## Made for WoW Forever
 
@@ -120,7 +120,7 @@ The settings are also in *Options → AddOns → Full Mana Forever* and in the a
 - Five-second rule and the regen colours: drinking, Spirit Tap, Read Leyline, Blessing of Wisdom, Mana Spring Totem, Resurrection Sickness; fading out of combat; time to full mana while drinking and in a fight; the cast cost on the bar, also in combat.
 - Profiles across several characters, `/fmf hold`, the icon order, the item list as priest, mage and druid.
 - "Low mana!" and "Out of mana!" in the party chat: sent on trash, held back on seven dungeon bosses, where the game locks the chat for addons.
-- The bar over the mana bar of Forever Unit Frames (only markers, moved separately, above other frames).
+- The bar over the mana bar of the game's own player frame (only markers, moved separately, above other frames).
 - Items, restore values and the shared potion cooldown checked against the game's own item data.
 - **Not confirmed in game yet:** raids (they open on 9 December), level-60 items (runes, raid trinkets such as Burst of Knowledge), Evocation, Innervate, Mana Tide, Life Tap and druid forms. Playing one of them? Tell us in the comments.
 

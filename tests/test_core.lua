@@ -3463,11 +3463,34 @@ test("0.9.17: \"what's new\" window once after an update to a version with news,
     ok(shown(), "the last news were lost by a version without news")
     ok(ns.NewsVersion(ns.VERSION) ~= ns.VERSION, "news found for this version")
   end
+  -- news already seen are not shown again (1.0.2: 1.0.1 -> 1.0.2 showed the 1.0 note again)
+  local A = ns.NewsAfterUpdate
+  eq(A("1.0.0", "1.0.1"), nil, "1.0 news again after 1.0.1")
+  eq(A("1.0.1", "1.0.1"), nil)
+  eq(A("0.9.20", "1.0.1"), "1.0.0", "1.0 news lost when updating from 0.9.20")
+  eq(A(nil, "1.0.1"), "1.0.0", "settings from before 0.8.3")
+  eq(A("1.0.1", "1.0.2"), nil, "a window for 1.0.2, which is not important")
+  eq(A("0.9.20", "1.0.2"), "1.0.0", "1.0 lost when updating from 0.9.20 to 1.0.2")
+  -- every version has its own news, and /fmf news shows them
+  ok(ns.NEWS[ns.VERSION], "no news for " .. ns.VERSION)
+  eq(ns.NewsVersion(ns.VERSION), ns.VERSION)
+  _G.FullManaForeverNews = nil
+  ns = M.load({ seenVersion = ns.VERSION })
+  ok(not shown(), "news of the same version again")
+  -- a waiting entry for a version without news of its own (left from a test build) shows nothing
+  _G.FullManaForeverNews = nil
+  ns = M.load({ seenVersion = ns.VERSION, newsPending = "1.0.2" })
+  ok(not shown(), "1.0.2 news (not important) or old news from a waiting entry")
   _G.FullManaForeverNews = nil
   ns.acct.seenVersion = ns.VERSION
   -- switched off: nothing on its own; /fmf news still shows it
   ns.db.showNews = false
-  ok(not ns.ShowNews(ns.VERSION) or not shown(), "news although switched off")
+  ok(not ns.ShowNews("1.0.0") and not shown(), "news although switched off")
+  ns.db.showNews = true
+  ok(ns.ShowNews("1.0.0") and shown(), "important news not shown with the switch on")
+  ok(not ns.ShowNews(ns.NEWS[ns.VERSION].popup and "0.0.0" or ns.VERSION), "a version that is not important opened the window")
+  _G.FullManaForeverNews = nil
+  ns.db.showNews = false
   SlashCmdList.FULLMANAFOREVER("news")
   ok(shown(), "/fmf news does not show it")
   ns.db.showNews = true
@@ -3602,4 +3625,26 @@ test("1.0.1: \"full in ~0 s\" is hidden in the last half second before full mana
   ok(b.fullIn.shown and b.fullIn.alpha == 1, "timer hidden with 3.6 s left")
   M.state.manaPct = (3463 - 10) / 3463; M.tick() -- 10 missing: 0.36 s, would read "~0 s"
   eq(b.fullIn.alpha, 0, "\"~0 s\" still visible")
+end)
+
+test("1.0.2: own warning texts: cleaned (no '|', one line, at most 255 bytes between characters), empty keeps the addon's", function()
+  local ns = M.load({ oomChat = "auto" })
+  local C = ns.CleanOomText
+  eq(C(nil), ""); eq(C(12), ""); eq(C("   "), "")
+  eq(C("  Need |cffff0000mana|r\nnow\t "), "Need cffff0000manar now")
+  eq(#C(("a"):rep(300)), 255)
+  local ru = C(("ж"):rep(200)) -- 2 bytes each: cut at 254, not in the middle of a letter
+  eq(#ru, 254); eq(ru, ("ж"):rep(127))
+  eq(#C(("a"):rep(254) .. "€"), 254, "three-byte character across the end")
+  local sent = {}
+  _G.SendChatMessage = function(msg, ch) sent[#sent + 1] = ch .. ":" .. msg end
+  M.state.group, M.state.raid, M.state.time = true, false, 100
+  ns.db.oomOutText = " Mana leer | "
+  ok(ns.AnnounceOom("out")); eq(sent[1], "PARTY:Mana leer")
+  ns.db.oomLowText = ""
+  M.state.time = 200; ok(ns.AnnounceOom("low")); eq(sent[2], "PARTY:" .. ns.L.lowMsg, "empty text: the addon's")
+  ns.db.oomLowText = "Low on mana, slow down"
+  M.state.time = 300; ok(ns.AnnounceOom("low")); eq(sent[3], "PARTY:Low on mana, slow down")
+  _G.SendChatMessage = nil
+  M.state.group, M.state.time = false, nil
 end)

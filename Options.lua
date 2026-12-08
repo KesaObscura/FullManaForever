@@ -1016,10 +1016,65 @@ Build = function()
     local st = Stepper(col, PAD, "", function() return db[atKey] end, function(v) db[atKey] = v end, o)
     st.label:SetPoint("TOPLEFT", col, "TOPLEFT", PAD, c.y - 13) -- on the line of the switch text
     c.Row(cb, PAD, 28)
-    ActiveIf(function() return OomOn() and db[key] ~= false end, st)
+    local function on() return OomOn() and db[key] ~= false end
+    ActiveIf(on, st)
+    -- the player's own words for this warning (1.0.2); empty: the addon's, shown greyed inside
+    local textKey, default = o.textKey, o.default
+    local ttip = L.tipOomText:format(default)
+    local lbl = Label(col, L.optOomText .. ":")
+    lbl:SetPoint("TOPLEFT", col, "TOPLEFT", PAD + 26, c.y - 3)
+    TipArea(col, lbl, L.optOomText, ttip)
+    local e = CreateFrame("EditBox", nil, col)
+    e:SetSize(W - 2 * PAD - 110, 20)
+    e:SetPoint("TOPLEFT", col, "TOPLEFT", PAD + 110, c.y)
+    e:SetAutoFocus(false)
+    e:SetFontObject("ChatFontNormal")
+    e:SetMaxLetters(255)
+    if e.SetMaxBytes then e:SetMaxBytes(256) end -- the chat takes 255 bytes, not letters
+    e:SetTextInsets(5, 5, 0, 0)
+    Skin.Field(e)
+    Tip(e, L.optOomText, ttip)
+    local hint = Label(e, default, "GameFontDisable")
+    hint:SetPoint("LEFT", e, "LEFT", 6, 0)
+    local function showHint() if (e:GetText() or "") == "" then hint:Show() else hint:Hide() end end
+    local function save()
+      -- typed before a profile switch, copy, reset or undo: dropped, the field shows this one's
+      if e.focusGen and e.focusGen ~= (ns.profileGen or 0) then
+        e.focusGen = nil
+        e:SetText(ns.CleanOomText(db[textKey])); showHint()
+        return
+      end
+      e.focusGen = nil
+      local t = ns.CleanOomText(e:GetText())
+      db[textKey] = t
+      e:SetText(t)
+      showHint()
+    end
+    e:SetScript("OnEnterPressed", function(self) save(); self:ClearFocus() end)
+    e:SetScript("OnEditFocusLost", save)
+    e:SetScript("OnEscapePressed", function(self) self:SetText(db[textKey] or ""); self:ClearFocus() end)
+    -- greyed out while the warning is off: no typing, the tooltip stays
+    e:SetScript("OnEditFocusGained", function(self)
+      self.focusGen = ns.profileGen or 0
+      hint:Hide()
+      if not on() then self:ClearFocus() end
+    end)
+    e:SetScript("OnTextChanged", function() if e.HasFocus and e:HasFocus() then hint:Hide() else showHint() end end)
+    registry[#registry + 1] = { Refresh = function()
+      if e.focusGen and e.focusGen ~= (ns.profileGen or 0) then e:ClearFocus() end -- another profile: drop the typing
+      if not (e.HasFocus and e:HasFocus()) then e:SetText(ns.CleanOomText(db[textKey])) end
+      showHint()
+      local a = on()
+      e:SetAlpha(a and 1 or 0.5)
+      local lc = a and GOLD or GREY
+      lbl:SetTextColor(lc[1], lc[2], lc[3])
+    end }
+    c.y = c.y - 24
   end
-  OomRow(L.optOomLow, L.tipOomLow, "oomLow", "oomLowAt", { step = 0.05, lo = 0.10, hi = 0.60 })
-  OomRow(L.optOomOut, L.tipOomOut, "oomOut", "oomOutAt", { step = 0.01, lo = 0.02, hi = 0.20 })
+  OomRow(L.optOomLow, L.tipOomLow, "oomLow", "oomLowAt",
+    { step = 0.05, lo = 0.10, hi = 0.60, textKey = "oomLowText", default = L.lowMsg })
+  OomRow(L.optOomOut, L.tipOomOut, "oomOut", "oomOutAt",
+    { step = 0.01, lo = 0.02, hi = 0.20, textKey = "oomOutText", default = L.oomMsg })
   PlaceGroups(true)
 
   -- footer across both columns (0.9.9): what belongs to the whole window or the account, not to
@@ -1486,16 +1541,19 @@ function ns.InitOptions()
 end
 
 ------------------------------------------------------------------------
--- "what's new" after an update (0.9.17): only for versions with news (ns.NEWS), only out of
--- combat, at most once per version; a switch in the settings turns it off
+-- "what's new" after an update (0.9.17): out of combat, at most once per version, only for
+-- versions marked popup; a switch in the settings turns it off
 ------------------------------------------------------------------------
 -- version -> locale keys of its lines (one to three); the newest first
+-- every version has its news (/fmf news shows them); popup = the window opens on its own after
+-- the update (only releases we call important)
 ns.NEWS = {
-  ["1.0.0"] = { "news100a" },
-  ["0.9.20"] = { "news0920a" },
-  ["0.9.19"] = { "news0919a" },
-  ["0.9.18"] = { "news0918a" },
-  ["0.9.17"] = { "news0917a", "news0917b" },
+  ["1.0.2"] = { "news102a" },
+  ["1.0.0"] = { "news100a", popup = true },
+  ["0.9.20"] = { "news0920a", popup = true },
+  ["0.9.19"] = { "news0919a", popup = true },
+  ["0.9.18"] = { "news0918a", popup = true },
+  ["0.9.17"] = { "news0917a", "news0917b", popup = true },
 }
 local nwin
 local NW = 420
@@ -1544,8 +1602,6 @@ local function BuildNews(version)
 end
 
 -- shows the news of this version now, or after the fight; true when there is something to show
--- the news of a version, or of the newest earlier version that has news: a small fix without
--- news of its own (1.0.1) still shows what came last (1.0.1)
 local function VersionParts(v)
   local a, b, c = tostring(v):match("^(%d+)%.(%d+)%.(%d+)")
   return tonumber(a) or 0, tonumber(b) or 0, tonumber(c) or 0
@@ -1567,8 +1623,20 @@ function ns.NewsVersion(version)
   return best
 end
 
+-- after an update from seen to version: the news to show, or nil when the player saw them already
+-- (the newest important news between the two: someone updating from 0.9.20 to 1.0.2 gets 1.0)
+function ns.NewsAfterUpdate(seen, version)
+  local best
+  for v, n in pairs(ns.NEWS or {}) do
+    if n.popup and NotNewer(v, version) and not (seen and NotNewer(v, seen))
+      and (not best or NotNewer(best, v)) then best = v end
+  end
+  return best
+end
+
+-- on its own only important news; /fmf news (force) the news of this version
 function ns.ShowNews(version, force)
-  version = ns.NewsVersion(version)
+  version = force and ns.NewsVersion(version) or (ns.NEWS and ns.NEWS[version] and ns.NEWS[version].popup and version)
   if not version then return false end
   if not force and ns.db and ns.db.showNews == false then return false end
   if InCombatLockdown() then
@@ -1585,6 +1653,8 @@ function ns.ShowNews(version, force)
     nwin.key = key
   end
   EscListed(nwin, "FullManaForeverNews")
+  -- waiting news count as seen only once the window really shows (not when it waits for a fight)
+  if not force and ns.acct and ns.acct.newsPending == version then ns.acct.newsPending = nil end
   nwin:Show()
   nwin:Raise()
   return true
