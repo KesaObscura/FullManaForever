@@ -3463,6 +3463,18 @@ test("0.9.17: \"what's new\" window once after an update to a version with news,
     ok(shown(), "the last news were lost by a version without news")
     ok(ns.NewsVersion(ns.VERSION) ~= ns.VERSION, "news found for this version")
   end
+  -- news already seen are not shown again (1.0.2: 1.0.1 -> 1.0.2 showed the 1.0 note again)
+  local A = ns.NewsAfterUpdate
+  eq(A("1.0.0", "1.0.1"), nil, "1.0 news again after 1.0.1")
+  eq(A("1.0.1", "1.0.1"), nil)
+  eq(A("0.9.20", "1.0.1"), "1.0.0", "1.0 news lost when updating from 0.9.20")
+  eq(A(nil, "1.0.1"), "1.0.0", "settings from before 0.8.3")
+  eq(A("1.0.1", "1.0.2"), "1.0.2")
+  eq(A("1.0.2", "1.0.3"), nil, "1.0.2 news again after a version without news")
+  eq(A("0.9.20", "1.0.3"), "1.0.2")
+  _G.FullManaForeverNews = nil
+  ns = M.load({ seenVersion = ns.VERSION })
+  ok(not shown(), "news of the same version again")
   _G.FullManaForeverNews = nil
   ns.acct.seenVersion = ns.VERSION
   -- switched off: nothing on its own; /fmf news still shows it

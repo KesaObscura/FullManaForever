@@ -3305,7 +3305,11 @@ boot:SetScript("OnEvent", function(self, event, arg1)
       Print(L.loaded, ns.VersionText())
       -- a new version (not a new build of the same one) may bring a short "what's new" window
       -- (a few seconds after the login: the game closes open windows when the loading screen ends)
-      if acct.seenVersion ~= ns.VERSION then acct.newsPending = ns.VERSION end
+      -- only news the player has not seen yet: a version without news of its own shows the
+      -- newest earlier news only when they are newer than the version updated from (1.0.2)
+      if acct.seenVersion ~= ns.VERSION and ns.NewsAfterUpdate then
+        acct.newsPending = ns.NewsAfterUpdate(acct.seenVersion, ns.VERSION)
+      end
     end
     -- the news wait until they were shown: a long loading screen or a quick /reload does not
     -- lose them (1.0 review)

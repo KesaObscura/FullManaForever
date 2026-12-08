@@ -1533,6 +1533,7 @@ end
 ------------------------------------------------------------------------
 -- version -> locale keys of its lines (one to three); the newest first
 ns.NEWS = {
+  ["1.0.2"] = { "news102a" },
   ["1.0.0"] = { "news100a" },
   ["0.9.20"] = { "news0920a" },
   ["0.9.19"] = { "news0919a" },
@@ -1607,6 +1608,12 @@ function ns.NewsVersion(version)
     if NotNewer(v, version) and (not best or NotNewer(best, v)) then best = v end
   end
   return best
+end
+
+-- after an update from seen to version: the news to show, or nil when the player saw them already
+function ns.NewsAfterUpdate(seen, version)
+  local nv = ns.NewsVersion(version)
+  if nv and not (seen and NotNewer(nv, seen)) then return nv end
 end
 
 function ns.ShowNews(version, force)
