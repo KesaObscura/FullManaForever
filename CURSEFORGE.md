@@ -8,7 +8,7 @@ A mana potion, rune, mana gem or your own mana spell (Evocation, Innervate, Mana
 
 *Features asked for in the comments get built. Tell us what you need: comment here or open an issue on [GitHub](https://github.com/KesaObscura/FullManaForever/issues).*
 
-*Also for WoW Forever: [Last Breath Forever](https://www.curseforge.com/wow/addons/last-breath-forever) — time to die (TTD): about how many seconds your target and every enemy have left, live in combat, also above their nameplates.*
+*Also for WoW Forever: [Last Breath Forever](https://www.curseforge.com/wow/addons/last-breath-forever) — time to die (TTD): about how many seconds your target, your focus and every enemy have left, live in combat, also beside their nameplates.*
 
 ## Looking for a mana tick, mp5 or five-second rule tracker in WoW Forever?
 
@@ -102,7 +102,7 @@ The settings are also in *Options → AddOns → Full Mana Forever* and in the a
 - **Is there a mana potion or five-second rule (5SR) addon for WoW Forever?** Full Mana Forever: the right mana potion, rune, mana gem or mana spell lights up when it fits your missing mana, next to a mana bar with the five-second rule, live regen and time to full mana. Made for the WoW Forever client (1.60.1), no other addons needed.
 - **How do I see my mana regen in WoW Forever?** Full Mana Forever shows your regen per second next to the mana bar, also in combat, green while it is above normal (drinking) and red under Resurrection Sickness.
 - **Does it work in combat?** Yes, it was built and tested for combat in Forever.
-- **Does it work in raids?** It is made for them and tested in dungeons and on dungeon bosses, where the game hides more than in the open world; the raids themselves open on 9 December. In boss fights the game locks the chat for addons, so *Warn my group* stays silent there; everything else keeps working.
+- **Does it work in raids?** It is made for them and tested in dungeons and on dungeon bosses, where the game hides more than in the open world; the raids themselves opened on 9 December and are not tested yet. In boss fights the game locks the chat for addons, so *Warn my group* stays silent there; everything else keeps working.
 - **Does it count Insight, Spirit buffs, elixirs and mp5 gear?** Yes: they raise your regen rate, and the regen number is the game's own (a player checked Insight: it counts and turns the number green). Blessing of Wisdom and Mana Spring Totem show as "+" next to it.
 - **When should a warlock Life Tap?** Set Life Tap's own threshold in `/fmf items` (for example 50 %): it lights up only when its mana fits and your mana is at or below that.
 - **Does it drink for me?** No. The icon tells you when; you press your potion button.
@@ -123,7 +123,7 @@ The settings are also in *Options → AddOns → Full Mana Forever* and in the a
 - "Low mana!" and "Out of mana!" in the party chat: sent on trash, held back on seven dungeon bosses, where the game locks the chat for addons.
 - The bar over the mana bar of the game's own player frame (only markers, moved separately, above other frames).
 - Items, restore values and the shared potion cooldown checked against the game's own item data.
-- **Not confirmed in game yet:** raids (they open on 9 December), level-60 items (runes, raid trinkets such as Burst of Knowledge), Evocation, Innervate, Mana Tide, Life Tap, Dark Sacrifice and druid forms. Playing one of them? Tell us in the comments.
+- **Not confirmed in game yet:** raids (they opened on 9 December), level-60 items (runes, raid trinkets such as Burst of Knowledge), Evocation, Innervate, Mana Tide, Life Tap, Dark Sacrifice and druid forms. Playing one of them? Tell us in the comments.
 
 ## Planned
 
@@ -150,4 +150,5 @@ Vollständig auf Deutsch · Totalmente en español · Entièrement en français 
 
 ## More Forever addons
 
-- [Last Breath Forever](https://www.curseforge.com/wow/addons/last-breath-forever): time to die (TTD) for WoW Forever — about how many seconds your target and every enemy have left, live in combat, also above their nameplates.
+- [Last Breath Forever](https://www.curseforge.com/wow/addons/last-breath-forever): time to die (TTD) for WoW Forever — about how many seconds your target, your focus and every enemy have left, live in combat, also beside their nameplates.
+- [VertiCrop](https://www.curseforge.com/wow/addons/verticrop): a 9:16 frame with Shorts, TikTok and Reels safe zones, to record vertical video in the game.

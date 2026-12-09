@@ -16,7 +16,7 @@ shows the **five-second rule (5SR)**, your **live mana regen per second, also in
 
 ![One fight: the cast cost on the bar, the five-second rule, time to full mana and the mana potion lighting up when it fits](docs/images/full-mana-forever-one-fight.gif)
 
-*Also for WoW Forever: [Last Breath Forever](https://www.curseforge.com/wow/addons/last-breath-forever) — time to die (TTD): about how many seconds your target and every enemy have left, live in combat, also above their nameplates.*
+*Also for WoW Forever: [Last Breath Forever](https://www.curseforge.com/wow/addons/last-breath-forever) — time to die (TTD): about how many seconds your target, your focus and every enemy have left, live in combat, also beside their nameplates.*
 
 | Right potion for the missing mana | Live regen and five-second rule | Own mana spells |
 |---|---|---|
@@ -173,7 +173,8 @@ keys of `enUS` with the same `%s`/`%d` placeholders; `tests/run.lua` checks that
 
 ## More Forever addons
 
-- [Last Breath Forever](https://www.curseforge.com/wow/addons/last-breath-forever): time to die (TTD) for WoW Forever — about how many seconds your target and every enemy have left, live in combat, also above their nameplates.
+- [Last Breath Forever](https://www.curseforge.com/wow/addons/last-breath-forever): time to die (TTD) for WoW Forever — about how many seconds your target, your focus and every enemy have left, live in combat, also beside their nameplates.
+- [VertiCrop](https://www.curseforge.com/wow/addons/verticrop): a 9:16 frame with Shorts, TikTok and Reels safe zones, to record vertical video in the game.
 
 ## License
 
