@@ -5,6 +5,7 @@ local _, ns = ...
 local strings = {}
 
 strings.enUS = {
+  news103a = "New: Dark Sacrifice (undead priests) lights up like Life Tap. And with the optional addon Almanac Forever, items it knows and this addon does not yet appear in the item list, switched off until you tick them.",
   news102a = "Warn my group: type your own words for \"Low mana!\" and \"Out of mana!\" under each warning. Leave the field empty for the addon's text.",
   news100a = "Full Mana Forever 1.0, made for the raids: tested in dungeons and on their bosses. Thank you for every report! Found something in a raid? /fmf selftest and a comment on CurseForge.",
   libSave = "saves ~%d",
@@ -204,6 +205,7 @@ strings.enUS = {
   libMissing  = "not in bags",
   libLevel    = "needs level %d",
   libOwn      = "own",
+  libAlmanac  = "(Almanac, unchecked)",
   libRestore  = "up to %d",
   libRestorePct = "%d%% of max",
   libAdd      = "Add own item",
@@ -265,7 +267,7 @@ strings.enUS = {
   grp_spell   = "Own mana spells",
   optSpellThr = "Light up at mana <=",
   tipSpellThr = "This spell lights up when it is ready and your mana is at or below this. Big refills late, small savings early.",
-  tipSpellFit = "Life Tap lights up when its mana fits into your missing mana, like a potion, and keeps the same minimum health as runes. With - / + you can also set a mana threshold: then it lights up only at or below it as well.",
+  tipSpellFit = "%s lights up when its mana fits into your missing mana, like a potion, and keeps the same minimum health as runes. With - / + you can also set a mana threshold: then it lights up only at or below it as well.",
   libSpellThr = "<= %d%%",
   libSpellFit = "when it fits",
   libKnown    = "learned",
@@ -310,6 +312,7 @@ strings.enUS = {
 }
 
 strings.deDE = {
+  news103a = "Neu: Dark Sacrifice (untote Priester) leuchtet auf wie Aderlass. Und mit dem optionalen Addon Almanac Forever erscheinen Gegenstände, die es kennt und dieses Addon noch nicht, in der Gegenstandsliste, ausgeschaltet, bis du sie ankreuzt.",
   news102a = "Mana in den Chat: unter jeder Warnung kannst du deine eigenen Worte für „Wenig Mana!“ und „Kein Mana!“ eintragen. Leer lassen für den Text des Addons.",
   news100a = "Full Mana Forever 1.0, gemacht für die Schlachtzüge: getestet in Dungeons und an ihren Bossen. Danke für jede Rückmeldung! Etwas im Schlachtzug gefunden? /fmf selftest und ein Kommentar auf CurseForge.",
   libSave = "spart ~%d",
@@ -509,6 +512,7 @@ strings.deDE = {
   libMissing  = "nicht in Taschen",
   libLevel    = "ab Stufe %d",
   libOwn      = "eigen",
+  libAlmanac  = "(Almanac, ungeprüft)",
   libRestore  = "bis %d",
   libRestorePct = "%d%% vom Max.",
   libAdd      = "Eigenen Gegenstand hinzufügen",
@@ -570,7 +574,7 @@ strings.deDE = {
   grp_spell   = "Eigene Manazauber",
   optSpellThr = "Leuchten bei Mana <=",
   tipSpellThr = "Dieser Zauber leuchtet auf, wenn er bereit ist und dein Mana höchstens so hoch ist. Große Auffüllungen spät, kleine Ersparnisse früh.",
-  tipSpellFit = "Aderlass leuchtet wie ein Trank auf, wenn sein Mana in dein fehlendes Mana passt, und hält dieselbe Mindestgesundheit wie Runen ein. Mit - / + legst du zusätzlich eine Managrenze fest: dann leuchtet er nur bei Mana auf oder unter ihr.",
+  tipSpellFit = "%s leuchtet wie ein Trank auf, wenn sein Mana in dein fehlendes Mana passt, und hält dieselbe Mindestgesundheit wie Runen ein. Mit - / + legst du zusätzlich eine Managrenze fest: dann nur bei Mana auf oder unter ihr.",
   libSpellThr = "<= %d%%",
   libSpellFit = "wenn es passt",
   libKnown    = "erlernt",
@@ -615,6 +619,7 @@ strings.deDE = {
 }
 
 strings.ruRU = {
+  news103a = "Новое: Dark Sacrifice (жрецы-нежить) подсвечивается как Жизнеотвод. А с необязательным аддоном Almanac Forever предметы, которые он знает, а этот аддон ещё нет, появляются в списке предметов выключенными, пока ты их не отметишь.",
   news102a = "Мана в чат: под каждым предупреждением можно вписать свои слова вместо «Мало маны!» и «Нет маны!». Пустое поле — текст аддона.",
   news100a = "Full Mana Forever 1.0, сделан для рейдов: проверен в подземельях и на их боссах. Спасибо за каждый отзыв! Нашёл что-то в рейде? /fmf selftest и комментарий на CurseForge.",
   libSave = "экономит ~%d",
@@ -814,6 +819,7 @@ strings.ruRU = {
   libMissing  = "нет в сумке",
   libLevel    = "нужен %d уровень",
   libOwn      = "свой",
+  libAlmanac  = "(Almanac, не проверено)",
   libRestore  = "до %d",
   libRestorePct = "%d%% от макс.",
   libAdd      = "Добавить свой предмет",
@@ -875,7 +881,7 @@ strings.ruRU = {
   grp_spell   = "Свои умения маны",
   optSpellThr = "Загораться при мане <=",
   tipSpellThr = "Умение загорается, когда оно готово, а маны столько или меньше. Большое восполнение — поздно, мелкая экономия — рано.",
-  tipSpellFit = "Жизнеотвод загорается, как зелье, когда его мана целиком влезает в недостающую, и соблюдает тот же минимум здоровья, что и руны. Кнопками - / + можно задать и порог маны: тогда он загорается только при мане не выше него.",
+  tipSpellFit = "%s загорается, как зелье, когда его мана целиком влезает в недостающую, и соблюдает тот же минимум здоровья, что и руны. Кнопками - / + можно задать и порог маны: тогда он загорается только при мане не выше него.",
   libSpellThr = "<= %d%%",
   libSpellFit = "когда влезает",
   libKnown    = "изучено",
@@ -920,6 +926,7 @@ strings.ruRU = {
 }
 
 strings.esES = {
+  news103a = "Nuevo: Dark Sacrifice (sacerdotes no-muertos) se ilumina como Transfusión de vida. Y con el addon opcional Almanac Forever, los objetos que conoce y este addon aún no aparecen en la lista de objetos, desactivados hasta que los marques.",
   news102a = "Maná al chat: escribe tus propias palabras para «¡Poco maná!» y «¡Sin maná!» bajo cada aviso. Deja el campo vacío para el texto del addon.",
   news100a = "Full Mana Forever 1.0, hecho para las bandas: probado en mazmorras y con sus jefes. ¡Gracias por cada aviso! ¿Algo raro en una banda? /fmf selftest y un comentario en CurseForge.",
   libSave = "ahorra ~%d",
@@ -1119,6 +1126,7 @@ strings.esES = {
   libMissing  = "no está en las bolsas",
   libLevel    = "requiere nivel %d",
   libOwn      = "propio",
+  libAlmanac  = "(Almanac, sin comprobar)",
   libRestore  = "hasta %d",
   libRestorePct = "%d%% del máx.",
   libAdd      = "Añadir objeto propio",
@@ -1180,7 +1188,7 @@ strings.esES = {
   grp_spell   = "Hechizos de maná propios",
   optSpellThr = "Iluminar con maná <=",
   tipSpellThr = "Este hechizo se ilumina cuando está listo y tu maná está en este valor o por debajo. Recargas grandes tarde, ahorros pequeños pronto.",
-  tipSpellFit = "Transfusión de vida se ilumina como una poción cuando su maná cabe entero en el maná que falta y respeta la misma salud mínima que las runas. Con - / + también puedes fijar un umbral de maná: entonces solo se ilumina con el maná igual o por debajo.",
+  tipSpellFit = "%s se ilumina como una poción cuando su maná cabe entero en el maná que falta y respeta la misma salud mínima que las runas. Con - / + también puedes fijar un umbral de maná: entonces solo se ilumina con el maná igual o por debajo.",
   libSpellThr = "<= %d%%",
   libSpellFit = "si cabe",
   libKnown    = "aprendido",
@@ -1231,6 +1239,7 @@ strings.esMX = setmetatable({
 }, { __index = strings.esES })
 
 strings.frFR = {
+  news103a = "Nouveau : Dark Sacrifice (prêtres morts-vivants) s'allume comme Connexion. Et avec l'addon optionnel Almanac Forever, les objets qu'il connaît et que cet addon ne connaît pas encore apparaissent dans la liste des objets, désactivés jusqu'à ce que tu les coches.",
   news102a = "Mana dans le chat : écris tes propres mots pour « Mana faible ! » et « Plus de mana ! » sous chaque avertissement. Laisse le champ vide pour le texte de l'addon.",
   news100a = "Full Mana Forever 1.0, fait pour les raids : testé en donjon et sur leurs boss. Merci pour chaque retour ! Un souci en raid ? /fmf selftest et un commentaire sur CurseForge.",
   libSave = "économise ~%d",
@@ -1430,6 +1439,7 @@ strings.frFR = {
   libMissing  = "pas dans les sacs",
   libLevel    = "niveau %d requis",
   libOwn      = "perso",
+  libAlmanac  = "(Almanac, non vérifié)",
   libRestore  = "jusqu'à %d",
   libRestorePct = "%d%% du max",
   libAdd      = "Ajouter un objet perso",
@@ -1491,7 +1501,7 @@ strings.frFR = {
   grp_spell   = "Sorts de mana personnels",
   optSpellThr = "S'allumer à mana <=",
   tipSpellThr = "Ce sort s'allume quand il est prêt et que ton mana est à ce niveau ou en dessous. Grosses recharges tard, petites économies tôt.",
-  tipSpellFit = "Connexion s'allume comme une potion quand son mana tient entièrement dans le mana manquant et respecte le même minimum de PV que les runes. Avec - / + tu peux aussi fixer un seuil de mana : il ne s'allume alors qu'à ce seuil ou en dessous.",
+  tipSpellFit = "%s s'allume comme une potion quand son mana tient entièrement dans le mana manquant et respecte le même minimum de PV que les runes. Avec - / + tu peux aussi fixer un seuil de mana : il ne s'allume alors qu'à ce seuil ou en dessous.",
   libSpellThr = "<= %d%%",
   libSpellFit = "s'il tient",
   libKnown    = "appris",
@@ -1536,6 +1546,7 @@ strings.frFR = {
 }
 
 strings.ptBR = {
+  news103a = "Novo: Dark Sacrifice (sacerdotes mortos-vivos) acende como Tributo de Vida. E com o addon opcional Almanac Forever, itens que ele conhece e este addon ainda não aparecem na lista de itens, desligados até você marcá-los.",
   news102a = "Mana no chat: escreva suas próprias palavras para \"Pouca mana!\" e \"Sem mana!\" sob cada aviso. Deixe o campo vazio para o texto do addon.",
   news100a = "Full Mana Forever 1.0, feito para as raides: testado em masmorras e nos seus chefes. Obrigado por cada relato! Achou algo numa raide? /fmf selftest e um comentário no CurseForge.",
   libSave = "economiza ~%d",
@@ -1735,6 +1746,7 @@ strings.ptBR = {
   libMissing  = "não está nas bolsas",
   libLevel    = "requer nível %d",
   libOwn      = "próprio",
+  libAlmanac  = "(Almanac, não verificado)",
   libRestore  = "até %d",
   libRestorePct = "%d%% do máx.",
   libAdd      = "Adicionar item próprio",
@@ -1796,7 +1808,7 @@ strings.ptBR = {
   grp_spell   = "Feitiços de mana próprios",
   optSpellThr = "Acender com mana <=",
   tipSpellThr = "Este feitiço acende quando está pronto e sua mana está neste valor ou abaixo. Recargas grandes tarde, pequenas economias cedo.",
-  tipSpellFit = "Tributo de Vida acende como uma poção quando a mana cabe inteira na mana que falta e respeita a mesma vida mínima das runas. Com - / + você também pode definir um limite de mana: então ele só acende com a mana nele ou abaixo.",
+  tipSpellFit = "%s acende como uma poção quando a mana cabe inteira na mana que falta e respeita a mesma vida mínima das runas. Com - / + você também pode definir um limite de mana: então ele só acende com a mana nele ou abaixo.",
   libSpellThr = "<= %d%%",
   libSpellFit = "se couber",
   libKnown    = "aprendido",
@@ -1841,6 +1853,7 @@ strings.ptBR = {
 }
 
 strings.koKR = {
+  news103a = "새 기능: Dark Sacrifice(언데드 사제)가 생명력 전환처럼 켜집니다. 선택 애드온 Almanac Forever가 있으면 이 애드온이 아직 모르는 아이템이 아이템 목록에 꺼진 상태로 나타나며, 체크하면 사용됩니다.",
   news102a = "마나 알림: 각 경고 아래에 \"마나 부족!\"과 \"마나 없음!\" 대신 쓸 문구를 직접 입력할 수 있습니다. 비워 두면 애드온 문구를 보냅니다.",
   news100a = "Full Mana Forever 1.0, 공격대를 위해 만들었습니다: 던전과 그 우두머리에서 검증했습니다. 모든 제보에 감사드립니다! 공격대에서 문제를 찾았다면 /fmf selftest 후 CurseForge에 댓글을 남겨 주세요.",
   libSave = "약 %d 절약",
@@ -2040,6 +2053,7 @@ strings.koKR = {
   libMissing  = "가방에 없음",
   libLevel    = "%d레벨 필요",
   libOwn      = "사용자",
+  libAlmanac  = "(Almanac, 미확인)",
   libRestore  = "최대 %d",
   libRestorePct = "최대치의 %d%%",
   libAdd      = "사용자 아이템 추가",
@@ -2101,7 +2115,7 @@ strings.koKR = {
   grp_spell   = "자신의 마나 주문",
   optSpellThr = "켜질 마나 <=",
   tipSpellThr = "이 주문은 사용 가능하고 마나가 이 값 이하일 때 켜집니다. 큰 회복은 늦게, 작은 절약은 일찍.",
-  tipSpellFit = "생명력 전환은 물약처럼 마나가 부족한 마나에 모두 들어갈 때 켜지며 룬과 같은 최소 생명력을 지킵니다. - / + 로 마나 기준도 정할 수 있으며, 그러면 마나가 그 값 이하일 때만 켜집니다.",
+  tipSpellFit = "%s: 물약처럼 마나가 부족한 마나에 모두 들어갈 때 켜지며 룬과 같은 최소 생명력을 지킵니다. - / + 로 마나 기준도 정할 수 있으며, 그러면 마나가 그 값 이하일 때만 켜집니다.",
   libSpellThr = "<= %d%%",
   libSpellFit = "들어갈 때",
   libKnown    = "배움",
@@ -2146,6 +2160,7 @@ strings.koKR = {
 }
 
 strings.zhCN = {
+  news103a = "新增：Dark Sacrifice（亡灵牧师）像生命分流一样点亮。安装可选插件 Almanac Forever 后，它知道而本插件尚未收录的物品会出现在物品列表中，默认关闭，勾选后启用。",
   news102a = "法力提醒：可在每条警告下方为“蓝不多了！”和“没蓝了！”填写你自己的话。留空则使用插件的文字。",
   news100a = "Full Mana Forever 1.0，为团队副本而做：已在地下城及其首领战中测试。感谢每一份反馈！在团队副本中发现问题？请运行 /fmf selftest 并在 CurseForge 留言。",
   libSave = "节省约 %d",
@@ -2345,6 +2360,7 @@ strings.zhCN = {
   libMissing  = "不在背包中",
   libLevel    = "需要%d级",
   libOwn      = "自定义",
+  libAlmanac  = "(Almanac，未验证)",
   libRestore  = "最多 %d",
   libRestorePct = "上限的%d%%",
   libAdd      = "添加自定义物品",
@@ -2406,7 +2422,7 @@ strings.zhCN = {
   grp_spell   = "自身法力技能",
   optSpellThr = "亮起时法力 <=",
   tipSpellThr = "此技能就绪且法力不高于此值时亮起。大量回复晚些用，小额节省早些用。",
-  tipSpellFit = "生命分流像药水一样，在其法力能完全补入缺失的法力时亮起，并遵守与符文相同的最低生命值。也可用 - / + 设定法力阈值：此时只在法力等于或低于该值时亮起。",
+  tipSpellFit = "%s像药水一样，在其法力能完全补入缺失的法力时亮起，并遵守与符文相同的最低生命值。也可用 - / + 设定法力阈值：此时只在法力等于或低于该值时亮起。",
   libSpellThr = "<= %d%%",
   libSpellFit = "能补满时",
   libKnown    = "已学会",
@@ -2451,6 +2467,7 @@ strings.zhCN = {
 }
 
 strings.zhTW = {
+  news103a = "新增：Dark Sacrifice（不死族牧師）像生命分流一樣點亮。安裝可選插件 Almanac Forever 後，它知道而本插件尚未收錄的物品會出現在物品列表中，預設關閉，勾選後啟用。",
   news102a = "法力提醒：可在每條警告下方為「魔不多了！」和「沒魔了！」填寫你自己的話。留空則使用插件的文字。",
   news100a = "Full Mana Forever 1.0，為團隊副本而做：已在地城及其首領戰中測試。感謝每一份回報！在團隊副本中發現問題？請執行 /fmf selftest 並在 CurseForge 留言。",
   libSave = "節省約 %d",
@@ -2650,6 +2667,7 @@ strings.zhTW = {
   libMissing  = "不在背包中",
   libLevel    = "需要%d級",
   libOwn      = "自訂",
+  libAlmanac  = "(Almanac，未驗證)",
   libRestore  = "最多 %d",
   libRestorePct = "上限的%d%%",
   libAdd      = "新增自訂物品",
@@ -2711,7 +2729,7 @@ strings.zhTW = {
   grp_spell   = "自身法力技能",
   optSpellThr = "亮起時法力 <=",
   tipSpellThr = "此技能就緒且法力不高於此值時亮起。大量回復晚點用，小額節省早點用。",
-  tipSpellFit = "生命分流像藥水一樣，在其法力能完全補入缺少的法力時亮起，並遵守與符文相同的最低生命力。也可用 - / + 設定法力門檻：此時只在法力等於或低於該值時亮起。",
+  tipSpellFit = "%s像藥水一樣，在其法力能完全補入缺少的法力時亮起，並遵守與符文相同的最低生命力。也可用 - / + 設定法力門檻：此時只在法力等於或低於該值時亮起。",
   libSpellThr = "<= %d%%",
   libSpellFit = "能補滿時",
   libKnown    = "已學會",

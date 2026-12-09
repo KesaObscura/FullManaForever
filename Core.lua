@@ -9,7 +9,7 @@
 
 local ADDON, ns = ...
 local L = ns.L
-ns.VERSION = "1.0.2"
+ns.VERSION = "1.0.3"
 -- the commit a zip was built from: git fills it in when it packs the zip (export-subst)
 local build = "$Format:%h$"
 ns.BUILD = build:find("^%$") == nil and build ~= "" and build or nil
@@ -192,6 +192,7 @@ local candStamp = {} -- per group: tick in which BandCandidates was computed
 local INHERIT = { "sleep", "pvp", "class", "hpCost", "hpCostPct" } -- not pct: an own amount replaces it
 
 function ns.RebuildLists()
+  pcall(ns.MergeAlmanac) -- items of the optional data library, once
   local own, known = {}, {} -- own: [group key][id] = true
   for _, g in ipairs(ns.GROUPS) do
     own[g.key] = {}
@@ -3007,6 +3008,8 @@ local function Probe()
   P("scale100=%s locked=%s onlyCombat=%s iconsCombat=%s showIcons=%s custom=%d", tostring(acct.scale100),
     tostring(db.locked), tostring(db.onlyCombat), tostring(db.iconsCombat), tostring(db.showIcons ~= false),
     #acct.custom)
+  P("almanac=%s added=%s", tostring(ns.almanac and ns.almanac.built or (_G.AlmanacForever and "present" or "no")),
+    tostring(ns.almanac and ns.almanac.added or 0))
   -- kept for the bug report: the newest first
   if type(acct.probe) ~= "table" then acct.probe = {} end
   local when = date and date("%Y-%m-%d %H:%M") or tostring(time and time() or "")

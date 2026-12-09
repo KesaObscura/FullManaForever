@@ -133,7 +133,7 @@ local function NewRow()
     GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
     if row.sp.fit then
       GameTooltip:SetText(L.libSpellFit, 1, 1, 1)
-      GameTooltip:AddLine(L.tipSpellFit, 0.82, 0.82, 0.82, true)
+      GameTooltip:AddLine(L.tipSpellFit:format(ns.Spells.Name(SpellID(row.sp)) or "?"), 0.82, 0.82, 0.82, true)
     else
       GameTooltip:SetText(L.optSpellThr, 1, 1, 1)
       GameTooltip:AddLine(L.tipSpellThr, 0.82, 0.82, 0.82, true)
@@ -197,6 +197,7 @@ local function NewRow()
     elseif r.it then
       local tags = {}
       if r.it.custom then tags[#tags + 1] = "|cff4fa3ff(" .. L.libOwn .. ")|r" end
+      if r.it.almanac then tags[#tags + 1] = "|cffaaaaaa" .. L.libAlmanac .. "|r" end
       if r.it.sleep then tags[#tags + 1] = "|cffff8844" .. L.libSleep .. "|r" end
       if r.it.pvp then tags[#tags + 1] = "|cffaaaaaa" .. L.libPvp .. "|r" end
       r.tag:SetText(table.concat(tags, " "))

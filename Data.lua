@@ -111,6 +111,9 @@ ns.SPELLS = {
                                                   -- next spell free; its cooldown starts when the buff is used
   { key = "eureka",     id = 1259823, cd = 120, thr = 0.90, racial = true }, -- Gnome: 3 spells 10 % cheaper
   { key = "lifetap",    id = 1454,    class = "WARLOCK", fit = true }, -- health to mana
+  -- Undead priest (Forever): health into mana over 15 s, 10 min; like Life Tap, with the health check.
+  -- A number under minFit in its text is not its mana (text unknown here): then no icon.
+  { key = "darksacrifice", id = 1277324, class = "PRIEST", cd = 600, fit = true, racial = true, minFit = 100 },
 }
 
 -- Spells of many mana costs (25 to about 2000), read from the game at login: marks for the mana
@@ -133,3 +136,62 @@ ns.MANA_RULER = {
   331, 332, 547, 913, 939, 959, 8005, 10395, 10396, 25357,                    -- 25-620
   635, 639, 647, 1026, 1042, 3472, 10328, 10329, 25292,                       -- 35-710
 }
+
+-- Almanac Forever (optional addon, a data library): items it knows and this file does not are
+-- added to their group, switched off until the player ticks them and marked in the item list.
+-- Values of this file are never replaced. Nothing here is needed: without the library, with a
+-- newer format or with broken data everything stays as it is.
+-- never taken from the library (reviewed and dropped):
+ns.ALMANAC_SKIP = {
+  [23578] = true, -- Diet McWeaksauce: an item of a test realm, never in the live game
+}
+local ALMANAC_GROUP = { potion = "potion", rune = "rune", gear = "gear", save = "gear", other = "herb" }
+local CLASSES = { MAGE = true, PRIEST = true, DRUID = true, SHAMAN = true, PALADIN = true, WARLOCK = true,
+  HUNTER = true, WARRIOR = true, ROGUE = true }
+local function Num(v, lo, hi) return type(v) == "number" and v >= lo and v <= hi and v or nil end
+local function AlmanacEntry(id, a)
+  if type(id) ~= "number" or type(a) ~= "table" or ns.ALMANAC_SKIP[id] then return end
+  local key = ALMANAC_GROUP[a.kind]
+  if not key then return end
+  local it = { id = id, defaultOff = true, almanac = true }
+  it.pct = Num(a.pct, 0.001, 1)
+  if not it.pct then
+    it.min, it.max = Num(a.min, 0, 100000), Num(a.max, 1, 100000)
+    if not (it.min and it.max) or it.min > it.max then return end
+  end
+  it.hpCost, it.hpCostPct = Num(a.hpCost, 1, 100000), Num(a.hpCostPct, 0.001, 1)
+  if key == "rune" and not (it.hpCost or it.hpCostPct) then return end -- no health check: not taken
+  if a.class ~= nil then
+    if not CLASSES[a.class] then return end
+    it.class = a.class
+  end
+  it.pvp = a.pvp == true or nil
+  it.save = a.save == true or nil
+  return key, it
+end
+-- once per login; returns how many items were added and the date of the data
+function ns.MergeAlmanac()
+  if ns.almanac then return ns.almanac.added, ns.almanac.built end
+  ns.almanac = { added = 0 }
+  local lib = _G.AlmanacForever
+  if type(lib) ~= "table" or type(lib.GetManaItems) ~= "function" then return 0 end
+  local ok, items, built, format = pcall(lib.GetManaItems, lib)
+  if not ok or format ~= 1 or type(items) ~= "table" then return 0 end
+  local groups, known = {}, {}
+  for _, g in ipairs(ns.GROUPS) do
+    groups[g.key] = g
+    for _, it in ipairs(g.items) do known[it.id] = true end
+  end
+  local ids = {}
+  for id in pairs(items) do if type(id) == "number" and not known[id] then ids[#ids + 1] = id end end
+  table.sort(ids)
+  for _, id in ipairs(ids) do
+    local okE, key, it = pcall(AlmanacEntry, id, items[id])
+    if okE and key and groups[key] then
+      table.insert(groups[key].items, it)
+      ns.almanac.added = ns.almanac.added + 1
+    end
+  end
+  if type(built) == "string" and #built <= 20 then ns.almanac.built = built end
+  return ns.almanac.added, ns.almanac.built
+end

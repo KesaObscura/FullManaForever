@@ -1101,7 +1101,7 @@ end)
 
 test("ptBR names Life Tap correctly", function()
   local ns = M.load(nil, { locale = "ptBR" })
-  ok(ns.L.tipSpellFit:find("Tributo de Vida", 1, true), "wrong spell name in ptBR")
+  ok(ns.L.tipMargin:find("Tributo de Vida", 1, true), "wrong spell name in ptBR")
 end)
 
 test("the spell marker follows the spell the icon shows", function()
@@ -3647,4 +3647,89 @@ test("1.0.2: own warning texts: cleaned (no '|', one line, at most 255 bytes bet
   M.state.time = 300; ok(ns.AnnounceOom("low")); eq(sent[3], "PARTY:Low on mana, slow down")
   _G.SendChatMessage = nil
   M.state.group, M.state.time = false, nil
+end)
+
+-- 1.0.3 -------------------------------------------------------------------------------------
+
+test("1.0.3: Dark Sacrifice (undead priest) lights up like Life Tap; a small number in its text is not taken as its mana", function()
+  local ns = M.load(nil, { class = "PRIEST" })
+  spellApis({ 1277324 }, { desc = { [1277324] = "Sacrifices 400 health to restore 400 mana over 15 sec." } })
+  ns.Spells.Rebuild()
+  M.state.manaPct = 0.9; M.tick() -- deficit 200 < 400
+  ok(not spellSlot(ns), "shown although 400 mana do not fit")
+  M.state.manaPct = 0.6; M.tick()
+  ok(spellSlot(ns), "hidden although 400 mana fit")
+  M.state.healthPct = 0.4; M.tick() -- 400/2000 + 30 % = 50 % needed
+  ok(not spellSlot(ns), "shown with too little health")
+  -- a text that starts with another number (15 sec): no icon instead of a wrong one
+  M.state.healthPct = 1
+  spellApis({ 1277324 }, { desc = { [1277324] = "Over 15 sec, sacrifices health for mana." } })
+  ns.Spells.Rebuild(); M.tick()
+  ok(not spellSlot(ns), "shown with 15 taken as its mana")
+  noSpellApis()
+  -- a priest of another race does not have it: no row in the item list
+  ns = M.load(nil, { class = "PRIEST" })
+  spellApis({}, {})
+  ns.Spells.Rebuild()
+  for _, sp in ipairs(ns.Spells.ListForMe()) do ok(sp.key ~= "darksacrifice", "listed for a priest without it") end
+  noSpellApis()
+end)
+
+test("1.0.3: Almanac Forever adds only items this addon does not know, switched off, and never changes own values", function()
+  _G.AlmanacForever = {
+    GetManaItems = function(self) return self.items, "2026-12-09", 1 end,
+    items = {
+      [13444] = { kind = "potion", min = 1, max = 9999 },                 -- known: untouched
+      [288897] = { kind = "potion", min = 900, max = 1500, level = 1 },   -- new potion
+      [15723] = { kind = "other", min = 1313, max = 2188 },               -- new, other
+      [23578] = { kind = "potion", min = 1350, max = 2250 },              -- on the skip list
+      [900001] = { kind = "rune", min = 900, max = 1500 },                -- rune without health cost
+      [900002] = { kind = "potion", min = 500, max = 100 },               -- min above max
+      [900003] = { kind = "weird", min = 1, max = 2 },                    -- unknown kind
+      [900004] = { kind = "gear", min = 450, max = 450, save = true, class = "MAGE" },
+      [900005] = { kind = "potion", min = "x", max = 5 },
+      [900006] = "broken",
+      bad = { kind = "potion", min = 1, max = 2 },
+    },
+  }
+  local ns = M.load(nil, { bags = { [288897] = 2 } })
+  local added, built = ns.MergeAlmanac()
+  eq(added, 3, "items added"); eq(built, "2026-12-09")
+  local byId = {}
+  for _, g in ipairs(ns.GROUPS) do for _, it in ipairs(g.items) do byId[it.id] = { it = it, g = g.key } end end
+  eq(byId[13444].it.max, 2250, "own value replaced")
+  eq(byId[288897].g, "potion"); ok(byId[288897].it.almanac and byId[288897].it.defaultOff)
+  eq(byId[15723].g, "herb"); eq(byId[900004].g, "gear"); ok(byId[900004].it.save)
+  for _, id in ipairs({ 23578, 900001, 900002, 900003, 900005, 900006 }) do ok(not byId[id], "taken: " .. id) end
+  ok(not ns.IsItemEnabled(byId[288897].it), "on without the player's tick")
+  -- off: never on an icon; ticked: used like any other potion
+  M.state.manaPct = 0.1; M.tick()
+  local function inList(i, id) for _, it in ipairs(ns.FullList(i)) do if it.id == id then return true end end end
+  ok(inList(1, 288897), "not in the item list")
+  ns.SetItemEnabled(288897, true)
+  ok(ns.IsItemEnabled(byId[288897].it))
+  -- a second call adds nothing
+  eq(ns.MergeAlmanac(), 3)
+  _G.AlmanacForever = nil
+end)
+
+test("1.0.3: without Almanac Forever, with another format or with a broken library nothing changes", function()
+  local function count(ns) local n = 0; for _, g in ipairs(ns.GROUPS) do n = n + #g.items end; return n end
+  _G.AlmanacForever = nil
+  local ns = M.load(nil)
+  local base = count(ns)
+  eq(ns.MergeAlmanac(), 0)
+  for _, lib in ipairs({
+    { GetManaItems = function() return { [900010] = { kind = "potion", min = 1, max = 2 } }, "2027-01-01", 2 end },
+    { GetManaItems = function() error("boom") end },
+    { GetManaItems = function() return "x", nil, 1 end },
+    { items = {} },
+    "text",
+  }) do
+    _G.AlmanacForever = lib
+    ns = M.load(nil)
+    eq(count(ns), base, "items added from a library that must be ignored")
+    eq(#M.warnings(), 0, "a warning from a broken library")
+  end
+  _G.AlmanacForever = nil
 end)
