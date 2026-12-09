@@ -151,4 +151,4 @@ Vollständig auf Deutsch · Totalmente en español · Entièrement en français 
 ## More Forever addons
 
 - [Last Breath Forever](https://www.curseforge.com/wow/addons/last-breath-forever): time to die (TTD) for WoW Forever — about how many seconds your target, your focus and every enemy have left, live in combat, also beside their nameplates.
-- [VertiCrop](https://www.curseforge.com/wow/addons/verticrop): a 9:16 frame with Shorts, TikTok and Reels safe zones, to record vertical video in the game.
+- [VertiCrop](https://www.curseforge.com/wow/addons/verticrop): 9:16 crop frame with YouTube Shorts, TikTok and Instagram Reels safe zones in WoW, also on WoW Forever: lay out your UI for vertical video before you record.
