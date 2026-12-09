@@ -3,7 +3,7 @@
 **Full Mana Forever 1.0.3**
 
 - **Dark Sacrifice** (undead priests, asked for in a comment): lights up like Life Tap when its mana fits into your missing mana, with the same health check; its own threshold in the item list. Not tested in game yet: undead priests, tell us what you see
-- **Almanac Forever (optional):** Full Mana Forever works on its own as before. With the data addon Almanac Forever installed, items it knows and this addon does not yet appear in the item list, marked "(Almanac, unchecked)" and switched off until you tick them
+- **Almanac Forever (optional):** Full Mana Forever works on its own as before. With the data addon Almanac Forever installed (the CurseForge app installs it along), items it knows and this addon does not yet appear in the item list, marked "(Almanac, unchecked)" and switched off until you tick them
 
 **Full Mana Forever 1.0.2**
 
