@@ -9,7 +9,7 @@
 An addon for **World of Warcraft: Forever** (WoW Forever, "Classic+", client 1.60.1) for healers
 and every other mana user. It lights up your **mana potion**, Demonic/Dark Rune, mage mana gem,
 mana item or **own mana spell** (Evocation, Innervate, Mana Tide Totem, Inner Focus, Life Tap,
-Eureka!, Read Leyline) **the moment it is ready and fits into your missing mana**, so nothing
+Eureka!, Read Leyline, Dark Sacrifice) **the moment it is ready and fits into your missing mana**, so nothing
 is wasted: drink on cooldown, stay near full mana, and never panic-chug at 5 %. A compact mana bar
 shows the **five-second rule (5SR)**, your **live mana regen per second, also in combat**, and the
 **time to full mana** while you drink.
@@ -46,9 +46,12 @@ when the icon lights up.
 - **Runes are safe**: shown only if you keep a set share of health after the rune
   (30 % by default).
 - **Own mana spells**: Evocation, Innervate, Mana Tide Totem, Inner Focus, Life Tap and the
-  racials Eureka! (gnome) and Read Leyline (Skyborne): every ready spell gets its own icon
+  racials Eureka! (gnome), Read Leyline (Skyborne) and Dark Sacrifice (undead priest): every ready spell gets its own icon
   when your mana is at or below its own threshold (sensible defaults per spell, set in the list
-  below); Life Tap when its mana fits, and if you like only at or below a threshold of its own.
+  below); Life Tap and Dark Sacrifice when their mana fits, and if you like only at or below a
+  threshold of their own.
+- **Almanac Forever (optional)**: with this data addon installed, items it knows and this addon
+  does not yet appear in the item list, marked and switched off until you tick them.
 - **Mana bar with markers**: a thick marker where an icon lights up, thin ones where a
   stronger potion becomes the best fit. Icons stand in the order they light up (highest
   threshold first), so lit icons never leave a gap. Icons in a row or a column, growing either way

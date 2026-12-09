@@ -73,13 +73,13 @@ end
 
 -- first whole number in the description ("Converts 499 Health into 499 Mana"); nil while
 -- the text is not loaded yet (asked for, read again later)
-local function AmountFromText(id)
+local function AmountFromText(id, atLeast)
   if not (C_Spell and C_Spell.GetSpellDescription) then return nil end
   if C_Spell.RequestLoadSpellData then pcall(C_Spell.RequestLoadSpellData, id) end
   local ok, d = pcall(C_Spell.GetSpellDescription, id)
   if not ok or type(d) ~= "string" or IsSecret(d) then return nil end
   local n = tonumber(d:match("(%d+)"))
-  if n and n > 0 then return n end
+  if n and n > 0 and n >= (atLeast or 0) then return n end
 end
 
 -- which of the spells does this character have (out of combat; the book may change in combat)
@@ -102,7 +102,7 @@ function S.Rebuild()
     if id then
       known[sp], byID[id] = id, sp
       for _, r in ipairs(ranks or {}) do byID[r] = sp end
-      if sp.fit then amount[sp] = AmountFromText(id) end
+      if sp.fit then amount[sp] = AmountFromText(id, sp.minFit) end
     end
   end
   -- Inner Focus still waits for the next spell when the book changes (talent, new rank)
@@ -306,7 +306,7 @@ function S.Refresh()
   for sp, id in pairs(known) do
     S.Ready(sp)
     if retry and sp.fit and not amount[sp] then
-      amount[sp] = AmountFromText(id)
+      amount[sp] = AmountFromText(id, sp.minFit)
       nextAmount = now + 1
     end
   end
@@ -435,7 +435,7 @@ frame:RegisterEvent("SPELL_UPDATE_COOLDOWN")
 local function ReadAmounts()
   if InCombatLockdown() then return end
   for sp, id in pairs(known) do
-    if sp.fit then amount[sp] = AmountFromText(id) or amount[sp] end
+    if sp.fit then amount[sp] = AmountFromText(id, sp.minFit) or amount[sp] end
   end
 end
 frame:SetScript("OnEvent", function(_, event, unit, _, spellID)
