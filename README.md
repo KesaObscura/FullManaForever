@@ -67,7 +67,7 @@ when the icon lights up.
   that costs mana, and the regen running right now ("14.8/s"), also in combat. The regen turns
   green when it is above your normal rate, red while Resurrection Sickness holds it down. Out of
   combat it also says how long until your mana is full ("full in ~27 s"). The
-  mana numbers, the seconds and the regen also show without the bar, and each can be dragged anywhere ("Move texts freely").
+  mana numbers, the seconds and the regen also show without the bar, and each can be dragged anywhere ("Texts in their own place").
 - **Mana text** like the game's status text: number, percentage or both, with its own switch
   and text size.
 - **When to show**: solo / in a party / in a raid; *Out of combat*: everything, without icons (the
