@@ -87,7 +87,7 @@ when the icon lights up.
 Supported items and their restore values are in [`Data.lua`](Data.lua); they were checked
 against the Wowhead Forever database (build 1.60.1) and the game's own item data (texts and the
 shared potion cooldown). Dreamless Sleep Potions are off by default because they put you to
-sleep for 12 seconds, Wildvine Potion because it may restore nothing.
+sleep for 12 seconds, Wildvine Potion because it may restore almost nothing.
 
 ## Looking for a mana tick or mp5 tracker in WoW Forever?
 

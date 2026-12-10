@@ -4,7 +4,7 @@ A mana potion, rune, mana gem or your own mana spell (Evocation, Innervate, Mana
 
 ![One fight: the cast cost on the bar, the five-second rule, time to full mana and the mana potion lighting up when it fits](https://raw.githubusercontent.com/KesaObscura/FullManaForever/main/docs/images/full-mana-forever-one-fight.gif)
 
-**New in 1.0.4:** time to full mana stays right after a new level or a gear change. **1.0.3:** Dark Sacrifice for undead priests, and more items with the data addon Almanac Forever. **1.0.2:** your own words for "Low mana!" and "Out of mana!". **1.0:** made for the raids: tested in dungeons and on their bosses. Since 0.9.15: Life Tap with its own threshold, "Drink" between fights, a choice of markers on the bar, a shorter settings window, Burst of Knowledge.
+**New in 1.0.4:** time to full mana stays right after a new level or a gear change; new gear items Robes of Insight and Sanctified Orb. **1.0.3:** Dark Sacrifice for undead priests, and more items with the data addon Almanac Forever. **1.0.2:** your own words for "Low mana!" and "Out of mana!". **1.0:** made for the raids: tested in dungeons and on their bosses. Since 0.9.15: Life Tap with its own threshold, "Drink" between fights, a choice of markers on the bar, a shorter settings window, Burst of Knowledge.
 
 *Features asked for in the comments get built. Tell us what you need: comment here or open an issue on [GitHub](https://github.com/KesaObscura/FullManaForever/issues).*
 
@@ -72,11 +72,11 @@ Works in combat and follows Forever's addon rules: the right icon lights up at t
 
 ## Supported mana potions, runes, gems and gear
 
-- **Mana potions** (shared cooldown, read from the game): Major, Major Rejuvenation, Superior, Combat, Greater, Mana, Lesser, Minor, Minor Rejuvenation, the battleground draughts (Major/Superior Mana Draught), Dreamless Sleep and Greater Dreamless Sleep (off by default — they put you to sleep for 12 s), Wildvine Potion (off by default — it may restore nothing).
+- **Mana potions** (shared cooldown, read from the game): Major, Major Rejuvenation, Superior, Combat, Greater, Mana, Lesser, Minor, Minor Rejuvenation, the battleground draughts (Major/Superior Mana Draught), Dreamless Sleep and Greater Dreamless Sleep (off by default — they put you to sleep for 12 s), Wildvine Potion (off by default — it may restore almost nothing).
 - **Runes:** Demonic Rune, Dark Rune.
 - **Mana gems (mage):** Ruby, Citrine, Jade, Agate.
 - **Other:** Night Dragon's Breath, Scroll of Minor Evocation (mage), Forever's Power Recycler (20 % of your max health into 20 % of your max mana, with the health check of the runes).
-- **Gear:** Mindtap Talisman, Second Wind, Burst of Knowledge (saves mana: lights up when about 450 are missing), Warmth of Forgiveness, Energy Cloak, Earthen Sigil, Major/Minor Recombobulator; for druids the Veildust Medicine Bag; for mages Robe of the Archmage, Celestial Orb, Arcane Orb and Ley Orb.
+- **Gear:** Mindtap Talisman, Second Wind, Burst of Knowledge and Robes of Insight (they save mana: light up when about 450 / 600 are missing), Warmth of Forgiveness, Energy Cloak, Earthen Sigil, Major/Minor Recombobulator; for druids the Veildust Medicine Bag; for paladins the Sanctified Orb; for mages Robe of the Archmage, Celestial Orb, Arcane Orb and Ley Orb.
 
 ## Commands
 

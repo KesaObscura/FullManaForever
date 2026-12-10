@@ -3777,8 +3777,10 @@ test("1.0.3: Almanac Forever adds only items this addon does not know, switched 
     GetManaItems = function(self) return self.items, "2026-12-09", 1 end,
     items = {
       [13444] = { kind = "potion", min = 1, max = 9999 },                 -- known: untouched
-      [288897] = { kind = "potion", min = 900, max = 1500, level = 1 },   -- new potion
-      [15723] = { kind = "other", min = 1313, max = 2188 },               -- new, other
+      [900010] = { kind = "potion", min = 900, max = 1500, level = 1 },   -- new potion
+      [900011] = { kind = "other", min = 1313, max = 2188 },              -- new, other
+      [288897] = { kind = "potion", min = 900, max = 1500, level = 1 },   -- on the skip list (1.0.4)
+      [15723] = { kind = "other", min = 1313, max = 2188 },               -- on the skip list (1.0.4)
       [23578] = { kind = "potion", min = 1350, max = 2250 },              -- on the skip list
       [900001] = { kind = "rune", min = 900, max = 1500 },                -- rune without health cost
       [900002] = { kind = "potion", min = 500, max = 100 },               -- min above max
@@ -3789,26 +3791,51 @@ test("1.0.3: Almanac Forever adds only items this addon does not know, switched 
       bad = { kind = "potion", min = 1, max = 2 },
     },
   }
-  local ns = M.load(nil, { bags = { [288897] = 2 } })
+  local ns = M.load(nil, { bags = { [900010] = 2 } })
   local added, built = ns.MergeAlmanac()
   eq(added, 3, "items added"); eq(built, "2026-12-09")
   local byId = {}
   for _, g in ipairs(ns.GROUPS) do for _, it in ipairs(g.items) do byId[it.id] = { it = it, g = g.key } end end
   eq(byId[13444].it.max, 2250, "own value replaced")
-  eq(byId[288897].g, "potion"); ok(byId[288897].it.almanac and byId[288897].it.defaultOff)
-  eq(byId[15723].g, "herb"); eq(byId[900004].g, "gear"); ok(byId[900004].it.save)
-  for _, id in ipairs({ 23578, 900001, 900002, 900003, 900005, 900006 }) do ok(not byId[id], "taken: " .. id) end
-  ok(not ns.IsItemEnabled(byId[288897].it), "on without the player's tick")
+  eq(byId[900010].g, "potion"); ok(byId[900010].it.almanac and byId[900010].it.defaultOff)
+  eq(byId[900011].g, "herb"); eq(byId[900004].g, "gear"); ok(byId[900004].it.save)
+  for _, id in ipairs({ 23578, 288897, 15723, 900001, 900002, 900003, 900005, 900006 }) do ok(not byId[id], "taken: " .. id) end
+  ok(not ns.IsItemEnabled(byId[900010].it), "on without the player's tick")
   -- off: never on an icon; ticked: used like any other potion
   M.state.manaPct = 0.1; M.tick()
   local function inList(i, id) for _, it in ipairs(ns.FullList(i)) do if it.id == id then return true end end end
-  ok(inList(1, 288897), "not in the item list")
-  ns.SetItemEnabled(288897, true)
-  ok(ns.IsItemEnabled(byId[288897].it))
+  ok(inList(1, 900010), "not in the item list")
+  ns.SetItemEnabled(900010, true)
+  ok(ns.IsItemEnabled(byId[900010].it))
   -- a second call adds nothing
   eq(ns.MergeAlmanac(), 3)
   _G.AlmanacForever = nil
 end)
+
+test("1.0.4: thrown-out items never come back through Almanac Forever; new gear items are listed", function()
+  local items = {}
+  for _, id in ipairs({ 23578, 288897, 255663, 3087, 15723, 274935, 14894 }) do
+    items[id] = { kind = "potion", spell = 1, min = 100, max = 200, cd = 120 }
+  end
+  _G.AlmanacForever = { GetManaItems = function() return items, "2026-12-11", 1 end }
+  local ns = M.load(nil)
+  eq(ns.MergeAlmanac(), 0, "items added")
+  for id in pairs(items) do
+    for _, g in ipairs(ns.GROUPS) do ok(not listed(ns, g.key, id), "item " .. id .. " listed") end
+  end
+  _G.AlmanacForever = nil
+  local function own(key, id)
+    for _, g in ipairs(ns.GROUPS) do
+      if g.key == key then for _, it in ipairs(g.items) do if it.id == id then return it end end end
+    end
+  end
+  ok(not listed(ns, "gear", 20512), "Sanctified Orb listed for another class")
+  local orb, robes, vine = own("gear", 20512), listed(ns, "gear", 940), listed(ns, "potion", 9144)
+  ok(orb and orb.class == "PALADIN" and orb.min == 319 and orb.max == 361, "Sanctified Orb")
+  ok(robes and robes.save and robes.max == 600, "Robes of Insight saves about 600")
+  ok(vine and vine.min == 1 and vine.max == 1875 and vine.defaultOff, "Wildvine Potion 1-1875, off by default")
+end)
+
 
 test("1.0.3: without Almanac Forever, with another format or with a broken library nothing changes", function()
   local function count(ns) local n = 0; for _, g in ipairs(ns.GROUPS) do n = n + #g.items end; return n end
