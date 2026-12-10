@@ -5,6 +5,7 @@ local _, ns = ...
 local strings = {}
 
 strings.enUS = {
+  news104a = "Time to full mana: after a new level or a gear change, a drink or another short boost running at that moment no longer counts as your normal regen, so the time stays right.",
   news103a = "New: Dark Sacrifice (undead priests) lights up like Life Tap. And with the optional addon Almanac Forever, items it knows and this addon does not yet appear in the item list, switched off until you tick them.",
   news102a = "Warn my group: type your own words for \"Low mana!\" and \"Out of mana!\" under each warning. Leave the field empty for the addon's text.",
   news100a = "Full Mana Forever 1.0, made for the raids: tested in dungeons and on their bosses. Thank you for every report! Found something in a raid? /fmf selftest and a comment on CurseForge.",
@@ -312,6 +313,7 @@ strings.enUS = {
 }
 
 strings.deDE = {
+  news104a = "Zeit bis volles Mana: Nach einem neuen Level oder Ausrüstungswechsel zählt ein Getränk oder ein anderer kurzer Schub, der gerade läuft, nicht mehr als deine normale Regeneration, die Zeit stimmt also.",
   news103a = "Neu: Dark Sacrifice (untote Priester) leuchtet auf wie Aderlass. Und mit dem optionalen Addon Almanac Forever erscheinen Gegenstände, die es kennt und dieses Addon noch nicht, in der Gegenstandsliste, ausgeschaltet, bis du sie ankreuzt.",
   news102a = "Mana in den Chat: unter jeder Warnung kannst du deine eigenen Worte für „Wenig Mana!“ und „Kein Mana!“ eintragen. Leer lassen für den Text des Addons.",
   news100a = "Full Mana Forever 1.0, gemacht für die Schlachtzüge: getestet in Dungeons und an ihren Bossen. Danke für jede Rückmeldung! Etwas im Schlachtzug gefunden? /fmf selftest und ein Kommentar auf CurseForge.",
@@ -619,6 +621,7 @@ strings.deDE = {
 }
 
 strings.ruRU = {
+  news104a = "Время до полной маны: после нового уровня или смены экипировки питьё или другой короткий прирост, идущий в этот момент, больше не считается твоей обычной регенерацией, и время остаётся верным.",
   news103a = "Новое: Dark Sacrifice (жрецы-нежить) подсвечивается как Жизнеотвод. А с необязательным аддоном Almanac Forever предметы, которые он знает, а этот аддон ещё нет, появляются в списке предметов выключенными, пока ты их не отметишь.",
   news102a = "Мана в чат: под каждым предупреждением можно вписать свои слова вместо «Мало маны!» и «Нет маны!». Пустое поле — текст аддона.",
   news100a = "Full Mana Forever 1.0, сделан для рейдов: проверен в подземельях и на их боссах. Спасибо за каждый отзыв! Нашёл что-то в рейде? /fmf selftest и комментарий на CurseForge.",
@@ -926,6 +929,7 @@ strings.ruRU = {
 }
 
 strings.esES = {
+  news104a = "Tiempo hasta maná lleno: tras un nuevo nivel o un cambio de equipo, una bebida u otro aumento breve que esté activo en ese momento ya no cuenta como tu regeneración normal, así que el tiempo sigue siendo correcto.",
   news103a = "Nuevo: Dark Sacrifice (sacerdotes no-muertos) se ilumina como Transfusión de vida. Y con el addon opcional Almanac Forever, los objetos que conoce y este addon aún no aparecen en la lista de objetos, desactivados hasta que los marques.",
   news102a = "Maná al chat: escribe tus propias palabras para «¡Poco maná!» y «¡Sin maná!» bajo cada aviso. Deja el campo vacío para el texto del addon.",
   news100a = "Full Mana Forever 1.0, hecho para las bandas: probado en mazmorras y con sus jefes. ¡Gracias por cada aviso! ¿Algo raro en una banda? /fmf selftest y un comentario en CurseForge.",
@@ -1239,6 +1243,7 @@ strings.esMX = setmetatable({
 }, { __index = strings.esES })
 
 strings.frFR = {
+  news104a = "Temps avant mana plein : après un nouveau niveau ou un changement d'équipement, une boisson ou un autre bonus bref actif à ce moment ne compte plus comme ta régénération normale, le temps reste donc juste.",
   news103a = "Nouveau : Dark Sacrifice (prêtres morts-vivants) s'allume comme Connexion. Et avec l'addon optionnel Almanac Forever, les objets qu'il connaît et que cet addon ne connaît pas encore apparaissent dans la liste des objets, désactivés jusqu'à ce que tu les coches.",
   news102a = "Mana dans le chat : écris tes propres mots pour « Mana faible ! » et « Plus de mana ! » sous chaque avertissement. Laisse le champ vide pour le texte de l'addon.",
   news100a = "Full Mana Forever 1.0, fait pour les raids : testé en donjon et sur leurs boss. Merci pour chaque retour ! Un souci en raid ? /fmf selftest et un commentaire sur CurseForge.",
@@ -1546,6 +1551,7 @@ strings.frFR = {
 }
 
 strings.ptBR = {
+  news104a = "Tempo até mana cheia: depois de um novo nível ou de uma troca de equipamento, uma bebida ou outro aumento curto ativo naquele momento não conta mais como sua regeneração normal, então o tempo continua certo.",
   news103a = "Novo: Dark Sacrifice (sacerdotes mortos-vivos) acende como Tributo de Vida. E com o addon opcional Almanac Forever, itens que ele conhece e este addon ainda não aparecem na lista de itens, desligados até você marcá-los.",
   news102a = "Mana no chat: escreva suas próprias palavras para \"Pouca mana!\" e \"Sem mana!\" sob cada aviso. Deixe o campo vazio para o texto do addon.",
   news100a = "Full Mana Forever 1.0, feito para as raides: testado em masmorras e nos seus chefes. Obrigado por cada relato! Achou algo numa raide? /fmf selftest e um comentário no CurseForge.",
@@ -1853,6 +1859,7 @@ strings.ptBR = {
 }
 
 strings.koKR = {
+  news104a = "마나가 가득 찰 때까지: 레벨이 오르거나 장비를 바꾼 순간에 마시는 중이거나 다른 짧은 증가 효과가 있어도 더 이상 평소 재생으로 계산되지 않아 시간이 정확하게 유지됩니다.",
   news103a = "새 기능: Dark Sacrifice(언데드 사제)가 생명력 전환처럼 켜집니다. 선택 애드온 Almanac Forever가 있으면 이 애드온이 아직 모르는 아이템이 아이템 목록에 꺼진 상태로 나타나며, 체크하면 사용됩니다.",
   news102a = "마나 알림: 각 경고 아래에 \"마나 부족!\"과 \"마나 없음!\" 대신 쓸 문구를 직접 입력할 수 있습니다. 비워 두면 애드온 문구를 보냅니다.",
   news100a = "Full Mana Forever 1.0, 공격대를 위해 만들었습니다: 던전과 그 우두머리에서 검증했습니다. 모든 제보에 감사드립니다! 공격대에서 문제를 찾았다면 /fmf selftest 후 CurseForge에 댓글을 남겨 주세요.",
@@ -2160,6 +2167,7 @@ strings.koKR = {
 }
 
 strings.zhCN = {
+  news104a = "法力回满时间：升级或更换装备时正在生效的饮水或其他短暂加成，不再被当作你的正常回复，时间保持准确。",
   news103a = "新增：Dark Sacrifice（亡灵牧师）像生命分流一样点亮。安装可选插件 Almanac Forever 后，它知道而本插件尚未收录的物品会出现在物品列表中，默认关闭，勾选后启用。",
   news102a = "法力提醒：可在每条警告下方为“蓝不多了！”和“没蓝了！”填写你自己的话。留空则使用插件的文字。",
   news100a = "Full Mana Forever 1.0，为团队副本而做：已在地下城及其首领战中测试。感谢每一份反馈！在团队副本中发现问题？请运行 /fmf selftest 并在 CurseForge 留言。",
@@ -2467,6 +2475,7 @@ strings.zhCN = {
 }
 
 strings.zhTW = {
+  news104a = "法力回滿時間：升級或更換裝備時正在生效的飲水或其他短暫加成，不再被當作你的正常回復，時間保持準確。",
   news103a = "新增：Dark Sacrifice（不死族牧師）像生命分流一樣點亮。安裝可選插件 Almanac Forever 後，它知道而本插件尚未收錄的物品會出現在物品列表中，預設關閉，勾選後啟用。",
   news102a = "法力提醒：可在每條警告下方為「魔不多了！」和「沒魔了！」填寫你自己的話。留空則使用插件的文字。",
   news100a = "Full Mana Forever 1.0，為團隊副本而做：已在地城及其首領戰中測試。感謝每一份回報！在團隊副本中發現問題？請執行 /fmf selftest 並在 CurseForge 留言。",

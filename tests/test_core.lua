@@ -3254,6 +3254,98 @@ test("0.9.7: time to full mana counts the end of drinking (drink aura out of com
   _G.GetPowerRegen, _G.C_Spell = nil, nil
 end)
 
+for _, ev in ipairs({ { "PLAYER_LEVEL_UP", 21 }, { "PLAYER_EQUIPMENT_CHANGED", 5, true } }) do
+  test("1.0.4: drinking right after " .. ev[1] .. " keeps the drink's end in the time to full and stays green", function()
+    local ns = M.load({ fadeAlpha = 1 }, { bags = POT })
+    M.state.maxMana, M.state.manaPct, M.state.time = 1879, 515 / 1879, 100
+    local base = 15
+    _G.GetPowerRegen = function() return base, 0 end
+    _G.C_Spell = { GetSpellPowerCost = function() return {} end, GetSpellName = function(id) return id == 430 and "Drink" or nil end }
+    local aura
+    _G.C_UnitAuras = { GetAuraDataByIndex = function(_, i) if i == 1 then return aura end end }
+    local b = bar(ns)
+    M.tick()                                    -- normal rate 15/s learned
+    M.Fire(ev[1], ev[2], ev[3])
+    base, M.state.time = 51, 101
+    aura = { spellId = 430, name = "Drink", expirationTime = 111 }
+    M.Fire("UNIT_AURA", "player")
+    M.tick()
+    eq(b.fullIn.text, ns.L.fullIn:format(10 + (1364 - 510) / 15), "drink counted as never ending")
+    eq(b.regen.color[1], 0.45, "drinking not green")
+    M.state.time = 105; M.tick()                -- still drinking, a few samples later
+    eq(b.fullIn.text, ns.L.fullIn:format(6 + (1364 - 306) / 15), "drink learned as the normal rate")
+    -- the drink is over: the new normal rate (16/s) is learned from the first clean sample
+    aura, base, M.state.time = nil, 16, 112
+    M.Fire("UNIT_AURA", "player")
+    M.tick()
+    eq(b.regen.color[1], 0.6, "the new normal rate counted as raised")
+    eq(b.fullIn.text, ns.L.fullIn:format(1364 / 16))
+    base, M.state.time = 51, 113
+    aura = { spellId = 430, name = "Drink", expirationTime = 123 }
+    M.Fire("UNIT_AURA", "player")
+    M.tick()
+    eq(b.fullIn.text, ns.L.fullIn:format(10 + (1364 - 510) / 16), "after the drink not the new normal rate")
+    _G.C_UnitAuras = nil
+    M.state.maxMana, M.state.manaPct, M.state.time = 1000, 1, nil
+    noRegenApis()
+  end)
+end
+
+test("1.0.4: Spirit Tap from a level-up kill and own Evocation are not learned as the normal regen", function()
+  local ns = M.load({ fsr = false }, { bags = POT })
+  local base = 14.75
+  _G.GetPowerRegen = function() return base, 0 end
+  _G.C_Spell = { GetSpellPowerCost = function() return {} end }
+  local aura
+  _G.C_UnitAuras = { GetAuraDataByIndex = function(_, i) if i == 1 then return aura end end }
+  local real, now = GetTime, 100
+  _G.GetTime = function() return now end
+  local function at(t) now = t; M.tick() end
+  at(100)
+  M.Fire("PLAYER_LEVEL_UP", 21)
+  base, aura = 23.25, { spellId = 15271, name = "Spirit Tap", expirationTime = 116 }
+  M.Fire("UNIT_AURA", "player")
+  at(101); eq(bar(ns).regen.color[1], 0.45, "Spirit Tap after a level-up not green")
+  at(110); eq(bar(ns).regen.color[1], 0.45, "Spirit Tap learned as normal")
+  base, aura = 15, nil
+  M.Fire("UNIT_AURA", "player")
+  at(117); eq(bar(ns).regen.color[1], 0.6, "normal regen after Spirit Tap counted as raised")
+  base = 23.25; at(118)
+  eq(bar(ns).regen.color[1], 0.45, "the new level's normal rate not learned after Spirit Tap")
+  -- own Evocation out of combat: green for 8 s and not learned
+  base = 15; at(150)
+  M.Fire("UNIT_SPELLCAST_SUCCEEDED", "player", "g", 12051)
+  base = 60; at(151); at(157)
+  base = 40; at(160)
+  eq(bar(ns).regen.color[1], 0.45, "Evocation learned as the normal regen")
+  _G.GetTime = real
+  _G.C_UnitAuras = nil
+  noRegenApis()
+end)
+
+test("1.0.4: drinking with no normal rate known yet shows no time to full until the drink ends", function()
+  local ns = M.load({ fadeAlpha = 1 }, { bags = POT })
+  M.state.maxMana, M.state.manaPct, M.state.time = 1879, 515 / 1879, 100
+  local base = 51
+  _G.GetPowerRegen = function() return base, 0 end
+  _G.C_Spell = { GetSpellPowerCost = function() return {} end, GetSpellName = function(id) return id == 430 and "Drink" or nil end }
+  local aura = { spellId = 430, name = "Drink", expirationTime = 120 }
+  _G.C_UnitAuras = { GetAuraDataByIndex = function(_, i) if i == 1 then return aura end end }
+  local b = bar(ns)
+  M.tick()
+  ok(not b.fullIn.shown, "a time shown that ignores the drink's end")
+  M.state.time = 110; M.tick()
+  ok(not b.fullIn.shown, "the drink learned as normal while drinking")
+  aura, base, M.state.time = nil, 15, 121
+  M.Fire("UNIT_AURA", "player")
+  M.tick()
+  ok(b.fullIn.shown, "no time after the drink")
+  eq(b.fullIn.text, ns.L.fullIn:format(1364 / 15))
+  _G.C_UnitAuras = nil
+  M.state.maxMana, M.state.manaPct, M.state.time = 1000, 1, nil
+  noRegenApis()
+end)
+
 test("cast cost: a darker part at the end of the fill while a spell is cast", function()
   local ns = M.load(nil, { bags = POT })
   M.state.manaPct = 0.80

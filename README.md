@@ -50,8 +50,10 @@ when the icon lights up.
   when your mana is at or below its own threshold (sensible defaults per spell, set in the list
   below); Life Tap and Dark Sacrifice when their mana fits, and if you like only at or below a
   threshold of their own.
-- **[Almanac Forever](https://www.curseforge.com/wow/addons/almanac-forever) (optional)**: with this data addon installed, items it knows and this addon
-  does not yet appear in the item list, marked and switched off until you tick them.
+- **[Almanac Forever](https://www.curseforge.com/wow/addons/almanac-forever)**: the CurseForge app installs this data addon along with
+  Full Mana Forever; items it knows and this addon does not yet appear in the item list, marked and
+  switched off until you tick them. Full Mana Forever also works without it (for example when you
+  install by hand).
 - **Mana bar with markers**: a thick marker where an icon lights up, thin ones where a
   stronger potion becomes the best fit. Icons stand in the order they light up (highest
   threshold first), so lit icons never leave a gap. Icons in a row or a column, growing either way
