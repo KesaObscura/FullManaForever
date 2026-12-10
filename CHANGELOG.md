@@ -1,5 +1,9 @@
 # Changelog
 
+**Full Mana Forever 1.0.5**
+
+- Reads the new data of Almanac Forever (from 11 December): items it knows and this addon does not still appear in the item list, marked "(Almanac, unchecked)" and switched off until you tick them. Only items you use for your own mana are offered
+
 **Full Mana Forever 1.0.4**
 
 - *Time to full mana* stays right after a new level or a gear change: a drink, Spirit Tap or Evocation running at that moment is no longer taken for your normal regen (the time no longer ran out too early, and drinking stays green)

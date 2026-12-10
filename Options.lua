@@ -1548,6 +1548,7 @@ end
 -- every version has its news (/fmf news shows them); popup = the window opens on its own after
 -- the update (only releases we call important)
 ns.NEWS = {
+  ["1.0.5"] = { "news105a" },
   ["1.0.4"] = { "news104a", "news104b" },
   ["1.0.3"] = { "news103a" },
   ["1.0.2"] = { "news102a" },

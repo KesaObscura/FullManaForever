@@ -5,6 +5,7 @@ local _, ns = ...
 local strings = {}
 
 strings.enUS = {
+  news105a = "Almanac Forever changes its data on 11 December: this version reads the new data, so items it knows and this addon does not still appear in the item list, switched off until you tick them.",
   news104a = "Time to full mana: after a new level or a gear change, a drink or another short boost running at that moment no longer counts as your normal regen, so the time stays right.",
   news104b = "New in the gear group: Robes of Insight (saves mana: lights up when about 600 mana are missing) and, for paladins, Sanctified Orb.",
   news103a = "New: Dark Sacrifice (undead priests) lights up like Life Tap. And with the optional addon Almanac Forever, items it knows and this addon does not yet appear in the item list, switched off until you tick them.",
@@ -314,6 +315,7 @@ strings.enUS = {
 }
 
 strings.deDE = {
+  news105a = "Almanac Forever ändert am 11. Dezember seine Daten: Diese Version liest die neuen Daten, Gegenstände, die es kennt und dieses Addon nicht, erscheinen also weiter in der Gegenstandsliste, ausgeschaltet, bis du sie ankreuzt.",
   news104a = "Zeit bis volles Mana: Nach einem neuen Level oder Ausrüstungswechsel zählt ein Getränk oder ein anderer kurzer Schub, der gerade läuft, nicht mehr als deine normale Regeneration, die Zeit stimmt also.",
   news104b = "Neu in der Ausrüstung: Robes of Insight (spart Mana: leuchtet, wenn etwa 600 Mana fehlen) und für Paladine Sanctified Orb.",
   news103a = "Neu: Dark Sacrifice (untote Priester) leuchtet auf wie Aderlass. Und mit dem optionalen Addon Almanac Forever erscheinen Gegenstände, die es kennt und dieses Addon noch nicht, in der Gegenstandsliste, ausgeschaltet, bis du sie ankreuzt.",
@@ -623,6 +625,7 @@ strings.deDE = {
 }
 
 strings.ruRU = {
+  news105a = "Almanac Forever меняет свои данные 11 декабря: эта версия читает новые данные, и предметы, которые он знает, а этот аддон нет, по-прежнему появляются в списке предметов выключенными, пока ты их не отметишь.",
   news104a = "Время до полной маны: после нового уровня или смены экипировки питьё или другой короткий прирост, идущий в этот момент, больше не считается твоей обычной регенерацией, и время остаётся верным.",
   news104b = "Новое в группе экипировки: Robes of Insight (экономит ману: загорается, когда не хватает примерно 600 маны) и для паладинов Sanctified Orb.",
   news103a = "Новое: Dark Sacrifice (жрецы-нежить) подсвечивается как Жизнеотвод. А с необязательным аддоном Almanac Forever предметы, которые он знает, а этот аддон ещё нет, появляются в списке предметов выключенными, пока ты их не отметишь.",
@@ -932,6 +935,7 @@ strings.ruRU = {
 }
 
 strings.esES = {
+  news105a = "Almanac Forever cambia sus datos el 11 de diciembre: esta versión lee los datos nuevos, así que los objetos que conoce y este addon no siguen apareciendo en la lista de objetos, desactivados hasta que los marques.",
   news104a = "Tiempo hasta maná lleno: tras un nuevo nivel o un cambio de equipo, una bebida u otro aumento breve que esté activo en ese momento ya no cuenta como tu regeneración normal, así que el tiempo sigue siendo correcto.",
   news104b = "Nuevo en el equipo: Robes of Insight (ahorra maná: se ilumina cuando faltan unos 600 de maná) y, para paladines, Sanctified Orb.",
   news103a = "Nuevo: Dark Sacrifice (sacerdotes no-muertos) se ilumina como Transfusión de vida. Y con el addon opcional Almanac Forever, los objetos que conoce y este addon aún no aparecen en la lista de objetos, desactivados hasta que los marques.",
@@ -1247,6 +1251,7 @@ strings.esMX = setmetatable({
 }, { __index = strings.esES })
 
 strings.frFR = {
+  news105a = "Almanac Forever change ses données le 11 décembre : cette version lit les nouvelles données, les objets qu'il connaît et que cet addon ne connaît pas apparaissent donc toujours dans la liste des objets, désactivés jusqu'à ce que tu les coches.",
   news104a = "Temps avant mana plein : après un nouveau niveau ou un changement d'équipement, une boisson ou un autre bonus bref actif à ce moment ne compte plus comme ta régénération normale, le temps reste donc juste.",
   news104b = "Nouveau dans l'équipement : Robes of Insight (économise du mana : s'allume quand il manque environ 600 points de mana) et, pour les paladins, Sanctified Orb.",
   news103a = "Nouveau : Dark Sacrifice (prêtres morts-vivants) s'allume comme Connexion. Et avec l'addon optionnel Almanac Forever, les objets qu'il connaît et que cet addon ne connaît pas encore apparaissent dans la liste des objets, désactivés jusqu'à ce que tu les coches.",
@@ -1556,6 +1561,7 @@ strings.frFR = {
 }
 
 strings.ptBR = {
+  news105a = "Almanac Forever muda seus dados em 11 de dezembro: esta versão lê os dados novos, então itens que ele conhece e este addon não continuam aparecendo na lista de itens, desligados até você marcá-los.",
   news104a = "Tempo até mana cheia: depois de um novo nível ou de uma troca de equipamento, uma bebida ou outro aumento curto ativo naquele momento não conta mais como sua regeneração normal, então o tempo continua certo.",
   news104b = "Novo no equipamento: Robes of Insight (economiza mana: acende quando faltam cerca de 600 de mana) e, para paladinos, Sanctified Orb.",
   news103a = "Novo: Dark Sacrifice (sacerdotes mortos-vivos) acende como Tributo de Vida. E com o addon opcional Almanac Forever, itens que ele conhece e este addon ainda não aparecem na lista de itens, desligados até você marcá-los.",
@@ -1865,6 +1871,7 @@ strings.ptBR = {
 }
 
 strings.koKR = {
+  news105a = "Almanac Forever의 데이터가 12월 11일에 바뀝니다. 이 버전은 새 데이터를 읽으므로, 그 애드온이 알고 이 애드온이 모르는 아이템은 계속 아이템 목록에 꺼진 상태로 나타나며, 체크하면 사용됩니다.",
   news104a = "마나가 가득 찰 때까지: 레벨이 오르거나 장비를 바꾼 순간에 마시는 중이거나 다른 짧은 증가 효과가 있어도 더 이상 평소 재생으로 계산되지 않아 시간이 정확하게 유지됩니다.",
   news104b = "장비 항목에 추가: Robes of Insight (마나를 아껴 줌: 마나가 약 600 부족할 때 켜짐), 성기사용 Sanctified Orb.",
   news103a = "새 기능: Dark Sacrifice(언데드 사제)가 생명력 전환처럼 켜집니다. 선택 애드온 Almanac Forever가 있으면 이 애드온이 아직 모르는 아이템이 아이템 목록에 꺼진 상태로 나타나며, 체크하면 사용됩니다.",
@@ -2174,6 +2181,7 @@ strings.koKR = {
 }
 
 strings.zhCN = {
+  news105a = "Almanac Forever 将于 12 月 11 日更换数据：此版本读取新数据，它知道而本插件尚未收录的物品仍会出现在物品列表中，默认关闭，勾选后启用。",
   news104a = "法力回满时间：升级或更换装备时正在生效的饮水或其他短暂加成，不再被当作你的正常回复，时间保持准确。",
   news104b = "装备中新增：Robes of Insight（节省法力：缺少约 600 点法力时亮起），以及圣骑士的 Sanctified Orb。",
   news103a = "新增：Dark Sacrifice（亡灵牧师）像生命分流一样点亮。安装可选插件 Almanac Forever 后，它知道而本插件尚未收录的物品会出现在物品列表中，默认关闭，勾选后启用。",
@@ -2483,6 +2491,7 @@ strings.zhCN = {
 }
 
 strings.zhTW = {
+  news105a = "Almanac Forever 將於 12 月 11 日更換資料：此版本讀取新資料，它知道而本插件尚未收錄的物品仍會出現在物品列表中，預設關閉，勾選後啟用。",
   news104a = "法力回滿時間：升級或更換裝備時正在生效的飲水或其他短暫加成，不再被當作你的正常回復，時間保持準確。",
   news104b = "裝備中新增：Robes of Insight（節省法力：缺少約 600 點法力時亮起），以及聖騎士的 Sanctified Orb。",
   news103a = "新增：Dark Sacrifice（不死族牧師）像生命分流一樣點亮。安裝可選插件 Almanac Forever 後，它知道而本插件尚未收錄的物品會出現在物品列表中，預設關閉，勾選後啟用。",

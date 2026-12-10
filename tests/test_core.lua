@@ -3837,6 +3837,57 @@ test("1.0.4: thrown-out items never come back through Almanac Forever; new gear 
 end)
 
 
+test("1.0.5: Almanac Forever format 2: only use effects on the player's own mana with a cooldown are taken", function()
+  local items = {
+    [13444] = { kind = "potion", when = "use", target = "self", min = 1, max = 9999, cd = 120 }, -- known
+    [900020] = { kind = "potion", when = "use", target = "self", pct = 0.2, cd = 120 },
+    [900021] = { kind = "other", when = "use", target = "self", min = 750, max = 750, over = 10, cd = 120 },
+    [900022] = { kind = "gear", when = "use", target = "friendly", min = 96, max = 160, cd = 300, slot = "TRINKET" },
+    [900023] = { kind = "save", when = "use", target = "self", costCut = 150, costCutFor = "all", dur = 10, cd = 360, slot = "TRINKET" },
+    [900024] = { kind = "save", when = "use", target = "self", costCut = 100, costCutFor = "all", costCutCasts = 1, cd = 600 },
+    [900025] = { kind = "rune", when = "use", target = "self", min = 900, max = 1500, hpCost = 1000, cd = 120 },
+    [900026] = { kind = "potion", when = "use", target = "self", min = 980, max = 1260, cd = 300, zone = "PvP Battlegrounds", pvp = true },
+    -- not taken
+    [900030] = { kind = "gear", when = "equip", target = "self", slot = "TRINKET", stats = { spirit = 8 } },
+    [900031] = { kind = "other", when = "permanent", target = "self", proc = { min = 350, max = 450 } },
+    [900032] = { kind = "other", when = "resurrect", target = "other", pct = 0.15, cd = 1 },
+    [900033] = { kind = "other", when = "use", target = "enemy", cd = 60, dur = 5 },
+    [900034] = { kind = "other", when = "use", target = "party", mp5 = 29, cd = 3600 },
+    [900035] = { kind = "other", when = "use", target = "self", min = 21, max = 59, cd = 120, zone = "Skywall" },
+    [900036] = { kind = "other", when = "use", target = "self", min = 900, max = 1500, cd = 120, requires = "Lei of Lillies" },
+    [900037] = { kind = "other", when = "use", target = "self", spirit = 25, dur = 900 },
+    [900038] = { kind = "potion", when = "use", target = "self", min = 900, max = 1500 },            -- no cooldown
+    [900039] = { kind = "save", when = "equip", target = "self", costCut = 15, costCutFor = "Arcane Shot" },
+    [900040] = { kind = "save", when = "use", target = "self", costCutPct = 0.05, costCutFor = "healing spells", cd = 180 },
+    [900041] = { kind = "other", when = "use", target = "self", regenPct = 0.3, dur = 3600, cd = 3 },
+    [900042] = { kind = "gear", when = "use", target = "self", cd = 300, dur = 10, slot = "HOLDABLE", stats = { int = 7 } },
+    [900043] = { kind = "potion", when = "use", target = "self", min = 500, max = 100, cd = 120 },
+    [900044] = { kind = "rune", when = "use", target = "self", min = 900, max = 1500, cd = 120 },     -- a rune without its health cost
+    [15723] = { kind = "other", when = "use", target = "self", min = 1313, max = 2188, cd = 120 },     -- skip list
+    [900045] = "broken",
+  }
+  _G.AlmanacForever = { GetManaItems = function() return items, "2026-12-11", 2 end }
+  local ns = M.load(nil)
+  local byId = {}
+  for _, g in ipairs(ns.GROUPS) do for _, it in ipairs(g.items) do byId[it.id] = { it = it, g = g.key } end end
+  eq(byId[13444].it.max, 2250, "own value replaced")
+  local want = { [900020] = "potion", [900021] = "herb", [900022] = "gear", [900023] = "gear", [900024] = "herb",
+    [900025] = "rune", [900026] = "potion" }
+  for id, key in pairs(want) do
+    ok(byId[id] and byId[id].g == key, "item " .. id .. " in " .. key)
+    ok(byId[id] and byId[id].it.almanac and byId[id].it.defaultOff, "item " .. id .. " marked and off")
+  end
+  eq(byId[900020].it.pct, 0.2); eq(byId[900022].it.max, 160)
+  ok(byId[900023].it.save and byId[900023].it.min == 450 and byId[900023].it.max == 450, "saves three spells' worth")
+  ok(byId[900024].it.save and byId[900024].it.max == 100, "saves one spell's worth")
+  eq(byId[900025].it.hpCost, 1000); ok(byId[900026].it.pvp, "battleground item")
+  for id = 900030, 900044 do ok(not byId[id], "taken: " .. id) end
+  ok(not byId[15723], "taken: 15723")
+  eq(ns.MergeAlmanac(), 7, "items added")
+  eq(#M.warnings(), 0, "warnings")
+  _G.AlmanacForever = nil
+end)
+
 test("1.0.3: without Almanac Forever, with another format or with a broken library nothing changes", function()
   local function count(ns) local n = 0; for _, g in ipairs(ns.GROUPS) do n = n + #g.items end; return n end
   _G.AlmanacForever = nil
@@ -3844,7 +3895,7 @@ test("1.0.3: without Almanac Forever, with another format or with a broken libra
   local base = count(ns)
   eq(ns.MergeAlmanac(), 0)
   for _, lib in ipairs({
-    { GetManaItems = function() return { [900010] = { kind = "potion", min = 1, max = 2 } }, "2027-01-01", 2 end },
+    { GetManaItems = function() return { [900010] = { kind = "potion", min = 1, max = 2 } }, "2027-01-01", 3 end },
     { GetManaItems = function() error("boom") end },
     { GetManaItems = function() return "x", nil, 1 end },
     { items = {} },
