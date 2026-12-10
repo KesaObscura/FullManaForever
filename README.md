@@ -50,8 +50,10 @@ when the icon lights up.
   when your mana is at or below its own threshold (sensible defaults per spell, set in the list
   below); Life Tap and Dark Sacrifice when their mana fits, and if you like only at or below a
   threshold of their own.
-- **[Almanac Forever](https://www.curseforge.com/wow/addons/almanac-forever) (optional)**: with this data addon installed, items it knows and this addon
-  does not yet appear in the item list, marked and switched off until you tick them.
+- **[Almanac Forever](https://www.curseforge.com/wow/addons/almanac-forever)**: the CurseForge app installs this data addon along with
+  Full Mana Forever; items it knows and this addon does not yet appear in the item list, marked and
+  switched off until you tick them. Full Mana Forever also works without it (for example when you
+  install by hand).
 - **Mana bar with markers**: a thick marker where an icon lights up, thin ones where a
   stronger potion becomes the best fit. Icons stand in the order they light up (highest
   threshold first), so lit icons never leave a gap. Icons in a row or a column, growing either way
@@ -85,7 +87,7 @@ when the icon lights up.
 Supported items and their restore values are in [`Data.lua`](Data.lua); they were checked
 against the Wowhead Forever database (build 1.60.1) and the game's own item data (texts and the
 shared potion cooldown). Dreamless Sleep Potions are off by default because they put you to
-sleep for 12 seconds, Wildvine Potion because it may restore nothing.
+sleep for 12 seconds, Wildvine Potion because it may restore almost nothing.
 
 ## Looking for a mana tick or mp5 tracker in WoW Forever?
 

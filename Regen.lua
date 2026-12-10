@@ -26,7 +26,11 @@ local BOOST_SPELLS = {        -- [spell] = seconds of raised regen (own casts on
 local BUCKET, KEEP = 30, 10
 -- { { k = part number, v = lowest regen with the mana buffs, b = lowest regen the game reports }, ... }
 local buckets = {}            -- oldest first
+-- a new level or other gear: the next clean sample replaces the normal rate (until then the old one
+-- stays, so a drink or Spirit Tap running at the level-up is never taken as normal)
+local relearn = false
 local function Learn(total, base, now)
+  if relearn then wipe(buckets); relearn = false end
   local k = math.floor(now / BUCKET)
   local last = buckets[#buckets]
   if last and last.k == k then
@@ -175,8 +179,9 @@ auraFrame:RegisterEvent("PLAYER_ENTERING_WORLD")
 auraFrame:RegisterEvent("PLAYER_REGEN_ENABLED")
 auraFrame:RegisterEvent("PLAYER_REGEN_DISABLED") -- the last look before a fight
 auraFrame:RegisterEvent("PLAYER_DEAD")           -- death takes the buffs
--- the drink found among the buffs (ns.DrinkLeft); looked for again only after the buffs changed
-local drinkDirty, drinkExp = true, nil
+-- the drink and Spirit Tap found among the buffs (ns.DrinkLeft, learning the normal regen);
+-- looked for again only after the buffs changed
+local drinkDirty, drinkExp, tapExp = true, nil, nil
 auraFrame:SetScript("OnEvent", function(_, event, unit)
   if event == "UNIT_AURA" and unit ~= "player" then return end
   drinkDirty = true
@@ -288,7 +293,7 @@ end
 frame:RegisterEvent("PLAYER_LEVEL_UP")
 frame:RegisterEvent("PLAYER_EQUIPMENT_CHANGED")
 frame:SetScript("OnEvent", function(_, event, unit, _, spellID)
-  if event ~= "UNIT_SPELLCAST_SUCCEEDED" then wipe(buckets) return end
+  if event ~= "UNIT_SPELLCAST_SUCCEEDED" then relearn = true return end
   if unit ~= "player" then return end
   if CostsMana(spellID) then fsrUntil = GetTime() + FSR end
   local boost = not IsSecret(spellID) and BOOST_SPELLS[spellID]
@@ -333,7 +338,9 @@ for _, id in ipairs({ 430, 431, 432, 833, 1133, 1135, 1137, 2639, 18140, 22734, 
 for id = 1249914, 1249925 do DRINK_IDS[id] = true end
 local DRINK_NAME_IDS = { 430, 1249914 }
 local drinkNames
--- the end time of a drink among the buffs, nil without one; false when the buffs could not be read
+local SPIRIT_TAP = 15271      -- the buff of the priest talent: Spirit +100 % for 15 s
+-- the end times of a drink and of Spirit Tap among the buffs (nil without one); false when the
+-- buffs could not be read
 local function FindDrink(get, now)
   if (drinkNames == nil or next(drinkNames) == nil) and C_Spell and C_Spell.GetSpellName then
     drinkNames = {}
@@ -342,31 +349,49 @@ local function FindDrink(get, now)
       if ok and type(n) == "string" and not IsSecret(n) then drinkNames[n] = true end
     end
   end
+  local drink, tap
   for i = 1, 40 do
     local ok, a = pcall(get, "player", i, "HELPFUL")
     if not ok or IsSecret(a) then return false end
-    if a == nil then return nil end
+    if a == nil then break end
     local id, name, exp = a.spellId, a.name, a.expirationTime
     if IsSecret(id) or IsSecret(name) or IsSecret(exp) then return false end
-    if (DRINK_IDS[id] or (drinkNames and type(name) == "string" and drinkNames[name]))
-      and type(exp) == "number" and exp > now then
-      return exp
+    if type(exp) == "number" and exp > now then
+      if not drink and (DRINK_IDS[id] or (drinkNames and type(name) == "string" and drinkNames[name])) then
+        drink = exp
+      elseif id == SPIRIT_TAP then
+        tap = exp
+      end
     end
   end
-  return nil
+  return drink, tap
+end
+-- reads the buffs again if they changed (out of combat only); false when they are not known now
+local function ReadBuffs(now)
+  if InCombatLockdown and InCombatLockdown() then drinkDirty = true return false end
+  local get = C_UnitAuras and C_UnitAuras.GetAuraDataByIndex
+  if not get then return false end
+  if drinkDirty then
+    local exp, tap = FindDrink(get, now)
+    if exp == false then return false end -- not readable now: tried again next time
+    drinkExp, tapExp, drinkDirty = exp, tap, false
+  end
+  return true
+end
+-- may the regen of now become the normal one? Not while a drink, Spirit Tap, own Evocation or
+-- Read Leyline raise it for a short while
+local function CleanSample(now)
+  if now < boostUntil then return false end
+  if ReadBuffs(now) then
+    if (drinkExp and drinkExp > now) or (tapExp and tapExp > now) then return false end
+  end
+  return true
 end
 -- The buffs are read once after they changed (every buff change brings an aura event), not on
 -- every update: each buff read makes a new table, ten times a second with many buffs.
 function ns.DrinkLeft()
-  if InCombatLockdown and InCombatLockdown() then drinkDirty = true return nil end
-  local get = C_UnitAuras and C_UnitAuras.GetAuraDataByIndex
-  if not get then return nil end
   local now = GetTime()
-  if drinkDirty then
-    local exp = FindDrink(get, now)
-    if exp == false then return nil end -- not readable now: tried again next time
-    drinkExp, drinkDirty = exp, false
-  end
+  if not ReadBuffs(now) then return nil end
   if not drinkExp or drinkExp <= now then return nil end
   -- after the drink: the lowest regen the game reported lately, plus the mana buffs of now
   local normal = NormalBase()
@@ -430,7 +455,8 @@ function ns.RegenText()
   local low = Lowered()
   if not inRule and not IsSecret(base) and type(base) == "number" and base > 0 then
     local total = base + extra
-    if not low then Learn(total, base, GetTime()) end
+    local now = GetTime()
+    if not low and CleanSample(now) then Learn(total, base, now) end
     local normal = Normal()
     boosted = boosted or (normal ~= nil and total > normal * BOOST_RATIO + 0.05)
   end

@@ -1,5 +1,13 @@
 # Changelog
 
+**Full Mana Forever 1.0.4**
+
+- *Time to full mana* stays right after a new level or a gear change: a drink, Spirit Tap or Evocation running at that moment is no longer taken for your normal regen (the time no longer ran out too early, and drinking stays green)
+- New in the gear group: **Robes of Insight** (saves mana, like Burst of Knowledge: lights up when about 600 mana are missing) and, for paladins, **Sanctified Orb**
+- Wildvine Potion now reads 1 to 1875 mana, as the game says (still off by default)
+- A few items that Almanac Forever lists are no longer offered: one-time quest consumables (Tea with Sugar, Mug of Shimmer Stout, Tessa's Tonic), Lily Root (needs a necklace equipped), Windstone, and a potion players cannot get
+- Texts: Almanac Forever is installed along by the CurseForge app; Full Mana Forever also works without it
+
 **Full Mana Forever 1.0.3**
 
 - **Dark Sacrifice** (undead priests, asked for in a comment): lights up like Life Tap when its mana fits into your missing mana, with the same health check; its own threshold in the item list. Not tested in game yet: undead priests, tell us what you see

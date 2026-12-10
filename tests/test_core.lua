@@ -3254,6 +3254,103 @@ test("0.9.7: time to full mana counts the end of drinking (drink aura out of com
   _G.GetPowerRegen, _G.C_Spell = nil, nil
 end)
 
+for _, ev in ipairs({ { "PLAYER_LEVEL_UP", 21 }, { "PLAYER_EQUIPMENT_CHANGED", 5, true } }) do
+  test("1.0.4: drinking right after " .. ev[1] .. " keeps the drink's end in the time to full and stays green", function()
+    local ns = M.load({ fadeAlpha = 1 }, { bags = POT })
+    M.state.maxMana, M.state.manaPct, M.state.time = 1879, 515 / 1879, 100
+    local base = 15
+    _G.GetPowerRegen = function() return base, 0 end
+    _G.C_Spell = { GetSpellPowerCost = function() return {} end, GetSpellName = function(id) return id == 430 and "Drink" or nil end }
+    local aura
+    _G.C_UnitAuras = { GetAuraDataByIndex = function(_, i) if i == 1 then return aura end end }
+    local b = bar(ns)
+    M.tick()                                    -- normal rate 15/s learned
+    M.Fire(ev[1], ev[2], ev[3])
+    base, M.state.time = 51, 101
+    aura = { spellId = 430, name = "Drink", expirationTime = 111 }
+    M.Fire("UNIT_AURA", "player")
+    M.tick()
+    eq(b.fullIn.text, ns.L.fullIn:format(10 + (1364 - 510) / 15), "drink counted as never ending")
+    eq(b.regen.color[1], 0.45, "drinking not green")
+    M.state.time = 105; M.tick()                -- still drinking, a few samples later
+    eq(b.fullIn.text, ns.L.fullIn:format(6 + (1364 - 306) / 15), "drink learned as the normal rate")
+    -- the drink is over: the new normal rate (16/s) is learned from the first clean sample
+    aura, base, M.state.time = nil, 16, 112
+    M.Fire("UNIT_AURA", "player")
+    M.tick()
+    eq(b.regen.color[1], 0.6, "the new normal rate counted as raised")
+    eq(b.fullIn.text, ns.L.fullIn:format(1364 / 16))
+    base, M.state.time = 51, 113
+    aura = { spellId = 430, name = "Drink", expirationTime = 123 }
+    M.Fire("UNIT_AURA", "player")
+    M.tick()
+    eq(b.fullIn.text, ns.L.fullIn:format(10 + (1364 - 510) / 16), "after the drink not the new normal rate")
+    _G.C_UnitAuras = nil
+    M.state.maxMana, M.state.manaPct, M.state.time = 1000, 1, nil
+    noRegenApis()
+  end)
+end
+
+test("1.0.4: Spirit Tap from a level-up kill and own Evocation are not learned as the normal regen", function()
+  local ns = M.load({ fsr = false }, { bags = POT })
+  local base = 14.75
+  _G.GetPowerRegen = function() return base, 0 end
+  _G.C_Spell = { GetSpellPowerCost = function() return {} end }
+  local aura
+  _G.C_UnitAuras = { GetAuraDataByIndex = function(_, i) if i == 1 then return aura end end }
+  local real, now = GetTime, 100
+  _G.GetTime = function() return now end
+  local function at(t) now = t; M.tick() end
+  at(100)
+  M.Fire("PLAYER_LEVEL_UP", 21)
+  base, aura = 23.25, { spellId = 15271, name = "Spirit Tap", expirationTime = 116 }
+  M.Fire("UNIT_AURA", "player")
+  at(101); eq(bar(ns).regen.color[1], 0.45, "Spirit Tap after a level-up not green")
+  at(110); eq(bar(ns).regen.color[1], 0.45, "Spirit Tap learned as normal")
+  base, aura = 15, nil
+  M.Fire("UNIT_AURA", "player")
+  at(117); eq(bar(ns).regen.color[1], 0.6, "normal regen after Spirit Tap counted as raised")
+  base = 23.25; at(118)
+  eq(bar(ns).regen.color[1], 0.45, "the new level's normal rate not learned after Spirit Tap")
+  -- own Evocation out of combat: green for 8 s and not learned
+  base = 15; at(150)
+  M.Fire("UNIT_SPELLCAST_SUCCEEDED", "player", "g", 12051)
+  base = 60; at(151); at(157)
+  base = 40; at(160)
+  eq(bar(ns).regen.color[1], 0.45, "Evocation learned as the normal regen")
+  _G.GetTime = real
+  _G.C_UnitAuras = nil
+  noRegenApis()
+end)
+
+test("1.0.4: drinking with no normal rate known yet: time at the drink's rate as before, the drink not learned as normal", function()
+  local ns = M.load({ fadeAlpha = 1 }, { bags = POT })
+  M.state.maxMana, M.state.manaPct, M.state.time = 1879, 515 / 1879, 100
+  local base = 51
+  _G.GetPowerRegen = function() return base, 0 end
+  _G.C_Spell = { GetSpellPowerCost = function() return {} end, GetSpellName = function(id) return id == 430 and "Drink" or nil end }
+  local aura = { spellId = 430, name = "Drink", expirationTime = 120 }
+  _G.C_UnitAuras = { GetAuraDataByIndex = function(_, i) if i == 1 then return aura end end }
+  local b = bar(ns)
+  M.tick()
+  eq(b.fullIn.text, ns.L.fullIn:format(1364 / 51), "not the time at the current rate (as in 1.0.3)")
+  M.state.time = 110; M.tick()
+  eq(b.fullIn.text, ns.L.fullIn:format(1364 / 51))
+  aura, base, M.state.time = nil, 15, 121
+  M.Fire("UNIT_AURA", "player")
+  M.tick()
+  eq(b.fullIn.text, ns.L.fullIn:format(1364 / 15))
+  -- the next drink: its end is counted with the clean normal rate, not with the first drink
+  base, M.state.time = 51, 122
+  aura = { spellId = 430, name = "Drink", expirationTime = 132 }
+  M.Fire("UNIT_AURA", "player")
+  M.tick()
+  eq(b.fullIn.text, ns.L.fullIn:format(10 + (1364 - 510) / 15), "the first drink learned as the normal rate")
+  _G.C_UnitAuras = nil
+  M.state.maxMana, M.state.manaPct, M.state.time = 1000, 1, nil
+  noRegenApis()
+end)
+
 test("cast cost: a darker part at the end of the fill while a spell is cast", function()
   local ns = M.load(nil, { bags = POT })
   M.state.manaPct = 0.80
@@ -3680,8 +3777,10 @@ test("1.0.3: Almanac Forever adds only items this addon does not know, switched 
     GetManaItems = function(self) return self.items, "2026-12-09", 1 end,
     items = {
       [13444] = { kind = "potion", min = 1, max = 9999 },                 -- known: untouched
-      [288897] = { kind = "potion", min = 900, max = 1500, level = 1 },   -- new potion
-      [15723] = { kind = "other", min = 1313, max = 2188 },               -- new, other
+      [900010] = { kind = "potion", min = 900, max = 1500, level = 1 },   -- new potion
+      [900011] = { kind = "other", min = 1313, max = 2188 },              -- new, other
+      [288897] = { kind = "potion", min = 900, max = 1500, level = 1 },   -- on the skip list (1.0.4)
+      [15723] = { kind = "other", min = 1313, max = 2188 },               -- on the skip list (1.0.4)
       [23578] = { kind = "potion", min = 1350, max = 2250 },              -- on the skip list
       [900001] = { kind = "rune", min = 900, max = 1500 },                -- rune without health cost
       [900002] = { kind = "potion", min = 500, max = 100 },               -- min above max
@@ -3692,26 +3791,51 @@ test("1.0.3: Almanac Forever adds only items this addon does not know, switched 
       bad = { kind = "potion", min = 1, max = 2 },
     },
   }
-  local ns = M.load(nil, { bags = { [288897] = 2 } })
+  local ns = M.load(nil, { bags = { [900010] = 2 } })
   local added, built = ns.MergeAlmanac()
   eq(added, 3, "items added"); eq(built, "2026-12-09")
   local byId = {}
   for _, g in ipairs(ns.GROUPS) do for _, it in ipairs(g.items) do byId[it.id] = { it = it, g = g.key } end end
   eq(byId[13444].it.max, 2250, "own value replaced")
-  eq(byId[288897].g, "potion"); ok(byId[288897].it.almanac and byId[288897].it.defaultOff)
-  eq(byId[15723].g, "herb"); eq(byId[900004].g, "gear"); ok(byId[900004].it.save)
-  for _, id in ipairs({ 23578, 900001, 900002, 900003, 900005, 900006 }) do ok(not byId[id], "taken: " .. id) end
-  ok(not ns.IsItemEnabled(byId[288897].it), "on without the player's tick")
+  eq(byId[900010].g, "potion"); ok(byId[900010].it.almanac and byId[900010].it.defaultOff)
+  eq(byId[900011].g, "herb"); eq(byId[900004].g, "gear"); ok(byId[900004].it.save)
+  for _, id in ipairs({ 23578, 288897, 15723, 900001, 900002, 900003, 900005, 900006 }) do ok(not byId[id], "taken: " .. id) end
+  ok(not ns.IsItemEnabled(byId[900010].it), "on without the player's tick")
   -- off: never on an icon; ticked: used like any other potion
   M.state.manaPct = 0.1; M.tick()
   local function inList(i, id) for _, it in ipairs(ns.FullList(i)) do if it.id == id then return true end end end
-  ok(inList(1, 288897), "not in the item list")
-  ns.SetItemEnabled(288897, true)
-  ok(ns.IsItemEnabled(byId[288897].it))
+  ok(inList(1, 900010), "not in the item list")
+  ns.SetItemEnabled(900010, true)
+  ok(ns.IsItemEnabled(byId[900010].it))
   -- a second call adds nothing
   eq(ns.MergeAlmanac(), 3)
   _G.AlmanacForever = nil
 end)
+
+test("1.0.4: thrown-out items never come back through Almanac Forever; new gear items are listed", function()
+  local items = {}
+  for _, id in ipairs({ 23578, 288897, 255663, 3087, 15723, 274935, 14894 }) do
+    items[id] = { kind = "potion", spell = 1, min = 100, max = 200, cd = 120 }
+  end
+  _G.AlmanacForever = { GetManaItems = function() return items, "2026-12-11", 1 end }
+  local ns = M.load(nil)
+  eq(ns.MergeAlmanac(), 0, "items added")
+  for id in pairs(items) do
+    for _, g in ipairs(ns.GROUPS) do ok(not listed(ns, g.key, id), "item " .. id .. " listed") end
+  end
+  _G.AlmanacForever = nil
+  local function own(key, id)
+    for _, g in ipairs(ns.GROUPS) do
+      if g.key == key then for _, it in ipairs(g.items) do if it.id == id then return it end end end
+    end
+  end
+  ok(not listed(ns, "gear", 20512), "Sanctified Orb listed for another class")
+  local orb, robes, vine = own("gear", 20512), listed(ns, "gear", 940), listed(ns, "potion", 9144)
+  ok(orb and orb.class == "PALADIN" and orb.min == 319 and orb.max == 361, "Sanctified Orb")
+  ok(robes and robes.save and robes.max == 600, "Robes of Insight saves about 600")
+  ok(vine and vine.min == 1 and vine.max == 1875 and vine.defaultOff, "Wildvine Potion 1-1875, off by default")
+end)
+
 
 test("1.0.3: without Almanac Forever, with another format or with a broken library nothing changes", function()
   local function count(ns) local n = 0; for _, g in ipairs(ns.GROUPS) do n = n + #g.items end; return n end

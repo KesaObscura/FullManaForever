@@ -24,7 +24,7 @@ ns.GROUPS = {
       { id = 17351, min = 980, max = 1260, pvp = true }, -- Major Mana Draught (980-1260, battlegrounds)
       { id = 13443, min = 900, max = 1500 },  -- Superior Mana Potion (900-1500)
       { id = 18841, min = 900, max = 1500 },  -- Combat Mana Potion (900-1500, same spell as Superior)
-      { id = 9144, min = 0, max = 1500, defaultOff = true }, -- Wildvine Potion (0-1500 mana + health: may give nothing)
+      { id = 9144, min = 1, max = 1875, defaultOff = true }, -- Wildvine Potion (1-1875 mana + health: may give almost nothing)
       { id = 20002, min = 2100, max = 2100, defaultOff = true, sleep = true }, -- Greater Dreamless Sleep Potion (2100 over 12 s asleep)
       { id = 12190, min = 1200, max = 1200, defaultOff = true, sleep = true }, -- Dreamless Sleep Potion (1200 over 12 s asleep)
       { id = 6149, min = 700, max = 900 },   -- Greater Mana Potion (700-900)
@@ -72,6 +72,7 @@ ns.GROUPS = {
       { id = 14152, min = 375, max = 625, class = "MAGE" }, -- Robe of the Archmage (mage chest, 375-625, 5 min)
       { id = 23027, min = 500, max = 500 },   -- Warmth of Forgiveness (trinket, 500, 3 min)
       { id = 7515, min = 400, max = 1200, class = "MAGE" }, -- Celestial Orb (off-hand, 400-1200, "Classes: Mage")
+      { id = 20512, min = 319, max = 361, class = "PALADIN" }, -- Sanctified Orb (paladin trinket, 319-361, 5 min; quest reward)
       { id = 9397, min = 300, max = 340 },    -- Energy Cloak (back, 300-340, 10 min; use effect new in Forever)
       { id = 18637, min = 228, max = 380 },   -- Major Recombobulator (trinket, 228-380 mana + health, 5 min)
       { id = 7507, min = 80, max = 240, class = "MAGE" }, -- Arcane Orb (off-hand, 80-240, "Classes: Mage")
@@ -82,6 +83,8 @@ ns.GROUPS = {
       -- Burst of Knowledge (trinket, spells cost 150 less for 10 s, 6 min): saves about three
       -- spells' worth, like Eureka!; "save": the list says it saves, not restores (1.0 review)
       { id = 11832, min = 450, max = 450, save = true },
+      -- Robes of Insight (chest, spells cost 200 less for 12 s, 10 min): the same count, three spells
+      { id = 940, min = 600, max = 600, save = true },
     },
   },
   {
@@ -144,6 +147,13 @@ ns.MANA_RULER = {
 -- never taken from the library (reviewed and dropped):
 ns.ALMANAC_SKIP = {
   [23578] = true, -- Diet McWeaksauce: an item of a test realm, never in the live game
+  [288897] = true, -- Superior Mana Potion, a second item: not available to players
+  [255663] = true, -- Windstone: one zone, very little mana
+  -- consumables from a quest, gone after one or two uses
+  [3087] = true,   -- Mug of Shimmer Stout
+  [15723] = true,  -- Tea with Sugar
+  [274935] = true, -- Tessa's Tonic
+  [14894] = true,  -- Lily Root: needs Lei of Lilies equipped, and gear is not changed in a fight
 }
 local ALMANAC_GROUP = { potion = "potion", rune = "rune", gear = "gear", save = "gear", other = "herb" }
 local CLASSES = { MAGE = true, PRIEST = true, DRUID = true, SHAMAN = true, PALADIN = true, WARLOCK = true,

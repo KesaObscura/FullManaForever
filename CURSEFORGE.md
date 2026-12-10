@@ -4,7 +4,7 @@ A mana potion, rune, mana gem or your own mana spell (Evocation, Innervate, Mana
 
 ![One fight: the cast cost on the bar, the five-second rule, time to full mana and the mana potion lighting up when it fits](https://raw.githubusercontent.com/KesaObscura/FullManaForever/main/docs/images/full-mana-forever-one-fight.gif)
 
-**New in 1.0.3:** Dark Sacrifice for undead priests, and more items with the optional data addon Almanac Forever. **1.0.2:** your own words for "Low mana!" and "Out of mana!". **1.0:** made for the raids: tested in dungeons and on their bosses. Since 0.9.15: Life Tap with its own threshold, "Drink" between fights, a choice of markers on the bar, a shorter settings window, Burst of Knowledge.
+**New in 1.0.4:** time to full mana stays right after a new level or a gear change; new gear items Robes of Insight and Sanctified Orb. **1.0.3:** Dark Sacrifice for undead priests, and more items with the data addon Almanac Forever. **1.0.2:** your own words for "Low mana!" and "Out of mana!". **1.0:** made for the raids: tested in dungeons and on their bosses. Since 0.9.15: Life Tap with its own threshold, "Drink" between fights, a choice of markers on the bar, a shorter settings window, Burst of Knowledge.
 
 *Features asked for in the comments get built. Tell us what you need: comment here or open an issue on [GitHub](https://github.com/KesaObscura/FullManaForever/issues).*
 
@@ -59,7 +59,7 @@ Forever's mana regen is continuous: there are no 2-second mana ticks, and addons
 
 - **Settings that explain themselves.** Hover any option for a short explanation. *Reset position* and *Reset size* undo your experiments in one click.
 - **Items and spells.** See every supported item with icon, restore value and whether you carry it. Turn single items off (for example to save expensive potions) or add your own item to any category. Your class's mana spells are listed too, each with its own threshold, and if you do not have one yet, the list says why: the level, a talent or the trainer.
-- **More items with Almanac Forever (optional).** Full Mana Forever works on its own. The CurseForge app installs the data addon [Almanac Forever](https://www.curseforge.com/wow/addons/almanac-forever) along with it; with it installed, items it knows and this addon does not yet appear in the item list, marked and switched off until you tick them.
+- **More items with Almanac Forever.** The CurseForge app installs the data addon [Almanac Forever](https://www.curseforge.com/wow/addons/almanac-forever) along with Full Mana Forever; items it knows and this addon does not yet appear in the item list, marked and switched off until you tick them. Full Mana Forever also works without it.
 - **Profiles per character.** All characters share one set of settings, or a character gets its own (a copy of the shared ones to start with). Copy the settings of another character in one click, reset a profile or delete the settings of characters you no longer play; one undo if you clicked the wrong one. Language and your own items stay the same for all.
 - **Sound when your potion is ready again** (optional): a short sound when the mana potion cooldown is over, also in combat; three sounds of the addon's own to choose from.
 - **Show only where you need it.** Solo, in a party, in a raid — any combination, and optionally only in combat.
@@ -72,11 +72,11 @@ Works in combat and follows Forever's addon rules: the right icon lights up at t
 
 ## Supported mana potions, runes, gems and gear
 
-- **Mana potions** (shared cooldown, read from the game): Major, Major Rejuvenation, Superior, Combat, Greater, Mana, Lesser, Minor, Minor Rejuvenation, the battleground draughts (Major/Superior Mana Draught), Dreamless Sleep and Greater Dreamless Sleep (off by default — they put you to sleep for 12 s), Wildvine Potion (off by default — it may restore nothing).
+- **Mana potions** (shared cooldown, read from the game): Major, Major Rejuvenation, Superior, Combat, Greater, Mana, Lesser, Minor, Minor Rejuvenation, the battleground draughts (Major/Superior Mana Draught), Dreamless Sleep and Greater Dreamless Sleep (off by default — they put you to sleep for 12 s), Wildvine Potion (off by default — it may restore almost nothing).
 - **Runes:** Demonic Rune, Dark Rune.
 - **Mana gems (mage):** Ruby, Citrine, Jade, Agate.
 - **Other:** Night Dragon's Breath, Scroll of Minor Evocation (mage), Forever's Power Recycler (20 % of your max health into 20 % of your max mana, with the health check of the runes).
-- **Gear:** Mindtap Talisman, Second Wind, Burst of Knowledge (saves mana: lights up when about 450 are missing), Warmth of Forgiveness, Energy Cloak, Earthen Sigil, Major/Minor Recombobulator; for druids the Veildust Medicine Bag; for mages Robe of the Archmage, Celestial Orb, Arcane Orb and Ley Orb.
+- **Gear:** Mindtap Talisman, Second Wind, Burst of Knowledge and Robes of Insight (they save mana: light up when about 450 / 600 are missing), Warmth of Forgiveness, Energy Cloak, Earthen Sigil, Major/Minor Recombobulator; for druids the Veildust Medicine Bag; for paladins the Sanctified Orb; for mages Robe of the Archmage, Celestial Orb, Arcane Orb and Ley Orb.
 
 ## Commands
 
