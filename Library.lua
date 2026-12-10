@@ -53,7 +53,7 @@ local SPELL_STEP, SPELL_LO, SPELL_HI = 0.05, 0.10, 0.95
 local function SpellID(sp) return ns.Spells.ID(sp) or sp.id end
 
 local function RowOnEnter(self)
-  GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
+  ns.PlaceTip(self)
   if self.sp then
     pcall(GameTooltip.SetSpellByID, GameTooltip, SpellID(self.sp))
   else
@@ -67,7 +67,7 @@ local function RowTip(frame, fn)
   if frame.SetMotionScriptsWhileDisabled then frame:SetMotionScriptsWhileDisabled(true) end
   frame:SetScript("OnEnter", function(self)
     local title, text = fn()
-    GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
+    ns.PlaceTip(self)
     GameTooltip:SetText(title, 1, 1, 1)
     GameTooltip:AddLine(text, 0.82, 0.82, 0.82, true)
     GameTooltip:Show()
@@ -130,7 +130,7 @@ local function NewRow()
   amountTip:EnableMouse(true)
   amountTip:SetScript("OnEnter", function(self)
     if not row.sp then return RowOnEnter(row) end
-    GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
+    ns.PlaceTip(self)
     if row.sp.fit then
       GameTooltip:SetText(L.libSpellFit, 1, 1, 1)
       GameTooltip:AddLine(L.tipSpellFit:format(ns.Spells.Name(SpellID(row.sp)) or "?"), 0.82, 0.82, 0.82, true)

@@ -3837,6 +3837,33 @@ test("1.0.4: thrown-out items never come back through Almanac Forever; new gear 
 end)
 
 
+test("1.0.5: tooltips of the settings sit beside the window, level with the control, never over it", function()
+  local ns = M.load(nil)
+  local tip = GameTooltip
+  local saved = { UIParent.GetEffectiveScale, UIParent.GetWidth, tip.SetOwner }
+  UIParent.GetEffectiveScale = function() return 1 end
+  UIParent.GetWidth = function() return 1920 end
+  local mode
+  tip.SetOwner = function(_, _, m) mode = m end
+  local function frame(parent, l, r, t)
+    return { GetParent = function() return parent end, GetLeft = function() return l end,
+      GetRight = function() return r end, GetTop = function() return t end,
+      GetEffectiveScale = function() return 1 end }
+  end
+  -- window at the left: the tooltip goes right of the window, at the control's height
+  local win = frame(UIParent, 0, 880, 1000)
+  tip.points = {}; ns.PlaceTip(frame(win, 40, 60, 900))
+  eq(mode, "ANCHOR_NONE"); eq(tip.points[1][1], "TOPLEFT"); eq(tip.points[1][4], 884); eq(tip.points[1][5], 900)
+  -- window at the right: left of it
+  win = frame(UIParent, 1040, 1920, 1000)
+  tip.points = {}; ns.PlaceTip(frame(win, 1100, 1120, 700))
+  eq(tip.points[1][1], "TOPRIGHT"); eq(tip.points[1][4], 1036); eq(tip.points[1][5], 700)
+  -- no room on either side: next to the control as before
+  win = frame(UIParent, 100, 1820, 1000)
+  ns.PlaceTip(frame(win, 200, 220, 500)); eq(mode, "ANCHOR_RIGHT")
+  UIParent.GetEffectiveScale, UIParent.GetWidth, tip.SetOwner = saved[1], saved[2], saved[3]
+end)
+
 test("1.0.5: Almanac Forever format 2: only use effects on the player's own mana with a cooldown are taken", function()
   local items = {
     [13444] = { kind = "potion", when = "use", target = "self", min = 1, max = 9999, cd = 120 }, -- known

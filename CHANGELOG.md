@@ -4,6 +4,7 @@
 
 - Reads the new data of Almanac Forever (from 11 December): items it knows and this addon does not still appear in the item list, marked "(Almanac, unchecked)" and switched off until you tick them. Only items you use for your own mana are offered
 - Settings: *Move texts freely* is now called *Texts in their own place*: while it is ticked the texts stay where you dragged them, also after locking the frame; untick it and they sit at the bar again
+- Tooltips in the settings and the item list now sit beside the window, level with the line they explain, and no longer cover it
 
 **Full Mana Forever 1.0.4**
 
