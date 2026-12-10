@@ -3323,7 +3323,7 @@ test("1.0.4: Spirit Tap from a level-up kill and own Evocation are not learned a
   noRegenApis()
 end)
 
-test("1.0.4: drinking with no normal rate known yet shows no time to full until the drink ends", function()
+test("1.0.4: drinking with no normal rate known yet: time at the drink's rate as before, the drink not learned as normal", function()
   local ns = M.load({ fadeAlpha = 1 }, { bags = POT })
   M.state.maxMana, M.state.manaPct, M.state.time = 1879, 515 / 1879, 100
   local base = 51
@@ -3333,14 +3333,19 @@ test("1.0.4: drinking with no normal rate known yet shows no time to full until 
   _G.C_UnitAuras = { GetAuraDataByIndex = function(_, i) if i == 1 then return aura end end }
   local b = bar(ns)
   M.tick()
-  ok(not b.fullIn.shown, "a time shown that ignores the drink's end")
+  eq(b.fullIn.text, ns.L.fullIn:format(1364 / 51), "not the time at the current rate (as in 1.0.3)")
   M.state.time = 110; M.tick()
-  ok(not b.fullIn.shown, "the drink learned as normal while drinking")
+  eq(b.fullIn.text, ns.L.fullIn:format(1364 / 51))
   aura, base, M.state.time = nil, 15, 121
   M.Fire("UNIT_AURA", "player")
   M.tick()
-  ok(b.fullIn.shown, "no time after the drink")
   eq(b.fullIn.text, ns.L.fullIn:format(1364 / 15))
+  -- the next drink: its end is counted with the clean normal rate, not with the first drink
+  base, M.state.time = 51, 122
+  aura = { spellId = 430, name = "Drink", expirationTime = 132 }
+  M.Fire("UNIT_AURA", "player")
+  M.tick()
+  eq(b.fullIn.text, ns.L.fullIn:format(10 + (1364 - 510) / 15), "the first drink learned as the normal rate")
   _G.C_UnitAuras = nil
   M.state.maxMana, M.state.manaPct, M.state.time = 1000, 1, nil
   noRegenApis()

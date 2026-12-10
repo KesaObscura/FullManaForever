@@ -393,10 +393,9 @@ function ns.DrinkLeft()
   local now = GetTime()
   if not ReadBuffs(now) then return nil end
   if not drinkExp or drinkExp <= now then return nil end
-  -- after the drink: the lowest regen the game reported lately, plus the mana buffs of now;
-  -- false when no normal rate is known yet (drinking right after login)
+  -- after the drink: the lowest regen the game reported lately, plus the mana buffs of now
   local normal = NormalBase()
-  return drinkExp - now, normal and normal + ns.BuffRegen() or false
+  return drinkExp - now, normal and normal + ns.BuffRegen() or nil
 end
 
 -- base and casting rate as plain numbers (Blessing of Wisdom and Mana Spring included), nil while they are

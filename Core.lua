@@ -2278,11 +2278,6 @@ local function UpdateFullTimer(visible)
   -- in game). A spell breaks the drink, so drink and rule never run together.
   local dleft, normal
   if left <= 0 and ns.DrinkLeft then dleft, normal = ns.DrinkLeft() end
-  -- drinking with no normal rate known yet: no time rather than one that ignores the drink's end
-  if dleft and normal == false then
-    if fs:IsShown() then fs:Hide() end
-    return
-  end
   -- the curve's points (x = share of max mana, y = seconds): two or three, kept in upvalues so
   -- no table is made per update; the curve is built again only when one of its inputs changed
   local x2, y1, y2, n = 1, 0, 0, 2

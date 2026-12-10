@@ -3,7 +3,6 @@
 **Full Mana Forever 1.0.4**
 
 - *Time to full mana* stays right after a new level or a gear change: a drink, Spirit Tap or Evocation running at that moment is no longer taken for your normal regen (the time no longer ran out too early, and drinking stays green)
-- While you drink right after logging in, before your normal regen is known, the time to full mana waits until the drink ends instead of showing a time that is too short
 - Texts: Almanac Forever is installed along by the CurseForge app; Full Mana Forever also works without it
 
 **Full Mana Forever 1.0.3**
