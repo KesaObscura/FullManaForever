@@ -60,11 +60,35 @@ end
 
 -- tooltip on hover: title in white, explanation wrapped below. Also on greyed-out
 -- buttons: the tooltip says what the setting does even while it cannot be used
+-- tooltips of the settings and the item list sit beside the window, level with the control,
+-- on the side with more room, so they never cover what they explain
+function ns.PlaceTip(owner)
+  local win = owner
+  while win.GetParent and win:GetParent() and win:GetParent() ~= UIParent do win = win:GetParent() end
+  local l, r, top = win.GetRight and win:GetLeft(), win.GetRight and win:GetRight(), owner:GetTop()
+  local ui = UIParent.GetEffectiveScale and UIParent:GetEffectiveScale()
+  local sw = UIParent.GetWidth and UIParent:GetWidth()
+  if not (l and r and top and ui and sw) or win == owner then
+    GameTooltip:SetOwner(owner, "ANCHOR_RIGHT")
+    return
+  end
+  local ws, os = win:GetEffectiveScale() / ui, owner:GetEffectiveScale() / ui
+  l, r, top = l * ws, r * ws, top * os
+  if math.max(sw - r, l) < 200 then GameTooltip:SetOwner(owner, "ANCHOR_RIGHT") return end
+  GameTooltip:SetOwner(owner, "ANCHOR_NONE")
+  GameTooltip:ClearAllPoints()
+  if sw - r >= l then
+    GameTooltip:SetPoint("TOPLEFT", UIParent, "BOTTOMLEFT", r + 4, top)
+  else
+    GameTooltip:SetPoint("TOPRIGHT", UIParent, "BOTTOMLEFT", l - 4, top)
+  end
+end
+
 local function Tip(frame, title, text)
   if not text then return end
   if frame.SetMotionScriptsWhileDisabled then frame:SetMotionScriptsWhileDisabled(true) end
   frame:SetScript("OnEnter", function(self)
-    GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
+    ns.PlaceTip(self)
     GameTooltip:SetText(title, 1, 1, 1)
     GameTooltip:AddLine(text, 0.82, 0.82, 0.82, true)
     GameTooltip:Show()
@@ -1548,6 +1572,7 @@ end
 -- every version has its news (/fmf news shows them); popup = the window opens on its own after
 -- the update (only releases we call important)
 ns.NEWS = {
+  ["1.0.5"] = { "news105a", "news105b" },
   ["1.0.4"] = { "news104a", "news104b" },
   ["1.0.3"] = { "news103a" },
   ["1.0.2"] = { "news102a" },

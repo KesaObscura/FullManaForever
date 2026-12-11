@@ -142,8 +142,8 @@ ns.MANA_RULER = {
 
 -- Almanac Forever (optional addon, a data library): items it knows and this file does not are
 -- added to their group, switched off until the player ticks them and marked in the item list.
--- Values of this file are never replaced. Nothing here is needed: without the library, with a
--- newer format or with broken data everything stays as it is.
+-- Values of this file are never replaced. Nothing here is needed: without the library, with an
+-- unknown format or with broken data everything stays as it is. Formats 1 and 2 are read.
 -- never taken from the library (reviewed and dropped):
 ns.ALMANAC_SKIP = {
   [23578] = true, -- Diet McWeaksauce: an item of a test realm, never in the live game
@@ -179,6 +179,37 @@ local function AlmanacEntry(id, a)
   it.save = a.save == true or nil
   return key, it
 end
+-- Format 2 holds facts about every item with mana in its texts; taken is only what this addon
+-- can show: a use effect with a cooldown that restores the player's own mana (an amount or a
+-- share), or makes all spells cheaper by an amount. Effects bound to a place or to other gear,
+-- regen boosts and anything else stay out.
+local function AlmanacEntry2(id, a)
+  if type(id) ~= "number" or type(a) ~= "table" or ns.ALMANAC_SKIP[id] then return end
+  if a.when ~= "use" or (a.target ~= "self" and a.target ~= "friendly") then return end
+  if not Num(a.cd, 1, 864000) or a.requires ~= nil or (a.zone ~= nil and a.pvp ~= true) then return end
+  local it = { id = id, defaultOff = true, almanac = true }
+  local cut = Num(a.costCut, 1, 100000)
+  if cut then
+    if a.costCutFor ~= "all" or a.min ~= nil or a.pct ~= nil then return end
+    local casts = Num(a.costCutCasts, 1, 3) or 3 -- saves about three spells' worth, or fewer
+    it.min, it.max, it.save = cut * casts, cut * casts, true
+  else
+    it.pct = Num(a.pct, 0.001, 1)
+    if not it.pct then
+      it.min, it.max = Num(a.min, 1, 100000), Num(a.max, 1, 100000)
+      if not (it.min and it.max) or it.min > it.max then return end
+    end
+  end
+  it.hpCost, it.hpCostPct = Num(a.hpCost, 1, 100000), Num(a.hpCostPct, 0.001, 1)
+  if a.kind == "rune" and not (it.hpCost or it.hpCostPct) then return end -- no health check: not taken
+  local key = (a.slot ~= nil and "gear") or (a.kind == "potion" and "potion") or (a.kind == "rune" and "rune") or "herb"
+  if a.class ~= nil then
+    if not CLASSES[a.class] then return end
+    it.class = a.class
+  end
+  it.pvp = a.pvp == true or nil
+  return key, it
+end
 -- once per login; returns how many items were added and the date of the data
 function ns.MergeAlmanac()
   if ns.almanac then return ns.almanac.added, ns.almanac.built end
@@ -186,7 +217,8 @@ function ns.MergeAlmanac()
   local lib = _G.AlmanacForever
   if type(lib) ~= "table" or type(lib.GetManaItems) ~= "function" then return 0 end
   local ok, items, built, format = pcall(lib.GetManaItems, lib)
-  if not ok or format ~= 1 or type(items) ~= "table" then return 0 end
+  if not ok or (format ~= 1 and format ~= 2) or type(items) ~= "table" then return 0 end
+  local entry = format == 2 and AlmanacEntry2 or AlmanacEntry
   local groups, known = {}, {}
   for _, g in ipairs(ns.GROUPS) do
     groups[g.key] = g
@@ -196,7 +228,7 @@ function ns.MergeAlmanac()
   for id in pairs(items) do if type(id) == "number" and not known[id] then ids[#ids + 1] = id end end
   table.sort(ids)
   for _, id in ipairs(ids) do
-    local okE, key, it = pcall(AlmanacEntry, id, items[id])
+    local okE, key, it = pcall(entry, id, items[id])
     if okE and key and groups[key] then
       table.insert(groups[key].items, it)
       ns.almanac.added = ns.almanac.added + 1
