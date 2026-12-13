@@ -9,7 +9,7 @@
 
 local ADDON, ns = ...
 local L = ns.L
-ns.VERSION = "1.0.5"
+ns.VERSION = "1.0.6"
 -- the commit a zip was built from: git fills it in when it packs the zip (export-subst)
 local build = "$Format:%h$"
 ns.BUILD = build:find("^%$") == nil and build ~= "" and build or nil
@@ -189,7 +189,7 @@ end
 local candStamp = {} -- per group: tick in which BandCandidates was computed
 
 -- flags of a known item that an own entry for the same id keeps (warnings, safety)
-local INHERIT = { "sleep", "pvp", "class", "hpCost", "hpCostPct" } -- not pct: an own amount replaces it
+local INHERIT = { "sleep", "pvp", "class", "hpCost", "hpCostPct", "hpCrit" } -- not pct: an own amount replaces it
 
 function ns.RebuildLists()
   pcall(ns.MergeAlmanac) -- items of the optional data library, once
@@ -465,11 +465,18 @@ local function Restore(it)
   return it.max
 end
 
--- health an item costs: a fixed amount (runes) or a share of the maximum (Power Recycler)
-local function HpCost(it, maxHP)
-  if it.hpCostPct then return it.hpCostPct * maxHP end
-  return it.hpCost
+-- health% (0..1) an item needs before use: its cost plus runeMargin, and for runes also a
+-- critical hit plus ns.CRIT_RESERVE. nil: no health cost; false: maximum health unknown
+ns.CRIT_RESERVE = 0.05 -- share of the maximum health that must stay after a rune's rare critical hit
+local function HpThreshold(it, maxHP)
+  if it.hpCostPct then return it.hpCostPct + db.runeMargin end
+  if not it.hpCost then return nil end
+  if IsSecret(maxHP) or not maxHP or maxHP <= 0 then return false end
+  local t = it.hpCost / maxHP + db.runeMargin
+  if it.hpCrit then t = math.max(t, it.hpCrit / maxHP + ns.CRIT_RESERVE) end
+  return t
 end
+ns.HpThreshold = HpThreshold
 
 -- mana% (0..1) at or below which the whole item fits into the missing mana
 local function Threshold(item, maxMana)
@@ -567,10 +574,7 @@ function ns.GetStatus(i)
   if not IsSecret(maxMana) and maxMana and maxMana > 0 then
     thr = Threshold(item, maxMana)
   end
-  local maxHP = UnitHealthMax("player")
-  if (item.hpCost or item.hpCostPct) and not IsSecret(maxHP) and maxHP and maxHP > 0 then
-    hpThr = HpCost(item, maxHP) / maxHP + db.runeMargin
-  end
+  hpThr = HpThreshold(item, UnitHealthMax("player")) or nil
   return item, n, ready, left, thr, hpThr
 end
 
@@ -1980,15 +1984,15 @@ local function ShowPreview(i, b, item, n)
   b.outer:Show()
 end
 
-local function ApplyHpGate(b, hpCost, maxHP)
-  if not hpCost then b.hp:SetAlpha(1) return end
+-- t: health% needed (HpThreshold); nil: no health cost; false: unknown
+local function ApplyHpGate(b, t)
+  if t == nil then b.hp:SetAlpha(1) return end
   -- max HP unknown: no HP check is possible -> never risk it
-  if IsSecret(maxHP) or not maxHP or maxHP <= 0 then
+  if not t then
     Debug("hpmax", "max health unreadable - rune hidden")
     b.hp:SetAlpha(0)
     return
   end
-  local t = hpCost / maxHP + db.runeMargin
   if b.hpT ~= t then b.hpCurve, b.hpT = HealthCurve(t), t end
   ApplyAlpha(b.hp, HealthColor(b.hpCurve), 0) -- no HP check -> never risk it
 end
@@ -2045,7 +2049,8 @@ local function UpdateSpellButtons(b, maxMana, maxHP, on)
         SetGlow(l, cs == nil)
         if cs then CountdownAt(l, cs, cd) else SweepAt(l, SpellLock()) end
         ApplyBand(l, nil, S.Threshold(sp, maxMana))
-        ApplyHpGate(bk, S.HpCost(sp), maxHP)
+        local hc = S.HpCost(sp)
+        ApplyHpGate(bk, hc and HpThreshold({ hpCost = hc }, maxHP))
       else
         l:SetAlpha(1); l.hi = nil
         bk.hp:SetAlpha(1)
@@ -2097,7 +2102,7 @@ local function UpdateButton(i, b, maxMana, maxHP)
   end
   if #cands == 0 then b.outer:Hide() return end
 
-  local hpCost
+  local hpT -- highest health% any candidate needs (false: unknown)
   -- on hold: the potion is shown grey with "HOLD" exactly where it would light up
   -- (not on the unlocked frame: that one shows every icon as it looks when lit)
   local hold = held and group.key == "potion" and db.locked
@@ -2114,15 +2119,14 @@ local function UpdateButton(i, b, maxMana, maxHP)
     local lo = k > 1 and Threshold(cands[k - 1].it, maxMana) or nil
     ApplyBand(l, lo, Threshold(c.it, maxMana))
     l:Show()
-    if c.it.hpCost then hpCost = math.max(hpCost or 0, c.it.hpCost) end
-    if c.it.hpCostPct and not IsSecret(maxHP) and maxHP and maxHP > 0 then
-      hpCost = math.max(hpCost or 0, HpCost(c.it, maxHP))
-    end
+    local t = HpThreshold(c.it, maxHP)
+    if t == false then hpT = false
+    elseif t and hpT ~= false then hpT = math.max(hpT or 0, t) end
   end
   HideLayers(b, #cands + 1)
   -- the weakest item (last) lights up first: its threshold places the slot (ns.Layout)
-  b.sortThr, b.hpGated = Threshold(cands[#cands].it, maxMana), hpCost ~= nil
-  ApplyHpGate(b, hpCost, maxHP)
+  b.sortThr, b.hpGated = Threshold(cands[#cands].it, maxMana), hpT ~= nil
+  ApplyHpGate(b, hpT)
   b.outer:Show()
 end
 

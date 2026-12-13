@@ -6,6 +6,7 @@ local _, ns = ...
 -- min/max = mana restored (threshold: deficit >= max, or >= average in "More per fight")
 -- pct    = share of the maximum mana instead of min/max (Forever items)
 -- hpCost = maximum health the item costs (runes); icon also needs enough HP
+-- hpCrit = health a critical hit of the item costs (runes); enough HP must stay after it too
 -- hpCostPct = health cost as a share of the maximum health
 -- defaultOff = not suggested until the player ticks it in the item list
 -- pvp    = only usable in battlegrounds
@@ -40,8 +41,9 @@ ns.GROUPS = {
   {
     key = "rune", -- own cooldown (2 min)
     items = {
-      { id = 12662, min = 900, max = 1500, hpCost = 1000 },  -- Demonic Rune (900-1500, costs 600-1000 HP)
-      { id = 20520, min = 900, max = 1500, hpCost = 1000 },  -- Dark Rune
+      -- self damage: up to about 1200 HP, a rare critical hit twice that
+      { id = 12662, min = 900, max = 1500, hpCost = 1250, hpCrit = 2500 },  -- Demonic Rune
+      { id = 20520, min = 900, max = 1500, hpCost = 1250, hpCrit = 2500 },  -- Dark Rune
     },
   },
   {
@@ -171,6 +173,7 @@ local function AlmanacEntry(id, a)
   end
   it.hpCost, it.hpCostPct = Num(a.hpCost, 1, 100000), Num(a.hpCostPct, 0.001, 1)
   if key == "rune" and not (it.hpCost or it.hpCostPct) then return end -- no health check: not taken
+  if key == "rune" and it.hpCost then it.hpCrit = it.hpCost * 2 end -- a rune's hit can be critical
   if a.class ~= nil then
     if not CLASSES[a.class] then return end
     it.class = a.class
@@ -202,6 +205,7 @@ local function AlmanacEntry2(id, a)
   end
   it.hpCost, it.hpCostPct = Num(a.hpCost, 1, 100000), Num(a.hpCostPct, 0.001, 1)
   if a.kind == "rune" and not (it.hpCost or it.hpCostPct) then return end -- no health check: not taken
+  if a.kind == "rune" and it.hpCost then it.hpCrit = it.hpCost * 2 end -- a rune's hit can be critical
   local key = (a.slot ~= nil and "gear") or (a.kind == "potion" and "potion") or (a.kind == "rune" and "rune") or "herb"
   if a.class ~= nil then
     if not CLASSES[a.class] then return end

@@ -1,5 +1,10 @@
 # Changelog
 
+**Full Mana Forever 1.0.6**
+
+- Runes are safer: Demonic and Dark Rune now light up only if a rare critical hit of their damage would not kill you either (5 % of your health stays), and their normal damage is counted a little higher. With high health little changes; with about 3000 health a rune waits until you are close to full; below about 2600 maximum health it no longer lights up
+- Power Recycler keeps its health check at every moment of a fight
+
 **Full Mana Forever 1.0.5**
 
 - Reads the new data of Almanac Forever (from 11 December): items it knows and this addon does not still appear in the item list, marked "(Almanac, unchecked)" and switched off until you tick them. Only items you use for your own mana are offered
