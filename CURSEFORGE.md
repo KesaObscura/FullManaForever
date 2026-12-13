@@ -116,14 +116,16 @@ The settings are also in *Options → AddOns → Full Mana Forever* and in the a
 
 ## Tested so far
 
-- **In the live game** since launch (4 Nov) and in the beta, priest level 16–38: in combat, solo, in a party and in full dungeon runs in a group of five (Gnomeregan and more, well over 150 fights and seven bosses recorded without an error).
+- **In the live game** since launch (4 Nov) and in the beta, priest level 16–47: in combat, solo, in a party and in full dungeon runs in a group of five (Gnomeregan and more, well over 150 fights and seven bosses recorded without an error).
 - Potions (also a second potion after the 2-minute cooldown in the same fight), wanding, Eureka! and Inner Focus, Read Leyline on a Skyborne mage.
 - Five-second rule and the regen colours: drinking, Spirit Tap, Read Leyline, Blessing of Wisdom, Mana Spring Totem, Resurrection Sickness; fading out of combat; time to full mana while drinking and in a fight; the cast cost on the bar, also in combat.
 - Profiles across several characters, `/fmf hold`, the icon order, the item list as priest, mage and druid.
 - "Low mana!" and "Out of mana!" in the party chat: sent on trash, held back on seven dungeon bosses, where the game locks the chat for addons.
 - The bar over the mana bar of the game's own player frame (only markers, moved separately, above other frames).
 - Items, restore values and the shared potion cooldown checked against the game's own item data.
-- **Not confirmed in game yet:** raids (they opened on 9 December), level-60 items (runes, raid trinkets such as Burst of Knowledge), Evocation, Innervate, Mana Tide, Life Tap, Dark Sacrifice and druid forms. Playing one of them? Tell us in the comments.
+- Dark Rune with its health check, in and out of combat. Mana potions and runes checked against raid logs: their mana never crits, a rune's damage sometimes does.
+- Raids: a player reports it works as a paladin healer in a 10-player raid.
+- **Not confirmed in game yet:** level-60 items (Demonic Rune, raid trinkets such as Burst of Knowledge), Evocation, Innervate, Mana Tide, Life Tap, Dark Sacrifice and druid forms. Playing one of them? Tell us in the comments.
 
 ## Planned
 
