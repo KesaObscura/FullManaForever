@@ -1187,8 +1187,8 @@ local function SpellStatus()
       math.floor(S.Threshold(sp, maxMana) * 100 + 0.5))
     local hp = S.HpCost(sp)
     local maxHP = UnitHealthMax("player")
-    if hp and not IsSecret(maxHP) and maxHP and maxHP > 0 then
-      local t = hp / maxHP + ns.db.runeMargin
+    local t = hp and ns.HpThreshold({ hpCost = hp }, maxHP)
+    if t then
       text = text .. (t >= 1 and (" |cffff4444" .. L.stHpNever .. "|r") or L.stHp:format(math.ceil(t * 100)))
     end
     return text .. "|r"
@@ -1572,6 +1572,7 @@ end
 -- every version has its news (/fmf news shows them); popup = the window opens on its own after
 -- the update (only releases we call important)
 ns.NEWS = {
+  ["1.0.6"] = { "news106a" },
   ["1.0.5"] = { "news105a", "news105b" },
   ["1.0.4"] = { "news104a", "news104b" },
   ["1.0.3"] = { "news103a" },

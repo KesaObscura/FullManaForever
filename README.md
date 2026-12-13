@@ -44,7 +44,7 @@ when the icon lights up.
   *More per fight* uses the average restore (earlier, sometimes a small overflow);
   *Strongest only*.
 - **Runes are safe**: shown only if you keep a set share of health after the rune
-  (30 % by default).
+  (30 % by default) and enough to survive a rare critical hit of it.
 - **Own mana spells**: Evocation, Innervate, Mana Tide Totem, Inner Focus, Life Tap and the
   racials Eureka! (gnome), Read Leyline (Skyborne) and Dark Sacrifice (undead priest): every ready spell gets its own icon
   when your mana is at or below its own threshold (sensible defaults per spell, set in the list

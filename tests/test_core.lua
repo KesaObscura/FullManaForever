@@ -187,7 +187,7 @@ test("own entry for a known rune keeps its HP safety check", function()
   ns.AddCustom(12662, 1400, "rune")
   local it
   for _, x in ipairs(ns.FullList(2)) do if x.id == 12662 then it = x end end
-  eq(it.hpCost, 1000)
+  eq(it.hpCost, 1250); eq(it.hpCrit, 2500)
 end)
 
 test("tick marks follow a bar thickness change", function()
@@ -530,10 +530,10 @@ end)
 -- 0.7.1 review ---------------------------------------------------------------------
 test("rune stays hidden when max HP cannot be read (no HP check, no risk)", function()
   local ns = M.load(nil, { bags = { [12662] = 1 } })
-  M.state.maxMana, M.state.manaPct = 5000, 0.05 -- the rune (up to 1500) fits
+  M.state.maxMana, M.state.manaPct, M.state.maxHP = 5000, 0.05, 4000 -- the rune (up to 1500) fits
   M.tick()
   ok(slotVisible(ns, 2), "rune hidden although HP is readable and full")
-  M.state.maxHP = M.secret(2000)
+  M.state.maxHP = M.secret(4000)
   M.tick()
   ok(not slotVisible(ns, 2), "rune shown without an HP check")
 end)
@@ -1910,6 +1910,52 @@ test("Power Recycler: 20 % mana for 20 % health, needs the health to spare", fun
   ok(not slotVisible(ns, herb), "lit although 20 % health would leave too little")
   M.state.manaPct = 0.85; M.state.healthPct = 1; M.tick()
   ok(not slotVisible(ns, herb), "lit with only 15 % mana missing")
+end)
+
+test("1.0.6: a rune needs health for its hit plus the setting, and for a critical hit plus 5 %", function()
+  local ns = M.load(nil, { bags = { [12662] = 1 } })
+  M.state.maxMana, M.state.manaPct = 5000, 0.05
+  local function at(maxHP, hp) M.state.maxHP, M.state.healthPct = maxHP, hp; M.tick(); return slotVisible(ns, 2) end
+  -- 8000 HP: the normal hit decides, 1250 / 8000 + 30 % = 45.6 %
+  ok(at(8000, 0.46), "8000 HP: hidden at 46 %")
+  ok(not at(8000, 0.45), "8000 HP: lit at 45 %")
+  -- 3000 HP: the critical hit decides, 2500 / 3000 + 5 % = 88.3 %
+  ok(at(3000, 0.89), "3000 HP: hidden at 89 %")
+  ok(not at(3000, 0.88), "3000 HP: lit at 88 %, a critical hit could kill")
+  -- 2500 HP: a critical hit always could kill
+  ok(not at(2500, 1), "2500 HP: lit at full health")
+  local _, _, _, _, _, hpThr = ns.GetStatus(2)
+  ok(hpThr >= 1, "2500 HP: status does not say never")
+  -- the setting still counts: at 60 % the normal hit decides at 8000 HP (75.6 %)
+  ns.db.runeMargin = 0.6
+  ok(not at(8000, 0.75), "8000 HP, 60 %: lit at 75 %")
+  ok(at(8000, 0.76), "8000 HP, 60 %: hidden at 76 %")
+end)
+
+test("1.0.6: Life Tap keeps the old health check, without a critical hit", function()
+  local ns = M.load(nil)
+  eq(ns.HpThreshold({ hpCost = 1000 }, 4000), 0.25 + ns.db.runeMargin)
+end)
+
+test("1.0.6: Power Recycler keeps its health check when max health is unreadable", function()
+  local ns = M.load({ runeMargin = 0.1 }, { bags = { [275688] = 1 } })
+  local herb = groupIndex(ns, "herb")
+  M.state.maxHP = M.secret(4000)
+  M.state.manaPct = 0.7; M.state.healthPct = 1; M.tick()
+  ok(slotVisible(ns, herb), "hidden with full health")
+  M.state.healthPct = 0.25; M.tick()
+  ok(not slotVisible(ns, herb), "lit without a health check")
+end)
+
+test("1.0.6: an Almanac rune gets a critical hit of twice its cost", function()
+  local items = {
+    [900020] = { kind = "rune", when = "use", target = "self", cd = 120, min = 500, max = 800, hpCost = 600 },
+  }
+  _G.AlmanacForever = { GetManaItems = function() return items, "2026-12-13", 2 end }
+  local ns = M.load(nil)
+  local it = listed(ns, "rune", 900020)
+  _G.AlmanacForever = nil
+  ok(it, "Almanac rune missing"); eq(it.hpCost, 600); eq(it.hpCrit, 1200)
 end)
 
 test("potions found by the game's shared cooldown are in the potion group", function()
