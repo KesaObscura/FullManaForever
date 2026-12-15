@@ -1617,7 +1617,12 @@ local function BuildNews(version)
     nwin.lines[#nwin.lines + 1] = line
     y = y - math.max(18, line:GetStringHeight() or 18) - 8
   end
-  y = y - 8
+  -- the same switch as "Show what's new after an update" in the settings
+  local skip = Check(nwin, L.newsSkip, function() return ns.db and ns.db.showNews == false end,
+    function(v) if ns.db then ns.db.showNews = not v end end, L.tipNewsSkip)
+  skip:SetPoint("TOPLEFT", PAD, y)
+  nwin.skip = skip
+  y = y - 32
   local open = Button(nwin, L.newsSettings, 160)
   open:SetPoint("TOPLEFT", PAD, y)
   open:SetScript("OnClick", function() nwin:Hide(); ns.ToggleOptions(true) end)
@@ -1683,6 +1688,7 @@ function ns.ShowNews(version, force)
   EscListed(nwin, "FullManaForeverNews")
   -- waiting news count as seen only once the window really shows (not when it waits for a fight)
   if not force and ns.acct and ns.acct.newsPending == version then ns.acct.newsPending = nil end
+  nwin.skip.Refresh()
   nwin:Show()
   nwin:Raise()
   return true

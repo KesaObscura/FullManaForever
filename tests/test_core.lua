@@ -3588,6 +3588,21 @@ test("0.9.17: \"Drink\" under the regen out of combat at low mana, not in a figh
   ok(not b.drink.shown, "shown without the regen text")
 end)
 
+test("1.1.0: the what's new window has a \"do not show again\" box, the same switch as in the settings", function()
+  local ns = M.load(nil)
+  ok(ns.ShowNews(ns.VERSION, true), "no news shown")
+  local skip = _G.FullManaForeverNews.skip
+  ok(skip and skip.scripts.OnEnter, "box missing or without tooltip")
+  ok(not skip:GetChecked(), "ticked although news are on")
+  skip:SetChecked(true); skip.scripts.OnClick(skip)
+  eq(ns.db.showNews, false)
+  skip:SetChecked(false); skip.scripts.OnClick(skip)
+  eq(ns.db.showNews, true)
+  ns.db.showNews = false
+  ns.ShowNews(ns.VERSION, true)
+  ok(skip:GetChecked(), "box does not follow the setting")
+end)
+
 test("0.9.17: \"what's new\" window once after an update to a version with news, not on a fresh install", function()
   local function shown()
     local f = _G.FullManaForeverNews
