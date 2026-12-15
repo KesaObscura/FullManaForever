@@ -15,18 +15,18 @@ and `/fmf log` (kept in releases for bug reports).
   the change only.
 - **Every user-visible text in all 9 locale tables** of `Locale.lua` (esMX falls back to
   esES). `lua5.1 tests/run.lua` checks keys and placeholders.
-- **Texts for players say what a thing does and when, never how it is done** (owner, 11 Nov):
+- **Texts for players say what a thing does and when, never how it is done**:
   tooltips, changelog, CurseForge and README carry no word about the game calls or tricks behind
   a feature.
-- **No technical notes in this repository** (owner, 11 Nov): what was found out about the game,
+- **No technical notes in this repository**: what was found out about the game,
   test results, the owner's decisions and the roadmap live in the owner's private repository
   (`FMF-CLAUDE.md`, `FMF-NOTES.md`, `FMF-INTERNALS.md` there). **Before any work, attach that
   repository (ask the owner if it is not in the session) and read `FMF-CLAUDE.md`**; write new
   findings and decisions there, never here. Code comments say what the code does, briefly.
-- **Every control that can be clicked has a tooltip** (owner, 0.8.3), also while greyed out
+- **Every control that can be clicked has a tooltip**, also while greyed out
   (`Tip` sets `SetMotionScriptsWhileDisabled`); a test walks all controls of the settings and
   the item list.
-- **`/fmf selftest` grows with the addon** (owner, 19 Nov): every new setting goes into its steps
+- **`/fmf selftest` grows with the addon**: every new setting goes into its steps
   (`SelfTestSteps` in Core.lua: a switch flips, a choice runs through its values, a number gets its
   ends; risky combinations as extra steps), or with a reason into `ns.SELFTEST_SKIP`. A test fails
   otherwise. New features that can break only in a fight: ask the owner to run it in combat too.
@@ -36,9 +36,9 @@ and `/fmf log` (kept in releases for bug reports).
   (same contents as `.pkgmeta` packages). Git writes the commit into `Core.lua` (`ns.BUILD`, export-subst):
   the login line then reads "v0.9.15 (e2035ae)".
 - Work on the session branch; `main` changes only through a PR the owner merges with **Squash
-  and merge** (owner, 15 Oct: no merge commits with the branch name in `main`); after the merge
+  and merge** (no merge commits with the branch name in `main`); after the merge
   reset the session branch to `main`.
-- Commit author stays `Claude <noreply@anthropic.com>` (owner, 15 Oct); never rewrite the history
+- Commit author stays `Claude <noreply@anthropic.com>`; never rewrite the history
   of `main`. `CLAUDE.md` stays in the repo (cloud sessions read it from there).
 
 ## Keep in sync on every user-visible change
