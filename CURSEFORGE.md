@@ -154,3 +154,4 @@ Vollständig auf Deutsch · Totalmente en español · Entièrement en français 
 
 - [Last Breath Forever](https://www.curseforge.com/wow/addons/last-breath-forever): time to die (TTD) for WoW Forever — about how many seconds your target, your focus and every enemy have left, live in combat, also beside their nameplates.
 - [VertiCrop](https://www.curseforge.com/wow/addons/verticrop): 9:16 crop frame with YouTube Shorts, TikTok and Instagram Reels safe zones in WoW, also on WoW Forever: lay out your UI for vertical video before you record.
+- [Mooncloth Forever](https://www.curseforge.com/wow/addons/mooncloth-forever): Mooncloth cooldown tracker for WoW Forever: an icon on every character when Mooncloth is ready on one of your tailors, with the tailor's name.
