@@ -1618,8 +1618,8 @@ local function BuildNews(version)
     y = y - math.max(18, line:GetStringHeight() or 18) - 8
   end
   -- the same switch as "Show what's new after an update" in the settings
-  local skip = Check(nwin, L.newsSkip, function() return ns.db and ns.db.showNews == false end,
-    function(v) if ns.db then ns.db.showNews = not v end end, L.tipNewsSkip)
+  local skip = Check(nwin, L.optShowNews, function() return not ns.db or ns.db.showNews ~= false end,
+    function(v) if ns.db then ns.db.showNews = v end end, L.tipShowNews)
   skip:SetPoint("TOPLEFT", PAD, y)
   nwin.skip = skip
   y = y - 32
