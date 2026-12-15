@@ -1,4 +1,4 @@
-# The 1.0.0 gallery, description images and social preview from the owner's shots of 4 Dec 2026
+# The 1.0.0 gallery, description images and social preview from in-game shots of 4 Dec 2026
 # (English client, icon 88, bar 24, texts 140 %; names blurred). Shots are not in the repository.
 # Usage: python3 tools/gallery_1_0.py <work dir>/   (shots/<name>.png in, out/*.png out)
 import os
@@ -9,8 +9,8 @@ import gallery as g
 A = (895, 215, 1475, 380)          # icons, bar, regen, time to full and mana text (shots by the sea)
 B = (870, 215, 1500, 380)          # the same with two or three icons
 F = (450, 135, 845, 215)           # the game's player frame with the bar laid over its mana
-BLUR = ()                           # the owner's character name stays (it is the CurseForge name)
-NAMES = ()                          # the owner's characters stay too
+BLUR = ((531, 154, 655, 172),)      # character name on the player frame (estimated, check on a rebuild)
+NAMES = ((603, 527, 753, 571),)     # character names in the profiles window (estimated, check on a rebuild)
 
 
 def bar(y0, y1):

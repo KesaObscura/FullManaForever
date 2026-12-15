@@ -660,7 +660,7 @@ Build = function()
     local freeCb = Check(col, L.optTextFree, function() return db.textFree end,
       function(v) db.textFree = v; ns.PositionBar(); ns.ApplyLock() end, L.tipTextFree)
     c.Row(freeCb, PAD + 26) -- a sub-setting of unlock: indented like "Whole seconds"
-    -- the bar apart from the icons, dragged on its own while unlocked (owner, 21 Oct)
+    -- the bar apart from the icons, dragged on its own while unlocked
     c.Row(Check(col, L.optBarFree, function() return db.barFree end,
       function(v) ns.FreeBar(v) end, L.tipBarFree,
       function() return db.showBar end), PAD + 26)
@@ -755,7 +755,7 @@ Build = function()
   c.Row(thick.label, PAD + 30, 28)
   -- length: 0 = auto. Leaving auto starts at the auto length; going below one icon
   -- (a bar shorter than an icon is useless) returns to auto.
-  local LEN_STEP, LEN_MAX = 10, 800 -- steps of 10 to match unit frames (owner, 21 Oct)
+  local LEN_STEP, LEN_MAX = 10, 800 -- steps of 10 to match unit frames
   local blen = Stepper(col, PAD + 30, L.optBarLen, function() return db.barLength end,
     function(v) db.barLength = v; ns.Layout(true) end, {
       fmt = function(v) return v == 0 and L.lenAuto or tostring(v) end,

@@ -28,8 +28,8 @@ shows the **five-second rule (5SR)**, your **live mana regen per second, also in
 
 ## Built for WoW Forever's addon rules
 
-Forever hides your current mana, your buffs and your spell cooldowns from addons in combat.
-Full Mana Forever is built for these rules: the right icon still lights up at the right moment.
+Forever has its own rules for addons in combat.
+Full Mana Forever is built for them: the right icon still lights up at the right moment.
 
 The addon never uses an item for you. Put your potions on the action bar and press them
 when the icon lights up.
@@ -91,8 +91,8 @@ sleep for 12 seconds, Wildvine Potion because it may restore almost nothing.
 
 ## Looking for a mana tick or mp5 tracker in WoW Forever?
 
-Forever's mana regen is continuous: there are no 2-second mana ticks, and addons cannot read
-your mana or regen in combat, so classic mana tick and mp5 trackers do not work there. Full Mana
+Forever's mana regen is continuous: there are no 2-second mana ticks, so classic mana tick
+and mp5 trackers do not work there. Full Mana
 Forever shows what counts in Forever instead: the five-second rule countdown after each spell
 and the regen running right now, per second, in and out of combat.
 
@@ -131,14 +131,14 @@ otherwise the game does not load it.
 | `/fmf test` | same as `/fmf unlock`: show everything that is switched on, to place the frame |
 | `/fmf item <id> <amount> [potion\|rune\|gem\|herb\|gear]` | add your own item |
 | `/fmf item clear` | remove all own items |
-| `/fmf probe` | print API status for bug reports (also kept in the settings file, the last 3 runs) |
+| `/fmf probe` | print a status report for bug reports (also kept in the settings file, the last 3 runs) |
 | `/fmf log on` / `/fmf log off` | record what the game reports (casts, regen, in a group also the group's casts) for a bug report; `/fmf log clear` empties it |
 | `/fmf probe 5sr` | 30 seconds of casts and regen in the chat, for bug reports |
 | `/fmf selftest` | tries every setting for a moment and lists any error (about 20 s; your settings come back at the end), for bug reports |
 | `/fmf news` | show the "what's new" window of this version again |
 | `/fmf log chat` | test whether the addon may send addon messages to your group (an invisible addon message and one visible line "[Full Mana Forever] chat test" in the party or raid chat, also in combat); the answer goes into the log |
 | `/fmf debug` | debug messages on/off |
-| `/fmf scale` | switch the curve scale 0..1 / 0..100 (only if icons never react) |
+| `/fmf scale` | switch an internal scale (only if icons never react, for bug reports) |
 | `/fmf reset` | reset the position |
 | `/fmf reset size` | reset icon size, icon spacing, bar thickness, bar length and the text sizes on the bar |
 

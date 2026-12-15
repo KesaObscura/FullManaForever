@@ -108,7 +108,7 @@ end
 -- how far the content moves down: the height of the title band inside the window
 function Skin.Top(f) return f.skinTop or 0 end
 -- where the content starts in a window whose title sits in the band: below the logo when
--- there is one (owner's test 11 Nov: a header was under the logo)
+-- there is one (a header must not sit under the logo)
 function Skin.ContentTop(f)
   if (f.skinTop or 0) > 0 then return f.skinPortrait and -56 or -(f.skinTop + 10) end
   return -44

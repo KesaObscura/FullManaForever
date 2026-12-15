@@ -361,7 +361,7 @@ end
 
 -- returns ready, secondsLeft
 -- seconds; anything this short is the cooldown a wand shot puts on every item (and spell), not
--- the item's own (mana items have minutes). Bows and melee swings put none (owner, 0.8.1);
+-- the item's own (mana items have minutes). Bows and melee swings put none;
 -- 5 s leaves room for slow wands.
 local SHORT_CD = 5
 local longUntil = {} -- [item] = GetTime() when its own (long) cooldown ends
@@ -1097,7 +1097,7 @@ function ns.AnnounceOom(kind)
   end
   if kind == "low" then lowLast = now else oomLast = now end
   -- party and raid chat take addon messages without a key press (quest addons write there;
-  -- only SAY, EMOTE and the like need one: owner's test, 11 Nov)
+  -- only SAY, EMOTE and the like need one)
   local own = ns.CleanOomText(db[kind == "low" and "oomLowText" or "oomOutText"])
   return OomSend(own ~= "" and own or (kind == "low" and L.lowMsg or L.oomMsg), channel)
 end
@@ -1478,7 +1478,7 @@ function ns.AutoBarLength()
   return Span(math.max(IconSlots(), 3))
 end
 
--- icons stand in the order they light up (owner, 17 Oct): the highest threshold first. Mana
+-- icons stand in the order they light up: the highest threshold first. Mana
 -- is secret in combat, so only the game knows which icons are lit; the thresholds come from
 -- max mana, which is readable. Every icon is lit from its threshold down to 0 %, so the lit
 -- icons always form an unbroken row from the first one: no gaps. The one exception is the
@@ -2248,9 +2248,8 @@ local function UpdateRegenText(visible)
   end
 end
 
--- time to full mana, out of combat (0.9.7, asked for by players; the way to do it was found
--- in game by the owner's test addon, 10 Nov). The mana is secret also out of combat, so no
--- arithmetic on it: a NUMERIC curve maps the mana share x (0..1) to the seconds left, and the
+-- time to full mana, out of combat (0.9.7, asked for by players). The mana is secret also out
+-- of combat, so no arithmetic on it: a NUMERIC curve maps the mana share x (0..1) to the seconds left, and the
 -- engine returns that number (secret) through UnitPowerPercent; it is only formatted into the
 -- text. Regen and max mana are readable out of combat. The curve is piecewise linear: during
 -- the five-second rule the casting rate runs first (0 without talents), then the normal rate.
@@ -2412,7 +2411,7 @@ end
 -- secret in Forever also out of combat, so "full" is decided by the game: a step
 -- curve through UnitPowerPercent gives alpha 1 below full and the faded alpha at full, like the
 -- icons. In combat and while the frame is unlocked (the way to set up the bar at 0 %) everything
--- is fully shown; with the settings open the fading shows as it is (owner, 6 Nov: a change of
+-- is fully shown; with the settings open the fading shows as it is (a change of
 -- the setting must be visible at once). Coming back is at once; fading out is smooth, frame by
 -- frame over FADE_TIME after the last reason to show: a fight, the unlocked frame, and with
 -- "only at full mana" a change of the mana. The game sends UNIT_POWER_FREQUENT while the mana

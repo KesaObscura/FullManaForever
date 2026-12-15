@@ -2944,7 +2944,7 @@ test("0.9.4: out of combat the bar and its texts fade at full mana, come back wh
   M.state.combat = false; at(135.5)
   ok(b.alpha < 1 and b.alpha > 0.3, "no smooth fade after the fight: " .. tostring(b.alpha))
   at(137); eq(b.alpha, 0.3)
-  -- with the settings open the fading shows as it is: a change is seen at once (owner, 6 Nov)
+  -- with the settings open the fading shows as it is: a change is seen at once
   ns.ToggleOptions(true); at(138)
   eq(b.alpha, 0.3, "settings window stops the fading")
   ns.db.fadeAlpha = 0.6; at(138.1)
@@ -3163,7 +3163,7 @@ test("0.9.7: time to full mana out of combat, through a numeric curve; rule and 
   local b = bar(ns)
   M.tick()
   ok(b.fullIn.shown, "timer not shown")
-  eq(b.fullIn.text, ns.L.fullIn:format(26.7), "drinking case from the owner's test")
+  eq(b.fullIn.text, ns.L.fullIn:format(26.7), "drinking case")
   eq(b.fullIn.text, "full in ~27 s")
   -- a spell that costs mana: the rule runs first at 0 regen
   M.Fire("UNIT_SPELLCAST_SUCCEEDED", "player", "g", 2050)
