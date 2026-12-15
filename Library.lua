@@ -165,7 +165,7 @@ local function NewRow()
   ui.Tip(r.minus, L.optSpellThr, L.tipSpellThr)
   ui.Tip(r.plus, L.optSpellThr, L.tipSpellThr)
   -- the buttons sit inside the amount column: above its tooltip area, or part of each
-  -- button would not take a click (owner, 17 Oct)
+  -- button would not take a click
   r.minus:SetFrameLevel(amountTip:GetFrameLevel() + 2)
   r.plus:SetFrameLevel(amountTip:GetFrameLevel() + 2)
 

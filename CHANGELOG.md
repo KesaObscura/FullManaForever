@@ -48,12 +48,12 @@ Made for the raids that open on 9 December. No new features in this version: it 
 
 Checked before the raids:
 - **Warn my group** also stays silent when the game's answer about the chat cannot be read, and in battlegrounds (not tested there)
-- A potion whose cooldown the game hides stays dark until its cooldown is over, if the cooldown was seen running before
+- A potion that was seen cooling down stays dark until its cooldown is over
 - `/fmf selftest` lists only this addon's errors, not those of other addons
 - The settings window is no longer built anew at the pull when the frame was unlocked
 - The "what's new" window is not lost after a long loading screen or a quick /reload
 - Less work while you rest or drink
-- `/fmf log` also records what the game says about the chat and what it hides at the start of every fight and boss fight, and `/fmf log chat` sends one test line to the group chat: for reports from dungeons and raids
+- `/fmf log` also records the state of the chat at the start of every fight and boss fight, and `/fmf log chat` sends one test line to the group chat: for reports from dungeons and raids
 
 Also new:
 - **Burst of Knowledge** in the gear group: it saves mana instead of restoring it, so it lights up when about 450 are missing (about three spells' worth, like Eureka!)
@@ -287,7 +287,7 @@ Stability and speed, found in a full review of the code; what the addon does sta
 - Switching profiles with the settings closed no longer builds the settings window again each time (less memory) and no longer moves an open item list
 - After a language change the profiles window and the "HOLD" word on the potion use the new language
 - A damaged saved position (for example an edited settings file) no longer stops the addon at login; the frame goes back to its default place
-- A mana band whose lower and upper edge are the same is never shown (before, the game got two curve points at one value)
+- A mana band whose lower and upper edge are the same is never shown
 - Less work per update: spell cooldowns and the battleground check are read once per update, a missing Life Tap text is asked for once a second
 
 **Full Mana Forever 0.8.5**
@@ -315,7 +315,7 @@ Stability and speed, found in a full review of the code; what the addon does sta
 
 **Full Mana Forever 0.8.2**
 
-- Mana regen turns green when it is above your normal rate: out of combat it is compared with your lowest normal regen since the last level-up or gear change (drinking, Spirit Tap, buffs, ...); in combat Forever hides the value from addons, so only your own Evocation (8 s) and Ley Line reading (15 s) count
+- Mana regen turns green when it is above your normal rate: out of combat it is compared with your lowest normal regen since the last level-up or gear change (drinking, Spirit Tap, buffs, ...); in combat only your own Evocation (8 s) and Ley Line reading (15 s) count
 - The mana numbers, the five-second seconds and the regen also show with the mana bar switched off
 - New setting "Move texts freely" (next to "Unlock frame", usable while the frame is unlocked): drag the mana numbers, the five-second seconds and the regen anywhere, each on its own; `/fmf reset` puts them back at the bar
 - The mana numbers have their own switch and text size, like the five-second rule and the regen; "None" left the list (an old "None" becomes the switched-off mana numbers)
@@ -340,7 +340,7 @@ Stability and speed, found in a full review of the code; what the addon does sta
 
 - New: your own mana spells get an icon slot, like the consumables: Evocation (mage), Innervate (druid, on yourself), Mana Tide Totem (shaman), Inner Focus (priest), Life Tap (warlock) and the racials Eureka! (gnome) and Ley Line reading (Skyborne). A spell lights up when it is ready and your mana is at or below "Spells at mana" (50 % by default), shown by a turquoise marker on the mana bar. Life Tap lights up like a potion when its mana fits and keeps the same minimum health as runes
 - Fixed: potions and other items no longer disappear while you shoot a wand or cast; the short global cooldown the game puts on items too was taken for the item's own cooldown
-- In combat Forever hides spell cooldowns from addons, so the addon counts them from your own cast; out of combat it reads them exactly. A spell is never shown as ready too early
+- A spell's cooldown is shown right in and out of combat; a spell is never shown as ready too early
 - The log also records group members' Innervate and Mana Tide; `/fmf log chat` tests whether the addon may send chat and addon messages
 
 **Full Mana Forever 0.7.1**
@@ -392,7 +392,7 @@ Stability and speed, found in a full review of the code; what the addon does sta
 
 **Full Mana Forever 0.6.8**
 
-- Faster: about 27 times less memory churn and half the item API calls per update
+- Faster: about 27 times less memory churn and half the work per update
 - Safer: if the game's mana check stops working, icons stay hidden instead of lighting up at full mana
 - One broken item or group no longer hides all the other icons
 - Own items: the amount must be a whole number from 1 to 99999; an own entry for a known item replaces it in that category instead of showing twice, keeps the rune health check and the sleep warning, and without a category it stays in its own one

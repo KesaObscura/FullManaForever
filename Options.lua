@@ -660,7 +660,7 @@ Build = function()
     local freeCb = Check(col, L.optTextFree, function() return db.textFree end,
       function(v) db.textFree = v; ns.PositionBar(); ns.ApplyLock() end, L.tipTextFree)
     c.Row(freeCb, PAD + 26) -- a sub-setting of unlock: indented like "Whole seconds"
-    -- the bar apart from the icons, dragged on its own while unlocked (owner, 21 Oct)
+    -- the bar apart from the icons, dragged on its own while unlocked
     c.Row(Check(col, L.optBarFree, function() return db.barFree end,
       function(v) ns.FreeBar(v) end, L.tipBarFree,
       function() return db.showBar end), PAD + 26)
@@ -755,7 +755,7 @@ Build = function()
   c.Row(thick.label, PAD + 30, 28)
   -- length: 0 = auto. Leaving auto starts at the auto length; going below one icon
   -- (a bar shorter than an icon is useless) returns to auto.
-  local LEN_STEP, LEN_MAX = 10, 800 -- steps of 10 to match unit frames (owner, 21 Oct)
+  local LEN_STEP, LEN_MAX = 10, 800 -- steps of 10 to match unit frames
   local blen = Stepper(col, PAD + 30, L.optBarLen, function() return db.barLength end,
     function(v) db.barLength = v; ns.Layout(true) end, {
       fmt = function(v) return v == 0 and L.lenAuto or tostring(v) end,
@@ -1617,7 +1617,12 @@ local function BuildNews(version)
     nwin.lines[#nwin.lines + 1] = line
     y = y - math.max(18, line:GetStringHeight() or 18) - 8
   end
-  y = y - 8
+  -- the same switch as "Show what's new after an update" in the settings
+  local skip = Check(nwin, L.optShowNews, function() return not ns.db or ns.db.showNews ~= false end,
+    function(v) if ns.db then ns.db.showNews = v end end, L.tipShowNews)
+  skip:SetPoint("TOPLEFT", PAD, y)
+  nwin.skip = skip
+  y = y - 32
   local open = Button(nwin, L.newsSettings, 160)
   open:SetPoint("TOPLEFT", PAD, y)
   open:SetScript("OnClick", function() nwin:Hide(); ns.ToggleOptions(true) end)
@@ -1683,6 +1688,7 @@ function ns.ShowNews(version, force)
   EscListed(nwin, "FullManaForeverNews")
   -- waiting news count as seen only once the window really shows (not when it waits for a fight)
   if not force and ns.acct and ns.acct.newsPending == version then ns.acct.newsPending = nil end
+  nwin.skip.Refresh()
   nwin:Show()
   nwin:Raise()
   return true

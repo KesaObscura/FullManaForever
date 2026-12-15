@@ -2944,7 +2944,7 @@ test("0.9.4: out of combat the bar and its texts fade at full mana, come back wh
   M.state.combat = false; at(135.5)
   ok(b.alpha < 1 and b.alpha > 0.3, "no smooth fade after the fight: " .. tostring(b.alpha))
   at(137); eq(b.alpha, 0.3)
-  -- with the settings open the fading shows as it is: a change is seen at once (owner, 6 Nov)
+  -- with the settings open the fading shows as it is: a change is seen at once
   ns.ToggleOptions(true); at(138)
   eq(b.alpha, 0.3, "settings window stops the fading")
   ns.db.fadeAlpha = 0.6; at(138.1)
@@ -3163,7 +3163,7 @@ test("0.9.7: time to full mana out of combat, through a numeric curve; rule and 
   local b = bar(ns)
   M.tick()
   ok(b.fullIn.shown, "timer not shown")
-  eq(b.fullIn.text, ns.L.fullIn:format(26.7), "drinking case from the owner's test")
+  eq(b.fullIn.text, ns.L.fullIn:format(26.7), "drinking case")
   eq(b.fullIn.text, "full in ~27 s")
   -- a spell that costs mana: the rule runs first at 0 regen
   M.Fire("UNIT_SPELLCAST_SUCCEEDED", "player", "g", 2050)
@@ -3586,6 +3586,21 @@ test("0.9.17: \"Drink\" under the regen out of combat at low mana, not in a figh
   ok(b.drink.shown, "not back after the fight")
   ns.db.regenText = false; M.tick()
   ok(not b.drink.shown, "shown without the regen text")
+end)
+
+test("1.1.0: the what's new window has the box \"Show what's new after an update\" of the settings", function()
+  local ns = M.load(nil)
+  ok(ns.ShowNews(ns.VERSION, true), "no news shown")
+  local skip = _G.FullManaForeverNews.skip
+  ok(skip and skip.scripts.OnEnter, "box missing or without tooltip")
+  ok(skip:GetChecked(), "not ticked although news are on")
+  skip:SetChecked(false); skip.scripts.OnClick(skip)
+  eq(ns.db.showNews, false)
+  skip:SetChecked(true); skip.scripts.OnClick(skip)
+  eq(ns.db.showNews, true)
+  ns.db.showNews = false
+  ns.ShowNews(ns.VERSION, true)
+  ok(not skip:GetChecked(), "box does not follow the setting")
 end)
 
 test("0.9.17: \"what's new\" window once after an update to a version with news, not on a fresh install", function()

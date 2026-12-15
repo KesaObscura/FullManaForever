@@ -12,7 +12,7 @@ A mana potion, rune, mana gem or your own mana spell (Evocation, Innervate, Mana
 
 ## Looking for a mana tick, mp5 or five-second rule tracker in WoW Forever?
 
-Forever's mana regen is continuous: there are no 2-second mana ticks, and addons cannot read your mana or regen in combat, so classic mana tick and mp5 trackers do not work here. Full Mana Forever shows what really counts in Forever: the **five-second rule** countdown after each spell and the **regen running right now, per second**, in and out of combat.
+Forever's mana regen is continuous: there are no 2-second mana ticks, so classic mana tick and mp5 trackers do not work here. Full Mana Forever shows what really counts in Forever: the **five-second rule** countdown after each spell and the **regen running right now, per second**, in and out of combat.
 
 ## Features: mana potions, mana bar, five-second rule
 
@@ -90,7 +90,7 @@ Works in combat and follows Forever's addon rules: the right icon lights up at t
 | `/fmf test` | same as `/fmf unlock`: show everything that is switched on, to place the frame |
 | `/fmf reset` | move the icons and the texts back to the default position |
 | `/fmf reset size` | icon size, spacing, bar thickness, bar length and text sizes back to the defaults |
-| `/fmf probe` | print API status for bug reports (also kept in the settings file) |
+| `/fmf probe` | print a status report for bug reports (also kept in the settings file) |
 | `/fmf selftest` | tries every setting for a moment and lists any error (about 20 s; your settings come back at the end) |
 | `/fmf news` | show the "what's new" window of this version again |
 | `/fmf log on` / `/fmf log off` | record casts and regen for a bug report |
@@ -102,7 +102,7 @@ The settings are also in *Options → AddOns → Full Mana Forever* and in the a
 - **Is there a mana potion or five-second rule (5SR) addon for WoW Forever?** Full Mana Forever: the right mana potion, rune, mana gem or mana spell lights up when it fits your missing mana, next to a mana bar with the five-second rule, live regen and time to full mana. Made for the WoW Forever client (1.60.1), no other addons needed.
 - **How do I see my mana regen in WoW Forever?** Full Mana Forever shows your regen per second next to the mana bar, also in combat, green while it is above normal (drinking) and red under Resurrection Sickness.
 - **Does it work in combat?** Yes, it was built and tested for combat in Forever.
-- **Does it work in raids?** It is made for them and tested in dungeons and on dungeon bosses, where the game hides more than in the open world; the raids themselves opened on 9 December and are not tested yet. In boss fights the game locks the chat for addons, so *Warn my group* stays silent there; everything else keeps working.
+- **Does it work in raids?** It is made for them and tested in dungeons and on dungeon bosses; a player reports it works as a paladin healer in a 10-player raid. In boss fights *Warn my group* stays silent; everything else keeps working.
 - **Does it count Insight, Spirit buffs, elixirs and mp5 gear?** Yes: they raise your regen rate, and the regen number is the game's own (a player checked Insight: it counts and turns the number green). Blessing of Wisdom and Mana Spring Totem show as "+" next to it.
 - **When should a warlock Life Tap?** Set Life Tap's own threshold in `/fmf items` (for example 50 %): it lights up only when its mana fits and your mana is at or below that.
 - **Does it drink for me?** No. The icon tells you when; you press your potion button.
