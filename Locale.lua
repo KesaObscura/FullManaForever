@@ -5,6 +5,9 @@ local _, ns = ...
 local strings = {}
 
 strings.enUS = {
+  news110a = "New settings window: four tabs (Consumables, Bar & texts, Layout, Show & warn) in one narrower column, so the icons stay in view while you change them. Every setting keeps its name and value.",
+  news110b = "Window size of the settings and the item list, on the Show & warn tab: 100 to 150 %.",
+  news110c = "This window has the box \"Show what's new after an update\": untick it and it no longer opens after an update.",
   news106a = "Runes are safer: a rune now lights up only if a rare critical hit of its damage would not kill you either, and its normal damage is counted a little higher. With low maximum health a rune may no longer light up at all.",
   news105a = "Almanac Forever changes its data on 11 December: this version reads the new data, so items it knows and this addon does not still appear in the item list, switched off until you tick them.",
   news105b = "\"Move texts freely\" is now called \"Texts in their own place\": while it is ticked, texts you dragged stay there, also after locking the frame; untick it and they sit at the bar again.",
@@ -324,6 +327,9 @@ strings.enUS = {
 }
 
 strings.deDE = {
+  news110a = "Neues Einstellungsfenster: vier Reiter (Verbrauchsgüter, Leiste & Texte, Anordnung, Anzeige & Warnung) in einer schmaleren Spalte, so bleiben die Symbole beim Einstellen sichtbar. Jede Einstellung behält Namen und Wert.",
+  news110b = "Fenstergröße der Einstellungen und der Gegenstandsliste, im Reiter Anzeige & Warnung: 100 bis 150 %.",
+  news110c = "Dieses Fenster hat das Kästchen „Neues nach einem Update zeigen“: Nimm den Haken heraus, dann öffnet es sich nach einem Update nicht mehr.",
   news106a = "Runen sind sicherer: Eine Rune leuchtet jetzt nur, wenn dich auch ein seltener kritischer Treffer ihres Schadens nicht tötet, und ihr normaler Schaden wird etwas höher angesetzt. Mit wenig maximaler Gesundheit leuchtet eine Rune womöglich gar nicht mehr.",
   news105a = "Almanac Forever ändert am 11. Dezember seine Daten: Diese Version liest die neuen Daten, Gegenstände, die es kennt und dieses Addon nicht, erscheinen also weiter in der Gegenstandsliste, ausgeschaltet, bis du sie ankreuzt.",
   news105b = "\"Texte frei verschieben\" heißt jetzt \"Texte an eigener Stelle\": Solange es angekreuzt ist, bleiben gezogene Texte dort, auch nach dem Sperren des Rahmens; ohne Häkchen sitzen sie wieder an der Leiste.",
@@ -643,6 +649,9 @@ strings.deDE = {
 }
 
 strings.ruRU = {
+  news110a = "Новое окно настроек: четыре вкладки (Расходники, Полоса и текст, Расположение, Показ и чат) в одной узкой колонке, так иконки видны, пока ты их настраиваешь. Все настройки сохранили названия и значения.",
+  news110b = "Размер окна настроек и списка предметов, на вкладке «Показ и чат»: от 100 до 150 %.",
+  news110c = "В этом окне есть галочка «Показывать новое после обновления»: сними её, и окно больше не откроется после обновления.",
   news106a = "Руны стали безопаснее: руна теперь загорается, только если тебя не убьёт и редкий критический удар её урона, а обычный урон считается чуть выше. С малым запасом здоровья руна может вообще больше не загораться.",
   news105a = "Almanac Forever меняет свои данные 11 декабря: эта версия читает новые данные, и предметы, которые он знает, а этот аддон нет, по-прежнему появляются в списке предметов выключенными, пока ты их не отметишь.",
   news105b = "«Двигать тексты отдельно» теперь называется «Тексты на своём месте»: пока галочка стоит, перетащенные тексты остаются там, и после блокировки рамки тоже; без галочки они снова у полосы.",
@@ -962,6 +971,9 @@ strings.ruRU = {
 }
 
 strings.esES = {
+  news110a = "Nueva ventana de ajustes: cuatro pestañas (Consumibles, Barra y textos, Disposición, Mostrar y avisar) en una sola columna más estrecha, así los iconos se ven mientras los ajustas. Cada ajuste conserva su nombre y su valor.",
+  news110b = "Tamaño de la ventana de ajustes y de la lista de objetos, en la pestaña Mostrar y avisar: del 100 al 150 %.",
+  news110c = "Esta ventana tiene la casilla «Mostrar novedades tras una actualización»: desmárcala y ya no se abrirá tras una actualización.",
   news106a = "Las runas son más seguras: una runa ahora solo se ilumina si tampoco te mataría un raro golpe crítico de su daño, y su daño normal se cuenta algo más alto. Con poca salud máxima puede que una runa ya no se ilumine nunca.",
   news105a = "Almanac Forever cambia sus datos el 11 de diciembre: esta versión lee los datos nuevos, así que los objetos que conoce y este addon no siguen apareciendo en la lista de objetos, desactivados hasta que los marques.",
   news105b = "\"Mover los textos libremente\" ahora se llama \"Textos en su propio sitio\": mientras esté marcado, los textos que arrastraste se quedan ahí, también al bloquear el marco; desmárcalo y vuelven a la barra.",
@@ -1287,6 +1299,9 @@ strings.esMX = setmetatable({
 }, { __index = strings.esES })
 
 strings.frFR = {
+  news110a = "Nouvelle fenêtre des réglages : quatre onglets (Consommables, Barre et textes, Disposition, Affichage, alertes) sur une seule colonne plus étroite, pour garder les icônes en vue pendant que tu les règles. Chaque réglage garde son nom et sa valeur.",
+  news110b = "Taille de la fenêtre des réglages et de la liste d'objets, dans l'onglet Affichage, alertes : de 100 à 150 %.",
+  news110c = "Cette fenêtre a la case « Afficher les nouveautés après une mise à jour » : décoche-la et elle ne s'ouvrira plus après une mise à jour.",
   news106a = "Les runes sont plus sûres : une rune ne s'allume plus que si un rare coup critique de ses dégâts ne te tuerait pas non plus, et ses dégâts normaux sont comptés un peu plus haut. Avec peu de PV maximum, une rune peut ne plus s'allumer du tout.",
   news105a = "Almanac Forever change ses données le 11 décembre : cette version lit les nouvelles données, les objets qu'il connaît et que cet addon ne connaît pas apparaissent donc toujours dans la liste des objets, désactivés jusqu'à ce que tu les coches.",
   news105b = "« Déplacer librement les textes » s'appelle maintenant « Textes à leur propre place » : tant que c'est coché, les textes déplacés restent là, même après le verrouillage du cadre ; décoché, ils reviennent sur la barre.",
@@ -1606,6 +1621,9 @@ strings.frFR = {
 }
 
 strings.ptBR = {
+  news110a = "Nova janela de configurações: quatro abas (Consumíveis, Barra e textos, Disposição, Exibir e avisar) numa só coluna mais estreita, assim os ícones ficam à vista enquanto você os ajusta. Cada configuração mantém nome e valor.",
+  news110b = "Tamanho da janela de configurações e da lista de itens, na aba Exibir e avisar: de 100 a 150 %.",
+  news110c = "Esta janela tem a caixa \"Mostrar novidades após uma atualização\": desmarque-a e ela não abre mais após uma atualização.",
   news106a = "As runas ficaram mais seguras: uma runa agora só acende se nem um raro acerto crítico do dano dela puder te matar, e o dano normal é contado um pouco mais alto. Com pouca vida máxima, uma runa pode nem acender mais.",
   news105a = "Almanac Forever muda seus dados em 11 de dezembro: esta versão lê os dados novos, então itens que ele conhece e este addon não continuam aparecendo na lista de itens, desligados até você marcá-los.",
   news105b = "\"Mover os textos livremente\" agora se chama \"Textos no próprio lugar\": enquanto estiver marcado, os textos arrastados ficam lá, também depois de travar o quadro; desmarque e eles voltam para a barra.",
@@ -1925,6 +1943,9 @@ strings.ptBR = {
 }
 
 strings.koKR = {
+  news110a = "새 설정 창: 네 개의 탭(소모품, 마나 바와 텍스트, 배치, 표시와 경고)이 한 줄로 좁아져, 설정하는 동안 아이콘이 보입니다. 모든 설정은 이름과 값을 그대로 유지합니다.",
+  news110b = "설정 창과 아이템 목록의 크기를 표시와 경고 탭에서 100~150 %로 바꿀 수 있습니다.",
+  news110c = "이 창에는 \"업데이트 후 새 기능 보기\" 확인란이 있습니다. 해제하면 업데이트 후 더 이상 열리지 않습니다.",
   news106a = "룬이 더 안전해졌습니다: 이제 룬 피해의 드문 치명타에도 죽지 않을 때만 룬이 켜지며, 일반 피해도 조금 더 높게 계산합니다. 최대 생명력이 낮으면 룬이 아예 켜지지 않을 수 있습니다.",
   news105a = "Almanac Forever의 데이터가 12월 11일에 바뀝니다. 이 버전은 새 데이터를 읽으므로, 그 애드온이 알고 이 애드온이 모르는 아이템은 계속 아이템 목록에 꺼진 상태로 나타나며, 체크하면 사용됩니다.",
   news105b = "\"텍스트 따로 이동\"의 이름이 \"텍스트 개별 위치\"로 바뀌었습니다. 체크되어 있는 동안 끌어 놓은 텍스트는 프레임을 잠근 뒤에도 그 자리에 남고, 체크를 풀면 다시 바 옆에 붙습니다.",
@@ -2244,6 +2265,9 @@ strings.koKR = {
 }
 
 strings.zhCN = {
+  news110a = "新的设置窗口：四个标签页（消耗品、法力条与文字、布局、显示与警告），单列更窄，调整时图标始终可见。每个设置的名称和数值都保持不变。",
+  news110b = "窗口大小：在“显示与警告”标签页，设置窗口和物品列表可调为 100% 到 150%。",
+  news110c = "此窗口有“更新后显示新内容”复选框：取消勾选后，更新后不再打开。",
   news106a = "符文更安全了：现在只有当符文伤害的罕见暴击也不会杀死你时，符文才会亮起，普通伤害也按略高的值计算。最大生命值较低时，符文可能完全不再亮起。",
   news105a = "Almanac Forever 将于 12 月 11 日更换数据：此版本读取新数据，它知道而本插件尚未收录的物品仍会出现在物品列表中，默认关闭，勾选后启用。",
   news105b = "\"单独移动文字\"现在叫\"文字独立位置\"：勾选时，拖动过的文字会留在原处，锁定框体后也一样；取消勾选则回到法力条旁边。",
@@ -2563,6 +2587,9 @@ strings.zhCN = {
 }
 
 strings.zhTW = {
+  news110a = "新的設定視窗：四個分頁（消耗品、法力條與文字、版面、顯示與警告），單欄更窄，調整時圖示始終可見。每個設定的名稱和數值都保持不變。",
+  news110b = "視窗大小：在「顯示與警告」分頁，設定視窗和物品列表可調為 100% 到 150%。",
+  news110c = "此視窗有「更新後顯示新內容」核取方塊：取消勾選後，更新後不再開啟。",
   news106a = "符文更安全了：現在只有當符文傷害的罕見致命一擊也不會殺死你時，符文才會亮起，普通傷害也按略高的值計算。最大生命力較低時，符文可能完全不再亮起。",
   news105a = "Almanac Forever 將於 12 月 11 日更換資料：此版本讀取新資料，它知道而本插件尚未收錄的物品仍會出現在物品列表中，預設關閉，勾選後啟用。",
   news105b = "\"單獨移動文字\"現在叫\"文字獨立位置\"：勾選時，拖動過的文字會留在原處，鎖定框架後也一樣；取消勾選則回到法力條旁邊。",

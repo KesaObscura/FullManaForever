@@ -1,5 +1,14 @@
 # Changelog
 
+**Full Mana Forever 1.1.0**
+
+- **New settings window:** four tabs (*Consumables*, *Bar & texts*, *Layout*, *Show & warn*) in one narrower column, so the icons stay in view while you change them. Every setting keeps its name and value; the tab you used last opens again
+- **Window size:** 100 to 150 % for the settings and the item list (*Show & warn*, *All characters*)
+- The "what's new" window has the box *Show what's new after an update*, the same switch as in the settings
+- *Texts in their own place* and *Move the bar separately* always show on *Layout*, greyed while the frame is locked
+- An open list in the settings closes when you click anywhere else, open another window or switch tabs; a greyed list no longer opens
+- The settings window stays open as it is when you lock or unlock the frame, switch between row and column or change the profile
+
 **Full Mana Forever 1.0.6**
 
 - Runes are safer: Demonic and Dark Rune now light up only if a rare critical hit of their damage would not kill you either (5 % of your health stays), and their normal damage is counted a little higher. With high health little changes; with about 3000 health a rune waits until you are close to full; below about 2600 maximum health it no longer lights up
