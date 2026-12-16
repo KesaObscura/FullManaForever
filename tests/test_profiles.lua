@@ -433,10 +433,22 @@ test("1.1.0: an empty realm name: a known character keeps its record and own pro
   ns = M.load(saved, { name = "Kesa", surname = "Obscura", realm = "", class = "PRIEST" })
   eq(ns.Profiles.IsOwn(), true, "the choice made meanwhile is lost")
   eq(ns.db.iconSize, 60, "the settings made meanwhile are lost")
-  eq(saved.profiles["Kesa Obscura-?"], nil)
+  eq(saved.profiles["Kesa Obscura-?"].iconSize, 88, "the older own settings are not kept")
+  -- both records on their own profile: the one used meanwhile stays, the older one is kept
+  saved.chars["Kesa Obscura-?"] = { profile = "Kesa Obscura-?", name = "Kesa Obscura", realm = "?", class = "PRIEST" }
+  saved.profiles["Kesa Obscura-?"] = { iconSize = 64 }
+  ns = M.load(saved, { name = "Kesa", surname = "Obscura", realm = "", class = "PRIEST" })
+  eq(ns.db.iconSize, 64, "the settings of the last weeks are lost")
+  eq(saved.profiles["Kesa Obscura-?"].iconSize, 60, "the older own settings are not kept")
   -- a new character, or another class with the same name: a record of its own under "?"
   ns = M.load(saved, { name = "Hurma", surname = "Turman", realm = "", class = "WARRIOR" })
   eq(ns.Profiles.Me(), "Hurma Turman-?", "a warrior took the mage's record")
+  ns.Profiles.Use("own"); ns.db.iconSize = 77
+  -- the mage again: the warrior's record and own profile stay untouched
+  ns = M.load(saved, { name = "Hurma", surname = "Turman", realm = "", class = "MAGE" })
+  eq(ns.Profiles.Me(), "Hurma Turman-" .. R); eq(ns.db.iconSize, 70, "the mage got the warrior's settings")
+  eq(saved.chars["Hurma Turman-?"].class, "WARRIOR", "the warrior's record was merged into the mage")
+  eq(saved.profiles["Hurma Turman-?"].iconSize, 77, "the warrior's own settings are lost")
   ns = M.load(saved, { name = "Nova", surname = "Lark", realm = "" })
   eq(ns.Profiles.Me(), "Nova Lark-?")
   -- two known records with that name on different realms: unclear, nothing is merged

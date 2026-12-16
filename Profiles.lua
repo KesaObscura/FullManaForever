@@ -71,7 +71,8 @@ end
 -- the character is known: remember it (class, level, last login) for the profiles window
 -- Since about 20 Nov 2026 the game answers the realm with an empty name: characters seen before
 -- keep their record (and their own profile) when exactly one record has the same name and class
--- and a known realm. A record made meanwhile under the unknown realm is merged into it.
+-- and a known realm. A record of this character made meanwhile under the unknown realm is merged
+-- into it; an own profile it used stays in use.
 local function AdoptKnownRealm(r, unknownKey, full)
   local okC, _, myClass = pcall(UnitClass, "player")
   if not okC or type(myClass) ~= "string" or IsSecret(myClass) then myClass = nil end
@@ -86,13 +87,13 @@ local function AdoptKnownRealm(r, unknownKey, full)
   end
   if not found then return nil end
   local new = r.chars[unknownKey]
-  if new then
-    local old = r.chars[found]
-    -- an own profile chosen meanwhile, while the old record had none in use, is kept
-    if new.profile == unknownKey and r.profiles[unknownKey] and old.profile ~= found then
-      r.profiles[found], r.profiles[unknownKey] = r.profiles[unknownKey], nil -- what the player sees now
-      old.profile = found
-      for _, c in pairs(r.chars) do if c.profile == unknownKey then c.profile = found end end
+  -- the record under the unknown realm is this character's only with the same class
+  if new and not (new.class and myClass and new.class ~= myClass) then
+    -- an own profile used meanwhile stays in use (what the player sees now); an older own
+    -- table of the old record is kept, under the other key
+    if new.profile == unknownKey and r.profiles[unknownKey] then
+      r.profiles[found], r.profiles[unknownKey] = r.profiles[unknownKey], r.profiles[found]
+      r.chars[found].profile = found
     end
     r.chars[unknownKey] = nil
   end
