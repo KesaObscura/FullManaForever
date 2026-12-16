@@ -1858,18 +1858,16 @@ test("a spell shows before its cooldown ends, counted from the cast in combat, g
   noSpellApis()
 end)
 
-test("settings: 'Show before ready' sits above 'Out of combat', 0 to 120 s in steps of 5 (the potion cooldown, 0.9.3)", function()
+test("settings: 'Show before ready' on the Consumables tab, value under its label, 0 to 120 s in steps of 5 (the potion cooldown, 0.9.3)", function()
   local ns = M.load(nil)
   ns.ToggleOptions(true)
-  local st, combat
+  local st
   for _, w in ipairs(M.upvalue(ns.RefreshOptions, "widgets")) do
     if w.minus and w.label and w.label.text == ns.L.optCdShow .. ":" then st = w end
-    if w.entries and w.entries[1].value == "all" then combat = w end
   end
-  ok(st and combat, "settings not found")
-  ok(st.label.points[1][5] > combat.points[1][5], "not above 'Out of combat'")
+  ok(st, "setting not found")
+  eq(st.label.parent, FullManaForeverOptions.pages[1], "not on the Consumables tab")
   ok(st.field.points[1][5] < 0 and st.minus.points[1][5] < 0 and st.plus.points[1][5] < 0, "value and -/+ not on the line under the label")
-  ok(combat.points[1][5] <= st.label.points[1][5] - 45, "'Out of combat' not under the value line")
   eq(st.value.text, ns.L.cdShowSec:format(5), "default not 5 s")
   st.minus.scripts.OnClick(st.minus)
   eq(ns.db.cdShow, 0); eq(st.value.text, ns.L.cdShowOff)

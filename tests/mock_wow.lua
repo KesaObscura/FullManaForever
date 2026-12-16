@@ -86,7 +86,15 @@ function methods:CreateAnimationGroup() return new("AnimationGroup", self) end
 function methods:CreateAnimation() return new("Animation", self) end
 function methods:SetText(t) self.text = t end
 function methods:GetText() return self.text end
-function methods:GetStringWidth() return #(tostring(self.text or "")) * 6 end
+-- a button's font string measures the button's text, as in the game (6 px a byte)
+function methods:GetStringWidth()
+  local t = self.text
+  if t == nil and self.kind == "FontString" and self.parent and self.parent.fs == self then t = self.parent.text end
+  -- 6 px a letter, 12 for Chinese and Korean signs (three bytes in UTF-8)
+  local w = 0
+  for ch in tostring(t or ""):gmatch("[%z\1-\127\194-\244][\128-\191]*") do w = w + (#ch >= 3 and 12 or 6) end
+  return w
+end
 function methods:SetTextScale(s) self.textScale = s end
 function methods:Raise() self.raised = (self.raised or 0) + 1 end
 function methods:SetMotionScriptsWhileDisabled(on) self.motionWhileDisabled = on end

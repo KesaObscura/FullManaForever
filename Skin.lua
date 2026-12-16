@@ -253,6 +253,21 @@ function Skin.Arrow(b, dir)
 end
 
 -- the divider line under a section header
+-- a tab of a window: a flat button with a bronze edge; the chosen tab is lit, its text gold
+function Skin.Tab(b)
+  local bg = b:CreateTexture(nil, "BACKGROUND")
+  bg:SetAllPoints()
+  Skin.Edge(b, Skin.EDGE, 0.8)
+  function b.SetChosen(on)
+    if on then bg:SetColorTexture(0.24, 0.19, 0.09, 0.95) else bg:SetColorTexture(0.10, 0.09, 0.08, 0.95) end
+    local font = on and "GameFontNormalSmall" or "GameFontHighlightSmall"
+    b:SetNormalFontObject(font)
+    b:SetHighlightFontObject(font)
+    b.chosen = on
+  end
+  b.SetChosen(false)
+end
+
 function Skin.Divider(parent)
   local t = parent:CreateTexture(nil, "ARTWORK")
   t:SetHeight(1)

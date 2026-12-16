@@ -2769,6 +2769,7 @@ ns.SELFTEST_SKIP = {
   potionSound = "plays a sound", potionSoundKind = "plays a sound",
   spellThr = "per-spell table", spellOff = "per-spell table", enabled = "groups table",
   disabled = "items table",
+  optTab = "the settings window's tab", optScale = "size of the settings window, not of the HUD",
 }
 ns.DEFAULTS = DEFAULTS
 local function SelfTestSteps()
