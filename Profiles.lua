@@ -16,6 +16,7 @@ P.SHARED = SHARED
 P.ACCOUNT = {
   dbVersion = true, seenVersion = true, seenBuild = true, language = true, custom = true, debug = true,
   scale100 = true, profiles = true, chars = true, optPoint = true, probe = true, newsPending = true,
+  optTab = true, optScale = true,
 }
 
 local root  -- FullManaForeverDB
@@ -68,11 +69,53 @@ function P.Migrate(r)
 end
 
 -- the character is known: remember it (class, level, last login) for the profiles window
+-- Since about 20 Nov 2026 the game answers the realm with an empty name: characters seen before
+-- keep their record (and their own profile) when exactly one record has the same name and class
+-- and a known realm. A record of this character made meanwhile under the unknown realm is merged
+-- into it; an own profile it used stays in use.
+local function AdoptKnownRealm(r, unknownKey, full)
+  local okC, _, myClass = pcall(UnitClass, "player")
+  if not okC or type(myClass) ~= "string" or IsSecret(myClass) then myClass = nil end
+  local found
+  for key, c in pairs(r.chars) do
+    local name, realm = key:match("^(.*)%-([^%-]*)$")
+    if key ~= unknownKey and realm and realm ~= "?" and (c.name or name) == full
+      and (not myClass or not c.class or c.class == myClass) then
+      if found then return nil end -- two such characters: which one is unclear, keep the new key
+      found = key
+    end
+  end
+  if not found then return nil end
+  local new = r.chars[unknownKey]
+  -- the record under the unknown realm is this character's only with the same class
+  if new and not (new.class and myClass and new.class ~= myClass) then
+    -- an own profile used meanwhile stays in use (what the player sees now); the older own
+    -- table of the old record is kept
+    if new.profile == unknownKey and r.profiles[unknownKey] then
+      r.profiles[found], r.profiles[unknownKey] = r.profiles[unknownKey], r.profiles[found]
+      r.chars[found].profile = found
+    end
+    -- an own table left under the unknown realm is kept under a key no character gets, so
+    -- another character of that name does not start from it
+    if r.profiles[unknownKey] then
+      local keep = unknownKey .. "old"
+      while r.profiles[keep] do keep = keep .. "+" end
+      r.profiles[keep], r.profiles[unknownKey] = r.profiles[unknownKey], nil
+    end
+    r.chars[unknownKey] = nil
+  end
+  return found
+end
+
 function P.Init(r)
   root = r
   P.Migrate(r)
   local full, realm, oldKey
   me, full, realm, oldKey = CharKey()
+  local adopted = me and realm == "?" and AdoptKnownRealm(r, me, full)
+  if adopted then
+    me, realm, oldKey = adopted, r.chars[adopted].realm or adopted:match("%-([^%-]*)$"), adopted
+  end
   if me then
     -- 0.8.6: keys get the surname; the character's record and own profile move along
     -- only when the class matches: before 0.8.6 two characters with the same first name

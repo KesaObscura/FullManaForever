@@ -11,6 +11,7 @@ local groupRows = {}      -- consumable groups in the window: { cb, st, i, place
 local groupTail           -- { frame, dx }: what follows the last group (rune margin)
 local registry = widgets  -- where the widget helpers register (see WithRegistry)
 local openList            -- the dropdown list that is open right now (only one at a time)
+local edits = {}          -- text fields of the settings: a tab switch takes their focus
 -- windows that open over the settings (item list, profiles): one at a time, the settings dimmed
 local popups = {}         -- [key] = frame
 
@@ -28,7 +29,7 @@ end
 local popupClosedAt, winHiddenAt -- GetTime() of the last close: Esc closes one window per press
 local UpdateShade, OnSettingsShown
 
-local W, PAD = 440, 16
+local W, PAD = 520, 16
 -- fixed columns inside a settings column: every dropdown has the same width and left
 -- edge, stepper values start where dropdown texts start, -/+ buttons right after them
 local DD_W = 230
@@ -234,7 +235,8 @@ local function Stepper(parent, x, text, get, set, o)
   end
   local function step(v, dir)
     if o.next then return o.next(v, dir) end
-    return tonumber(("%.2f"):format(math.min(o.hi, math.max(o.lo, v + dir * o.step))))
+    local hi = type(o.hi) == "function" and o.hi() or o.hi
+    return tonumber(("%.2f"):format(math.min(hi, math.max(o.lo, v + dir * o.step))))
   end
   local function change(dir)
     local v = get()
@@ -263,6 +265,7 @@ local function Stepper(parent, x, text, get, set, o)
   ebg:SetAllPoints()
   ebg:SetColorTexture(0, 0, 0, 0.8)
   s.edit:Hide()
+  edits[#edits + 1] = s.edit
   Tip(s.edit, o.title or text, L.tipTypeValue)
   local function closeEdit()
     s.edit:ClearFocus(); s.edit:Hide(); s.value:Show()
@@ -270,7 +273,8 @@ local function Stepper(parent, x, text, get, set, o)
   local function typed(n)
     if o.input then return o.input(n) end
     local v = math.floor(n + 0.5) / (o.scale or 1)
-    return tonumber(("%.2f"):format(math.min(o.hi, math.max(o.lo, v))))
+    local hi = type(o.hi) == "function" and o.hi() or o.hi
+    return tonumber(("%.2f"):format(math.min(hi, math.max(o.lo, v))))
   end
   s.edit:SetScript("OnEnterPressed", function(self)
     local n = tonumber(((self:GetText() or ""):gsub(",", "."):gsub("[^%d%.%-]", "")))
@@ -301,6 +305,43 @@ local function Stepper(parent, x, text, get, set, o)
   end
   registry[#registry + 1] = s
   return s
+end
+
+-- One list is open at a time. It closes on a click anywhere else, when its dropdown is greyed
+-- or hidden, when a window opens over the settings and when the settings close.
+local function CloseList()
+  local l = openList
+  openList = nil
+  if l then l:Hide() end
+end
+ns.CloseList = CloseList
+-- a click anywhere: the game tells every frame that asks (not every client has this)
+local mouseWatch = CreateFrame("Frame")
+local globalMouse = pcall(mouseWatch.RegisterEvent, mouseWatch, "GLOBAL_MOUSE_DOWN")
+mouseWatch:SetScript("OnEvent", function()
+  local l = openList
+  if l and not (l:IsMouseOver() or (l.dd and l.dd:IsMouseOver())) then CloseList() end
+end)
+-- without it: a click anywhere in the window the list belongs to closes the list
+local catcher
+local function ShowCatcher(dd)
+  if globalMouse then return end
+  local top = dd
+  while top:GetParent() and top:GetParent() ~= UIParent do top = top:GetParent() end
+  if not catcher then
+    catcher = CreateFrame("Frame")
+    catcher:EnableMouse(true)
+    catcher:SetScript("OnMouseDown", CloseList)
+  end
+  catcher:SetParent(top)
+  catcher:SetFrameStrata(top:GetFrameStrata())
+  catcher:SetFrameLevel((top:GetFrameLevel() or 1) + 45)
+  catcher:ClearAllPoints()
+  catcher:SetAllPoints(top)
+  catcher:Show()
+end
+local function HideCatcher()
+  if catcher then catcher:Hide() end
 end
 
 -- Blizzard-style dropdown: a button that opens a list below it.
@@ -337,9 +378,15 @@ local function Dropdown(parent, width, entries, getText, onPick)
   lbg:SetColorTexture(Skin.BG[1], Skin.BG[2], Skin.BG[3], 0.98)
   Skin.Edge(list, Skin.EDGE, 1)
   list:Hide()
+  list.dd = dd
+  dd.list = list
+  list:SetScript("OnHide", function()
+    if openList == list then openList = nil end
+    if not openList then HideCatcher() end
+  end)
 
   function dd.Select(value)
-    list:Hide()
+    CloseList()
     onPick(value)
   end
 
@@ -360,10 +407,12 @@ local function Dropdown(parent, width, entries, getText, onPick)
   list:SetSize(maxW + 4, #entries * 21 + 3)
 
   dd:SetScript("OnClick", function()
-    if list:IsShown() then list:Hide() return end
-    if openList and openList ~= list then openList:Hide() end
+    if list:IsShown() then CloseList() return end
+    CloseList()
+    if not dd:IsEnabled() then return end
     openList = list
     list:Show()
+    ShowCatcher(dd)
   end)
   dd:SetScript("OnHide", function() list:Hide() end)
   dd.Refresh = function()
@@ -449,10 +498,8 @@ local function PlaceGroups(force)
   end
 end
 
-local stale -- the closed window still shows another profile: built anew when it opens
-local builtVertical -- the layout the open window was built for (row or column)
+-- only a language change builds the window anew (every text changes)
 local function Rebuild()
-  stale = false
   local point
   if win then
     point = { win:GetPoint() }
@@ -460,6 +507,7 @@ local function Rebuild()
   end
   win = nil
   wipe(widgets)
+  wipe(edits)
   wipe(groupRows)
   groupTail = nil
   Build()
@@ -478,7 +526,6 @@ Build = function()
     __index = function(_, k) return ns.db[k] end,
     __newindex = function(_, k, v) ns.db[k] = v end,
   })
-  builtVertical = ns.db.vertical and true or false
   win = CreateFrame("Frame", "FullManaForeverOptions", UIParent)
   -- its own place, kept for the account (0.9.1): the centre covered the icons while placing
   -- them. First time: at the right edge, away from the icons in the middle
@@ -538,6 +585,7 @@ Build = function()
   Tip(askYes, L.yes, L.confirmReset)
   ask:Hide()
   function ns.Confirm(text, action)
+    CloseList()
     askText:SetText(text)
     askYes:SetScript("OnClick", function()
       ask:Hide()
@@ -550,7 +598,7 @@ Build = function()
   win.shade = shade
   win:SetScript("OnShow", function() OnSettingsShown() end)
   -- a reset question never waits for the next opening (0.9.2)
-  win:SetScript("OnHide", function() ask:Hide(); winHiddenAt = GetTime(); UpdateShade() end)
+  win:SetScript("OnHide", function() CloseList(); ask:Hide(); winHiddenAt = GetTime(); UpdateShade() end)
 
   local title = Label(win, "Full Mana Forever  |cff888888v" .. ns.VersionText() .. "|r", "GameFontNormalLarge")
   Skin.PlaceTitle(title, win, PAD)
@@ -564,11 +612,9 @@ Build = function()
   local profBtn = Button(win, L.optProfiles, 120)
   -- under the game's frame the title and the close button sit in its title band: the
   -- profile row is the first row below it (0.9.11)
-  if T > 0 then
-    profBtn:SetPoint("TOPRIGHT", win, "TOPRIGHT", -PAD, -9 - T)
-  else
-    profBtn:SetPoint("RIGHT", close, "LEFT", -12, 0)
-  end
+  -- without the game's frame the profile row gets its own line under the title
+  local HT = T > 0 and T or 30
+  profBtn:SetPoint("TOPRIGHT", win, "TOPRIGHT", -PAD, -9 - HT)
   profBtn:SetScript("OnClick", function() ns.ToggleProfiles(true) end)
   Tip(profBtn, L.optProfiles, L.tipProfiles)
   local prof = Dropdown(win, 190, {
@@ -585,27 +631,52 @@ Build = function()
   TipArea(win, profLabel, L.profLabel, L.tipProfile)
   if not P.Me() then prof:SetEnabled(false); prof:SetAlpha(0.5) end -- name not known yet
 
-  -- two columns: display + look on the left, consumables on the right
-  local function Column(index)
-    local col = CreateFrame("Frame", nil, win)
-    col:SetPoint("TOPLEFT", win, "TOPLEFT", (index - 1) * W, -T)
-    col:SetSize(W, 10)
-    local c = { frame = col, y = -44 }
+  -- the header stays on every tab: profile row, the unlock switch, the tabs
+  local unlockCb = Check(win, L.optUnlock, function() return not db.locked end,
+    function(v) db.locked = not v; ns.ApplyLock() end, L.tipUnlock)
+  unlockCb:SetPoint("TOPLEFT", win, "TOPLEFT", PAD, -40 - HT)
+  local TAB_Y, PAGE_TOP = -72 - HT, 102 + HT
+  local tabNames = { L.optGroups, L.tabBar, L.tabLayout, L.tabShow }
+  local tabs, pages = {}, {}
+  win.tabs, win.pages = tabs, pages
+  local tx = PAD
+  for i, name in ipairs(tabNames) do
+    local b = PlainButton(win, name, 60, 24)
+    FitWidth(b, 60)
+    Skin.Tab(b)
+    b:SetPoint("TOPLEFT", win, "TOPLEFT", tx, TAB_Y)
+    tx = tx + b:GetWidth() + 4
+    b:SetScript("OnClick", function() ns.ShowOptionsTab(i) end)
+    Tip(b, name, L.tipTab)
+    tabs[i] = b
+  end
+  local tabLine = win:CreateTexture(nil, "ARTWORK")
+  tabLine:SetColorTexture(Skin.EDGE[1], Skin.EDGE[2], Skin.EDGE[3], 0.8)
+  tabLine:SetHeight(1)
+  tabLine:SetPoint("TOPLEFT", win, "TOPLEFT", PAD, TAB_Y - 24)
+  tabLine:SetPoint("TOPRIGHT", win, "TOPRIGHT", -PAD, TAB_Y - 24)
+
+  -- one page per tab, one column each; every page is built once and only shown or hidden
+  local function Page(index)
+    local pg = CreateFrame("Frame", nil, win)
+    pg:SetPoint("TOPLEFT", win, "TOPLEFT", 0, -PAGE_TOP)
+    pg:SetSize(W, 10)
+    pg:Hide()
+    pages[index] = pg
+    local c = { frame = pg, y = -8 }
     function c.Row(frame, x, dy)
-      frame:SetPoint("TOPLEFT", col, "TOPLEFT", x or PAD, c.y)
+      frame:SetPoint("TOPLEFT", pg, "TOPLEFT", x or PAD, c.y)
       c.y = c.y - (dy or 26)
     end
     function c.Right(frame)
-      frame:SetPoint("TOPRIGHT", col, "TOPRIGHT", -PAD, c.y + 3)
+      frame:SetPoint("TOPRIGHT", pg, "TOPRIGHT", -PAD, c.y + 3)
     end
     return c
   end
-  local left, right = Column(1), Column(2)
-  local sep = win:CreateTexture(nil, "ARTWORK")
-  sep:SetColorTexture(Skin.EDGE[1], Skin.EDGE[2], Skin.EDGE[3], 0.6)
-  sep:SetWidth(1)
-  sep:SetPoint("TOP", win, "TOPLEFT", W, -44 - T)
-  sep:SetPoint("BOTTOM", win, "BOTTOMLEFT", W, 12)
+  win.pageH = {}
+  local function EndPage(c, index)
+    win.pageH[index] = -c.y
+  end
 
   -- settings that only matter while a switch is on stay in place but are greyed out and
   -- cannot be used while it is off. Registered after the widgets, so this runs after their
@@ -624,6 +695,7 @@ Build = function()
           end
           if w.valueBtn then w.valueBtn:SetEnabled(on) end
         elseif w.SetEnabled then -- dropdown or button
+          if not on and w.list and w.list:IsShown() then CloseList() end
           w:SetEnabled(on)
           w:SetAlpha(on and 1 or 0.5)
         else -- a label
@@ -634,9 +706,7 @@ Build = function()
     end }
   end
 
-  ------------------------------------------------------------ left column
-  local c = left
-  local col = c.frame
+  local c, col
   -- "Label:   [list]" on one row; one list instead of a switch with sub-switches (0.9.5, three
   -- UI reviews: one decision, one control)
   local function LabeledDD(text, x, entries, getText, onPick, tip)
@@ -647,58 +717,117 @@ Build = function()
     TipBoth(col, lab, dd, text, tip)
     return lab, dd
   end
-  c.Row(Header(col, L.optDisplay), PAD, 24)
-  -- one switch for placing: unlocked = movable and showing everything that is switched on;
-  -- what moves on its own and the strata under it (the resets are in the footer, 0.9.9)
-  local unlockCb = Check(col, L.optUnlock, function() return not db.locked end,
-    function(v) db.locked = not v; ns.ApplyLock() end, L.tipUnlock)
-  c.Row(unlockCb)
-  -- mana numbers, rule seconds and regen: each can be dragged on its own, only while unlocked.
-  -- Both rows show only while the frame is unlocked (0.9.19: the window had grown too tall;
-  -- unlocking rebuilds the window)
-  if not db.locked then
-    local freeCb = Check(col, L.optTextFree, function() return db.textFree end,
-      function(v) db.textFree = v; ns.PositionBar(); ns.ApplyLock() end, L.tipTextFree)
-    c.Row(freeCb, PAD + 26) -- a sub-setting of unlock: indented like "Whole seconds"
-    -- the bar apart from the icons, dragged on its own while unlocked
-    c.Row(Check(col, L.optBarFree, function() return db.barFree end,
-      function(v) ns.FreeBar(v) end, L.tipBarFree,
-      function() return db.showBar end), PAD + 26)
+  local function pct(v) return ("%d%%"):format(math.floor(v * 100 + 0.5)) end
+
+  ------------------------------------------------------------ 1 Consumables
+  c = Page(1)
+  col = c.frame
+  -- one switch for all icons: off = only the bar and its texts (0.9.5; the groups keep their
+  -- own switches)
+  c.Row(Check(col, L.optShowIcons, function() return db.showIcons ~= false end,
+    function(v) db.showIcons = v; ns.Layout(true) end, L.tipShowIcons), PAD, 28)
+  local function IconsOn() return db.showIcons ~= false end
+  -- one choice instead of two lists: how eagerly to drink
+  local function Strategy()
+    if db.pickMode == "strongest" then return "strong" end
+    return db.thresholdMode == "avg" and "often" or "safe"
   end
-  -- above unit frames of other addons (HIGH strata)
-  c.Row(Check(col, L.optOnTop, function() return db.onTop end,
-    function(v) db.onTop = v; ns.PositionBar() end, L.tipOnTop))
-  -- the icons (0.9.9: one section per thing on the HUD: position, icons, bar, texts)
-  c.y = c.y - 8 -- the last switch of Placement sits closer than the steppers above the other headers
-  c.Row(Header(col, L.optAppearance), PAD, 26)
-  local layLabel = Label(col, L.optLayout .. ":")
-  local lay = Dropdown(col, DD_W, {
-    { value = false, text = L.layoutH }, { value = true, text = L.layoutV },
-  }, function() return db.vertical and L.layoutV or L.layoutH end,
+  local stratText = { safe = L.stratSafe, often = L.stratOften, strong = L.stratStrong }
+  local stratDesc = { safe = L.stratSafeDesc, often = L.stratOftenDesc, strong = L.stratStrongDesc }
+  local stLabel = Label(col, L.optStrategy .. ":")
+  local strat = Dropdown(col, DD_W, {
+    { value = "safe", text = L.stratSafe }, { value = "often", text = L.stratOften },
+    { value = "strong", text = L.stratStrong },
+  }, function() return stratText[Strategy()] end,
   function(v)
-    if v == db.vertical then return end
-    db.vertical = v; ns.Layout(true); Rebuild()
+    if v == "strong" then db.pickMode, db.thresholdMode = "strongest", "max"
+    elseif v == "often" then db.pickMode, db.thresholdMode = "fit", "avg"
+    else db.pickMode, db.thresholdMode = "fit", "max" end
+    ns.InvalidateCurves(); ns.RefreshOptions()
   end)
-  c.Right(lay)
-  c.Row(layLabel, PAD + 4, 30)
-  TipBoth(col, layLabel, lay, L.optLayout, L.tipLayout)
-  -- which way the icons grow: from the start or back from the far end (0.9.6, asked for in a
-  -- comment: icons at the right end of the bar, more to the left)
-  local growText = db.vertical and { normal = L.growDown, reverse = L.growUp }
-    or { normal = L.growRight, reverse = L.growLeft }
-  LabeledDD(L.optGrow, PAD + 4, {
-    { value = "normal", text = growText.normal }, { value = "reverse", text = growText.reverse },
-  }, function() return growText[db.iconGrow == "reverse" and "reverse" or "normal"] end,
-  function(v) db.iconGrow = v; ns.Layout(true); ns.RefreshOptions() end, L.tipGrow)
+  c.Right(strat)
+  c.Row(stLabel, PAD + 4, 28)
+  -- the tooltip lists all three choices; the line below the list explains the chosen one
+  local stratTip = {}
+  for _, k in ipairs({ "safe", "often", "strong" }) do
+    stratTip[#stratTip + 1] = "|cffffd100" .. stratText[k] .. ":|r " .. stratDesc[k]
+  end
+  TipBoth(col, stLabel, strat, L.optStrategy, table.concat(stratTip, "\n\n"))
+  local desc = Label(col, "", "GameFontHighlightSmall")
+  desc:SetTextColor(0.74, 0.78, 0.88)
+  desc:SetWidth(W - 2 * PAD - 8)
+  c.Row(desc, PAD + 4, 44)
+  registry[#registry + 1] = { Refresh = function() desc:SetText(stratDesc[Strategy()]) end }
+  -- health kept after runes, Life Tap and the Power Recycler: one setting for all three, so it
+  -- sits with "When to light up", not under the runes (0.9.5)
+  local margin = Stepper(col, PAD + 4, L.optMargin, function() return db.runeMargin end,
+    function(v) db.runeMargin = v; ns.InvalidateCurves() end,
+    { step = 0.05, lo = 0.10, hi = 0.80, tip = L.tipMargin, fmt = pct, scale = 100 })
+  c.Row(margin.label, PAD + 4, 32)
+  ActiveIf(IconsOn, stLabel, strat)
+  ActiveIf(function() return IconsOn() and (db.enabled.rune or db.enabled.spell or db.enabled.herb) end, margin)
 
-  local function num(v) return tostring(v) end
-  local size = Stepper(col, PAD + 4, L.optSize, function() return db.iconSize end,
-    function(v) db.iconSize = v; ns.Layout(true) end, { step = 4, lo = 24, hi = 96, fmt = num, tip = L.tipSize })
-  c.Row(size.label, PAD + 4, 28)
-  local gap = Stepper(col, PAD + 4, L.optGap, function() return db.iconGap end,
-    function(v) db.iconGap = v; ns.Layout(true) end, { step = 2, lo = 0, hi = 24, fmt = num, tip = L.tipGap })
-  c.Row(gap.label, PAD + 4, 30)
+  -- icons also show (grey, counting down) this many seconds before their cooldown ends
+  local cdShow = Stepper(col, PAD + 4, L.optCdShow, function() return db.cdShow or 0 end,
+    function(v) db.cdShow = v end, { step = 5, lo = 0, hi = 120, tip = L.tipCdShow,
+      fmt = function(v) return v > 0 and L.cdShowSec:format(v) or L.cdShowOff end })
+  c.Row(cdShow.label, PAD + 4, 32)
+  -- groups are chained (see PlaceGroups); the first one sits at a fixed spot. A group's own
+  -- settings (the potion sound) sit right under it.
+  -- each returns the frames to place, one per row
+  local soundText = { drop = L.sndDrop, crystal = L.sndCrystal, glass = L.sndGlass }
+  local extras = {
+    potion = function()
+      local snd = Check(col, L.optPotionSound, function() return db.potionSound end,
+        function(v) db.potionSound = v; if v and ns.PlayPotionSound then ns.PlayPotionSound() end end,
+        L.tipPotionSound,
+        function() return IconsOn() and db.enabled.potion end)
+      -- three sounds of the addon's own: picking one plays it
+      local kindLabel = Label(col, L.optSoundKind .. ":")
+      local kind = Dropdown(col, DD_W, {
+        { value = "drop", text = L.sndDrop }, { value = "crystal", text = L.sndCrystal },
+        { value = "glass", text = L.sndGlass },
+      }, function() return soundText[db.potionSoundKind or "drop"] or L.sndDrop end,
+      function(v)
+        db.potionSoundKind = v
+        if ns.PlayPotionSound then ns.PlayPotionSound() end
+        ns.RefreshOptions()
+      end)
+      -- as wide as every list of the settings, the same left and right edge
+      kind:SetPoint("LEFT", kindLabel, "LEFT", W - PAD - DD_W - (PAD + 30), 0)
+      TipBoth(col, kindLabel, kind, L.optSoundKind, L.tipSoundKind)
+      ActiveIf(function() return IconsOn() and db.enabled.potion and db.potionSound end, kindLabel, kind)
+      return { snd, kindLabel }
+    end,
+  }
+  local first = true
+  for i, group in ipairs(ns.GROUPS) do
+    if ns.ForMyClass(group) then
+      local cb = Check(col, L["grp_" .. group.key], function() return db.enabled[group.key] end,
+        function(v) db.enabled[group.key] = v; ns.Layout(true) end, -- auto bar length follows
+        L["tipGrp_" .. group.key], IconsOn)
+      if first then cb:SetPoint("TOPLEFT", col, "TOPLEFT", PAD, c.y); first = false end
+      local st = Label(col, "", "GameFontHighlightSmall")
+      if st.SetWordWrap then st:SetWordWrap(false) end -- one line; long texts end in "..."
+      local row = { cb = cb, st = st, i = i }
+      c.y = c.y - GROUP_FULL -- room for the worst case: every group with a status line
+      if extras[group.key] then
+        row.extras = extras[group.key]()
+        c.y = c.y - EXTRA_H * #row.extras
+      end
+      groupRows[#groupRows + 1] = row
+    end
+  end
+  local items = Button(col, L.optItems, 180, 24)
+  items:SetScript("OnClick", function() ns.ToggleLibrary(true) end)
+  Tip(items, L.optItems, L.tipItems)
+  groupTail = { frame = items, dx = 0 }
+  if #groupRows == 0 then items:SetPoint("TOPLEFT", col, "TOPLEFT", PAD, c.y) end
+  c.y = c.y - 34  EndPage(c, 1)
 
+  ------------------------------------------------------------ 2 Bar & texts
+  c = Page(2)
+  col = c.frame
   c.Row(Header(col, L.optBarHdr), PAD, 26)
   c.Row(Check(col, L.optBar, function() return db.showBar end, function(v) db.showBar = v end, L.tipBar))
   -- the style right under the bar switch: the colour below depends on it (0.9.0 "Only
@@ -732,60 +861,13 @@ Build = function()
   c.Row(colLabel, PAD + 30, 30)
   TipBoth(col, colLabel, colDD, L.optBarColor, L.tipBarColor)
 
-  local bpLabel = Label(col, L.optBarPos .. ":")
-  local bp
-  if db.vertical then
-    bp = Dropdown(col, DD_W, {
-      { value = "left", text = L.barLeft }, { value = "right", text = L.barRight },
-    }, function() return db.barSide == "right" and L.barRight or L.barLeft end,
-    function(v) db.barSide = v; ns.Layout(true); ns.RefreshOptions() end)
-  else
-    bp = Dropdown(col, DD_W, {
-      { value = "below", text = L.barBelow }, { value = "above", text = L.barAbove },
-    }, function() return db.barPosition == "above" and L.barAbove or L.barBelow end,
-    function(v) db.barPosition = v; ns.Layout(true); ns.RefreshOptions() end)
-  end
-  c.Right(bp)
-  c.Row(bpLabel, PAD + 30, 30)
-  TipBoth(col, bpLabel, bp, L.optBarPos, L.tipBarPos)
-
-
-  local thick = Stepper(col, PAD + 30, L.optBarThick, function() return db.barThickness end,
-    function(v) db.barThickness = v; ns.Layout(true) end, { step = 1, lo = 6, hi = 40, fmt = num, tip = L.tipBarThick })
-  c.Row(thick.label, PAD + 30, 28)
-  -- length: 0 = auto. Leaving auto starts at the auto length; going below one icon
-  -- (a bar shorter than an icon is useless) returns to auto.
-  local LEN_STEP, LEN_MAX = 10, 800 -- steps of 10 to match unit frames
-  local blen = Stepper(col, PAD + 30, L.optBarLen, function() return db.barLength end,
-    function(v) db.barLength = v; ns.Layout(true) end, {
-      fmt = function(v) return v == 0 and L.lenAuto or tostring(v) end,
-      tip = L.tipBarLen,
-      -- typed: 0 = auto, otherwise exact pixels, at least one icon long
-      input = function(n)
-        if n <= 0 then return 0 end
-        return math.min(LEN_MAX, math.max(db.iconSize, math.floor(n + 0.5)))
-      end,
-      next = function(v, dir)
-        if v == 0 then
-          if dir < 0 then return 0 end
-          return math.min(LEN_MAX, math.ceil(ns.AutoBarLength() / LEN_STEP) * LEN_STEP)
-        end
-        local nv = math.min(LEN_MAX, v + dir * LEN_STEP)
-        if nv >= db.iconSize then return nv end
-        if dir < 0 then return 0 end
-        -- "+" never jumps to auto: it grows to the first step that is not below one icon
-        return math.min(LEN_MAX, math.ceil(db.iconSize / LEN_STEP) * LEN_STEP)
-      end,
-    })
-  c.Row(blen.label, PAD + 30, 32)
   -- the bar's own look only matters while it is on
-  ActiveIf(function() return db.showBar end, styleLabel, styleDD, bpLabel, bp, thick, blen)
+  ActiveIf(function() return db.showBar end, styleLabel, styleDD)
   ActiveIf(function() return db.showBar and db.showIcons ~= false end, marksLabel, marksDD)
   -- "Only markers" draws no fill: its colour has nothing to colour (0.9.1)
   ActiveIf(function() return db.showBar and db.barStyle ~= "markers" end, colLabel, colDD)
   -- the three texts: each has its own switch and text size and also shows without the bar
   -- (the size on its own row below: long names would run into the value)
-  local function pct(v) return ("%d%%"):format(math.floor(v * 100 + 0.5)) end
   -- inline: on the row of the text's own switch (0.9.19), the size steppers stay in the column
   local function SizeStepper(key, inline)
     local st = Stepper(col, PAD + 30, inline and "" or L.optTextSize, function() return db[key] or 1 end,
@@ -849,7 +931,7 @@ Build = function()
   -- time to full mana next to the regen, out of combat (0.9.7)
   c.Row(Check(col, L.optFullTimer, function() return db.fullTimer ~= false end,
     function(v) db.fullTimer = v; ns.PlacePlus(); ns.RefreshOptions() end, L.tipFullTimer, function() return db.regenText end), PAD + 26, 26)
-  -- also in a fight, as an estimate (0.9.15, off by default: owner)
+  -- also in a fight, as an estimate (0.9.15, off by default)
   c.Row(Check(col, L.optFullTimerCombat, function() return db.fullTimerCombat end,
     function(v) db.fullTimerCombat = v; ns.PlacePlus() end, L.tipFullTimerCombat,
     function() return db.regenText and db.fullTimer ~= false end), PAD + 52, 26)
@@ -861,24 +943,139 @@ Build = function()
     function(v) db.drinkAt = v end,
     { step = 0.05, lo = 0.10, hi = 0.90, tip = L.tipDrinkAt, fmt = pct, scale = 100 })
   c.Row(drinkAt.label, PAD + 52, 30)
-  ActiveIf(function() return db.regenText and db.drinkHint end, drinkAt)
+  ActiveIf(function() return db.regenText and db.drinkHint end, drinkAt)  EndPage(c, 2)
 
-  ------------------------------------------------------------ right column
-  c = right
+  ------------------------------------------------------------ 3 Layout
+  c = Page(3)
   col = c.frame
-  -- when the icons are shown at all
-  c.Row(Header(col, L.optVisibility), PAD, 24)
-  -- icons also show (grey, counting down) this many seconds before their cooldown ends
-  local cdShow = Stepper(col, PAD + 4, L.optCdShow, function() return db.cdShow or 0 end,
-    function(v) db.cdShow = v end, { step = 5, lo = 0, hi = 120, tip = L.tipCdShow,
-      fmt = function(v) return v > 0 and L.cdShowSec:format(v) or L.cdShowOff end })
-  -- the label has its own line (long in some languages), the value and -/+ go under it in
-  -- the usual columns
-  c.Row(cdShow.label, PAD + 4, 48)
-  for _, part in ipairs({ { cdShow.field, FIELD_X }, { cdShow.minus, MINUS_X }, { cdShow.plus, PLUS_X } }) do
-    part[1]:ClearAllPoints()
-    part[1]:SetPoint("LEFT", cdShow.label, "LEFT", part[2] - cdShow.x, -22)
+  c.Row(Header(col, L.optDisplay), PAD, 24)
+  -- mana numbers, rule seconds and regen: each can be dragged on its own, only while unlocked.
+  -- Both rows are always there and greyed while the frame is locked
+  local freeCb = Check(col, L.optTextFree, function() return db.textFree end,
+    function(v) db.textFree = v; ns.PositionBar(); ns.ApplyLock() end, L.tipTextFree,
+    function() return not db.locked end)
+  c.Row(freeCb, PAD)
+  -- the bar apart from the icons, dragged on its own while unlocked
+  c.Row(Check(col, L.optBarFree, function() return db.barFree end,
+    function(v) ns.FreeBar(v) end, L.tipBarFree,
+    function() return not db.locked and db.showBar end), PAD)
+  -- above unit frames of other addons (HIGH strata)
+  c.Row(Check(col, L.optOnTop, function() return db.onTop end,
+    function(v) db.onTop = v; ns.PositionBar() end, L.tipOnTop))
+  -- placing the frame: unlock, then reset if it got lost; sizes back to the defaults
+  local HALF = math.floor((W - 2 * PAD - 8) / 2)
+  local reset = Button(col, L.optReset, HALF)
+  reset:SetWidth(HALF)
+  local resetSize = Button(col, L.optResetSize, HALF)
+  resetSize:SetWidth(HALF)
+  resetSize:SetPoint("LEFT", reset, "RIGHT", 8, 0)
+  c.Row(reset, PAD, 34)
+  reset:SetScript("OnClick", function() ns.Confirm(L.confirmReset, ns.ResetPosition) end)
+  Tip(reset, L.optReset, L.tipReset)
+  resetSize:SetScript("OnClick", function()
+    ns.Confirm(L.confirmResetSize, function() ns.ResetSize(); ns.RefreshOptions() end)
+  end)
+  Tip(resetSize, L.optResetSize, L.tipResetSize)
+  c.Row(Header(col, L.optAppearance), PAD, 26)
+  local layLabel = Label(col, L.optLayout .. ":")
+  local lay = Dropdown(col, DD_W, {
+    { value = false, text = L.layoutH }, { value = true, text = L.layoutV },
+  }, function() return db.vertical and L.layoutV or L.layoutH end,
+  function(v)
+    if v == db.vertical then return end
+    db.vertical = v; ns.Layout(true); ns.RefreshOptions()
+  end)
+  c.Right(lay)
+  c.Row(layLabel, PAD + 4, 30)
+  TipBoth(col, layLabel, lay, L.optLayout, L.tipLayout)
+  -- which way the icons grow: from the start or back from the far end (0.9.6, asked for in a
+  -- comment: icons at the right end of the bar, more to the left)
+  -- a row and a column name the directions differently: one list for each, at the same place,
+  -- the one of the layout in use is shown
+  local function ByLayout(row, column)
+    registry[#registry + 1] = { Refresh = function()
+      local v = db.vertical and true or false
+      row:SetShown(not v)
+      column:SetShown(v)
+    end }
   end
+  local function GrowDD(normal, reverse)
+    local t = { normal = normal, reverse = reverse }
+    return Dropdown(col, DD_W, {
+      { value = "normal", text = normal }, { value = "reverse", text = reverse },
+    }, function() return t[db.iconGrow == "reverse" and "reverse" or "normal"] end,
+    function(v) db.iconGrow = v; ns.Layout(true); ns.RefreshOptions() end)
+  end
+  local growLabel = Label(col, L.optGrow .. ":")
+  local growRow, growCol = GrowDD(L.growRight, L.growLeft), GrowDD(L.growDown, L.growUp)
+  c.Right(growRow)
+  c.Right(growCol)
+  c.Row(growLabel, PAD + 4, 30)
+  TipArea(col, growLabel, L.optGrow, L.tipGrow)
+  Tip(growRow, L.optGrow, L.tipGrow)
+  Tip(growCol, L.optGrow, L.tipGrow)
+  ByLayout(growRow, growCol)
+
+  local function num(v) return tostring(v) end
+  local size = Stepper(col, PAD + 4, L.optSize, function() return db.iconSize end,
+    function(v) db.iconSize = v; ns.Layout(true) end, { step = 4, lo = 24, hi = 96, fmt = num, tip = L.tipSize })
+  c.Row(size.label, PAD + 4, 28)
+  local gap = Stepper(col, PAD + 4, L.optGap, function() return db.iconGap end,
+    function(v) db.iconGap = v; ns.Layout(true) end, { step = 2, lo = 0, hi = 24, fmt = num, tip = L.tipGap })
+  c.Row(gap.label, PAD + 4, 30)
+  c.Row(Header(col, L.optBarHdr), PAD, 26)
+  local bpLabel = Label(col, L.optBarPos .. ":")
+  local bpCol = Dropdown(col, DD_W, {
+    { value = "left", text = L.barLeft }, { value = "right", text = L.barRight },
+  }, function() return db.barSide == "right" and L.barRight or L.barLeft end,
+  function(v) db.barSide = v; ns.Layout(true); ns.RefreshOptions() end)
+  local bp = Dropdown(col, DD_W, {
+    { value = "below", text = L.barBelow }, { value = "above", text = L.barAbove },
+  }, function() return db.barPosition == "above" and L.barAbove or L.barBelow end,
+  function(v) db.barPosition = v; ns.Layout(true); ns.RefreshOptions() end)
+  c.Right(bp)
+  c.Right(bpCol)
+  c.Row(bpLabel, PAD + 30, 30)
+  TipBoth(col, bpLabel, bp, L.optBarPos, L.tipBarPos)
+  Tip(bpCol, L.optBarPos, L.tipBarPos)
+  ByLayout(bp, bpCol)
+
+
+  local thick = Stepper(col, PAD + 30, L.optBarThick, function() return db.barThickness end,
+    function(v) db.barThickness = v; ns.Layout(true) end, { step = 1, lo = 6, hi = 40, fmt = num, tip = L.tipBarThick })
+  c.Row(thick.label, PAD + 30, 28)
+  -- length: 0 = auto. Leaving auto starts at the auto length; going below one icon
+  -- (a bar shorter than an icon is useless) returns to auto.
+  local LEN_STEP, LEN_MAX = 10, 800 -- steps of 10 to match unit frames
+  local blen = Stepper(col, PAD + 30, L.optBarLen, function() return db.barLength end,
+    function(v) db.barLength = v; ns.Layout(true) end, {
+      fmt = function(v) return v == 0 and L.lenAuto or tostring(v) end,
+      tip = L.tipBarLen,
+      -- typed: 0 = auto, otherwise exact pixels, at least one icon long
+      input = function(n)
+        if n <= 0 then return 0 end
+        return math.min(LEN_MAX, math.max(db.iconSize, math.floor(n + 0.5)))
+      end,
+      next = function(v, dir)
+        if v == 0 then
+          if dir < 0 then return 0 end
+          return math.min(LEN_MAX, math.ceil(ns.AutoBarLength() / LEN_STEP) * LEN_STEP)
+        end
+        local nv = math.min(LEN_MAX, v + dir * LEN_STEP)
+        if nv >= db.iconSize then return nv end
+        if dir < 0 then return 0 end
+        -- "+" never jumps to auto: it grows to the first step that is not below one icon
+        return math.min(LEN_MAX, math.ceil(db.iconSize / LEN_STEP) * LEN_STEP)
+      end,
+    })
+  c.Row(blen.label, PAD + 30, 32)
+  ActiveIf(function() return db.showBar end, bpLabel, bp, bpCol, thick, blen)
+  EndPage(c, 3)
+
+  ------------------------------------------------------------ 4 Show & warn
+  c = Page(4)
+  col = c.frame
+  c.Row(Header(col, L.optVisibility), PAD, 24)
   -- out of combat: one choice instead of two switches (0.9.5; keys onlyCombat + iconsCombat stay)
   local ooText = { all = L.ooAll, icons = L.ooNoIcons, none = L.ooNothing }
   local function OutOfCombat()
@@ -924,105 +1121,10 @@ Build = function()
     -- next box right after this label (label lengths differ a lot between languages)
     x = x + 28 + math.max(60, math.ceil(cb.label:GetStringWidth() or 80)) + 18
   end
-  c.y = c.y - 34
-
-  c.Row(Header(col, L.optGroups), PAD, 24)
-  -- one switch for all icons: off = only the bar and its texts (0.9.5; the groups keep their
-  -- own switches)
-  c.Row(Check(col, L.optShowIcons, function() return db.showIcons ~= false end,
-    function(v) db.showIcons = v; ns.Layout(true) end, L.tipShowIcons), PAD, 28)
-  local function IconsOn() return db.showIcons ~= false end
-  -- one choice instead of two lists: how eagerly to drink
-  local function Strategy()
-    if db.pickMode == "strongest" then return "strong" end
-    return db.thresholdMode == "avg" and "often" or "safe"
-  end
-  local stratText = { safe = L.stratSafe, often = L.stratOften, strong = L.stratStrong }
-  local stratDesc = { safe = L.stratSafeDesc, often = L.stratOftenDesc, strong = L.stratStrongDesc }
-  local stLabel = Label(col, L.optStrategy .. ":")
-  local strat = Dropdown(col, DD_W, {
-    { value = "safe", text = L.stratSafe }, { value = "often", text = L.stratOften },
-    { value = "strong", text = L.stratStrong },
-  }, function() return stratText[Strategy()] end,
-  function(v)
-    if v == "strong" then db.pickMode, db.thresholdMode = "strongest", "max"
-    elseif v == "often" then db.pickMode, db.thresholdMode = "fit", "avg"
-    else db.pickMode, db.thresholdMode = "fit", "max" end
-    ns.InvalidateCurves(); ns.RefreshOptions()
-  end)
-  c.Right(strat)
-  c.Row(stLabel, PAD + 4, 28)
-  -- the tooltip lists all three choices; the line below the list explains the chosen one
-  local stratTip = {}
-  for _, k in ipairs({ "safe", "often", "strong" }) do
-    stratTip[#stratTip + 1] = "|cffffd100" .. stratText[k] .. ":|r " .. stratDesc[k]
-  end
-  TipBoth(col, stLabel, strat, L.optStrategy, table.concat(stratTip, "\n\n"))
-  local desc = Label(col, "", "GameFontHighlightSmall")
-  desc:SetTextColor(0.74, 0.78, 0.88)
-  desc:SetWidth(W - 2 * PAD - 8)
-  c.Row(desc, PAD + 4, 44)
-  registry[#registry + 1] = { Refresh = function() desc:SetText(stratDesc[Strategy()]) end }
-  -- health kept after runes, Life Tap and the Power Recycler: one setting for all three, so it
-  -- sits with "When to light up", not under the runes (0.9.5)
-  local margin = Stepper(col, PAD + 4, L.optMargin, function() return db.runeMargin end,
-    function(v) db.runeMargin = v; ns.InvalidateCurves() end,
-    { step = 0.05, lo = 0.10, hi = 0.80, tip = L.tipMargin, fmt = pct, scale = 100 })
-  c.Row(margin.label, PAD + 4, 32)
-  ActiveIf(IconsOn, stLabel, strat)
-  ActiveIf(function() return IconsOn() and (db.enabled.rune or db.enabled.spell or db.enabled.herb) end, margin)
-
-  -- groups are chained (see PlaceGroups); the first one sits at a fixed spot. A group's own
-  -- settings (the potion sound) sit right under it.
-  -- each returns the frames to place, one per row
-  local soundText = { drop = L.sndDrop, crystal = L.sndCrystal, glass = L.sndGlass }
-  local extras = {
-    potion = function()
-      local snd = Check(col, L.optPotionSound, function() return db.potionSound end,
-        function(v) db.potionSound = v; if v and ns.PlayPotionSound then ns.PlayPotionSound() end end,
-        L.tipPotionSound,
-        function() return IconsOn() and db.enabled.potion end)
-      -- three sounds of the addon's own: picking one plays it
-      local kindLabel = Label(col, L.optSoundKind .. ":")
-      local kind = Dropdown(col, 170, {
-        { value = "drop", text = L.sndDrop }, { value = "crystal", text = L.sndCrystal },
-        { value = "glass", text = L.sndGlass },
-      }, function() return soundText[db.potionSoundKind or "drop"] or L.sndDrop end,
-      function(v)
-        db.potionSoundKind = v
-        if ns.PlayPotionSound then ns.PlayPotionSound() end
-        ns.RefreshOptions()
-      end)
-      kind:SetPoint("LEFT", kindLabel, "LEFT", VALUE_X - PAD - 30, 0)
-      TipBoth(col, kindLabel, kind, L.optSoundKind, L.tipSoundKind)
-      ActiveIf(function() return IconsOn() and db.enabled.potion and db.potionSound end, kindLabel, kind)
-      return { snd, kindLabel }
-    end,
-  }
-  local first = true
-  for i, group in ipairs(ns.GROUPS) do
-    if ns.ForMyClass(group) then
-      local cb = Check(col, L["grp_" .. group.key], function() return db.enabled[group.key] end,
-        function(v) db.enabled[group.key] = v; ns.Layout(true) end, -- auto bar length follows
-        L["tipGrp_" .. group.key], IconsOn)
-      if first then cb:SetPoint("TOPLEFT", col, "TOPLEFT", PAD, c.y); first = false end
-      local st = Label(col, "", "GameFontHighlightSmall")
-      if st.SetWordWrap then st:SetWordWrap(false) end -- one line; long texts end in "..."
-      local row = { cb = cb, st = st, i = i }
-      c.y = c.y - GROUP_FULL -- room for the worst case: every group with a status line
-      if extras[group.key] then
-        row.extras = extras[group.key]()
-        c.y = c.y - EXTRA_H * #row.extras
-      end
-      groupRows[#groupRows + 1] = row
-    end
-  end
-  local items = Button(col, L.optItems, 180, 24)
-  items:SetScript("OnClick", function() ns.ToggleLibrary(true) end)
-  Tip(items, L.optItems, L.tipItems)
-  groupTail = { frame = items, dx = 0 }
-  if #groupRows == 0 then items:SetPoint("TOPLEFT", col, "TOPLEFT", PAD, c.y) end
-  c.y = c.y - 34
+  c.y = c.y - 30
+  -- the short "what's new" window after an update (0.9.17)
+  c.Row(Check(col, L.optShowNews, function() return db.showNews ~= false end,
+    function(v) db.showNews = v end, L.tipShowNews), PAD, 34)
   -- mana warnings to the group chat (0.9.10): its own section like the others; off by default,
   -- nothing is written in the player's name unasked
   c.Row(Header(col, L.optOomHdr), PAD, 26)
@@ -1049,6 +1151,7 @@ Build = function()
     lbl:SetPoint("TOPLEFT", col, "TOPLEFT", PAD + 26, c.y - 3)
     TipArea(col, lbl, L.optOomText, ttip)
     local e = CreateFrame("EditBox", nil, col)
+    edits[#edits + 1] = e
     e:SetSize(W - 2 * PAD - 110, 20)
     e:SetPoint("TOPLEFT", col, "TOPLEFT", PAD + 110, c.y)
     e:SetAutoFocus(false)
@@ -1099,66 +1202,42 @@ Build = function()
     { step = 0.05, lo = 0.10, hi = 0.60, textKey = "oomLowText", default = L.lowMsg })
   OomRow(L.optOomOut, L.tipOomOut, "oomOut", "oomOutAt",
     { step = 0.01, lo = 0.02, hi = 0.20, textKey = "oomOutText", default = L.oomMsg })
-  PlaceGroups(true)
-
-  -- footer across both columns (0.9.9): what belongs to the whole window or the account, not to
-  -- a section: the language (all characters) and the two resets
-  local fy = math.min(left.y, right.y) - 6 - T -- the columns' y is measured from their own top
-  local fline = win:CreateTexture(nil, "ARTWORK")
-  fline:SetColorTexture(Skin.EDGE[1], Skin.EDGE[2], Skin.EDGE[3], 0.6)
-  fline:SetHeight(1)
-  fline:SetPoint("TOPLEFT", win, "TOPLEFT", PAD, fy)
-  fline:SetPoint("TOPRIGHT", win, "TOPRIGHT", -PAD, fy)
-  sep:ClearAllPoints()
-  sep:SetPoint("TOP", win, "TOPLEFT", W, -44 - T)
-  sep:SetPoint("BOTTOM", win, "TOPLEFT", W, fy - 2)
-  local fc = { y = fy - 12 }
-  local HALF = math.floor((W - 2 * PAD - 8) / 2)
-  local langLabel = Label(win, L.optLang .. ":")
+  -- what belongs to the account: the language and the size of the windows
+  c.Row(Header(col, L.optAccount), PAD, 26)
+  local langLabel = Label(col, L.optLang .. ":")
   local entries = { { value = "auto", text = L.langAuto .. " (" .. ns.LanguageName(ns.GameLanguage()) .. ")" } }
   for _, l in ipairs(ns.LANGUAGES) do entries[#entries + 1] = { value = l.code, text = l.name } end
-  local lang = Dropdown(win, DD_W, entries, function()
+  local lang = Dropdown(col, DD_W, entries, function()
     if ns.acct.language == "auto" then return L.langAuto end
     return ns.LanguageName(ns.acct.language, true)
   end, function(code)
     if code == ns.acct.language then return end -- rebuilding creates new frames: only on a change
     ns.acct.language = code
     ns.SetLanguage(code)
-    ns.OnLanguageChanged()
     if panelButton then panelButton:SetText(L.optOpen); FitWidth(panelButton, 220) end
     Rebuild()
     if ns.RebuildLibrary then ns.RebuildLibrary(true) end
     if ns.DropProfiles then ns.DropProfiles() end
+    -- the frame on the screen last: the settings get the new language whatever happens there
+    ns.OnLanguageChanged()
   end)
-  lang:SetPoint("TOPRIGHT", win, "TOPLEFT", W - PAD, fc.y + 3)
-  langLabel:SetPoint("TOPLEFT", win, "TOPLEFT", PAD + 4, fc.y)
-  TipBoth(win, langLabel, lang, L.optLang, L.tipLang)
-  -- placing the frame: unlock, then reset if it got lost; sizes back to the defaults
-  local reset = Button(win, L.optReset, HALF)
-  reset:SetWidth(HALF)
-  reset:SetPoint("TOPLEFT", win, "TOPLEFT", W + PAD, fc.y + 4)
-  reset:SetScript("OnClick", function() ns.Confirm(L.confirmReset, ns.ResetPosition) end)
-  Tip(reset, L.optReset, L.tipReset)
-  local resetSize = Button(win, L.optResetSize, HALF)
-  resetSize:SetWidth(HALF)
-  resetSize:SetPoint("TOPLEFT", win, "TOPLEFT", W + PAD + HALF + 8, fc.y + 4)
-  resetSize:SetScript("OnClick", function()
-    ns.Confirm(L.confirmResetSize, function() ns.ResetSize(); ns.RefreshOptions() end)
-  end)
-  Tip(resetSize, L.optResetSize, L.tipResetSize)
-  fc.y = fc.y - 34
-  -- the short "what's new" window after an update (0.9.17)
-  local news = Check(win, L.optShowNews, function() return db.showNews ~= false end,
-    function(v) db.showNews = v end, L.tipShowNews)
-  news:SetPoint("TOPLEFT", win, "TOPLEFT", PAD, fc.y + 4)
-  fc.y = fc.y - 28
+  c.Right(lang)
+  c.Row(langLabel, PAD + 4, 30)
+  TipBoth(col, langLabel, lang, L.optLang, L.tipLang)
+  local winSize = Stepper(col, PAD + 4, L.optWinSize, function() return math.min(ns.WinScale(), ns.MaxWinScale()) end,
+    function(v) ns.acct.optScale = v; ns.ApplyWinScale(true) end,
+    { step = 0.1, lo = 1, hi = function() return ns.MaxWinScale() end, fmt = pct, scale = 100, tip = L.tipWinSize })
+  c.Row(winSize.label, PAD + 4, 30)
+  EndPage(c, 4)
+  PlaceGroups(true)
 
-  win:SetWidth(2 * W)
-  win:SetHeight(-fc.y + 4)
-  -- small screens or a big UI scale: the whole window stays on the screen (0.9.1)
-  local sh = UIParent:GetHeight() or 0
-  local wh = win:GetHeight() or 0
-  if sh > 0 and wh > sh * 0.95 then win:SetScale(sh * 0.95 / wh) end
+  -- every tab as high as the tallest page: switching never moves the window
+  local pageH = 0
+  for _, h in pairs(win.pageH) do pageH = math.max(pageH, h) end
+  win:SetWidth(W)
+  win:SetHeight(PAGE_TOP + pageH + 8)
+  ns.ApplyWinScale()
+  ns.ShowOptionsTab(ns.acct.optTab, true)
 
   local acc = 0
   win:SetScript("OnUpdate", function(_, elapsed)
@@ -1230,40 +1309,79 @@ end
 function ns.RefreshOptions()
   if not win or not win:IsShown() then return end
   for _, w in ipairs(widgets) do w.Refresh() end
-  for _, r in ipairs(groupRows) do
-    local text = StatusText(r.i, ns.GROUPS[r.i])
-    if text ~= r.st.text then r.st.text = text; r.st:SetText(text) end
+  -- the status lines of the groups: only while their tab is shown (they ask about the bags)
+  if win.tab == 1 then
+    for _, r in ipairs(groupRows) do
+      local text = StatusText(r.i, ns.GROUPS[r.i])
+      if text ~= r.st.text then r.st.text = text; r.st:SetText(text) end
+    end
   end
   PlaceGroups()
 end
 
--- the frame was locked or unlocked: the rows that only matter while unlocked come and go (0.9.19)
-local lastLocked
-function ns.OptionsLockChanged()
-  local locked = ns.db and ns.db.locked and true or false
-  if locked == lastLocked then return end
-  lastLocked = locked
-  -- in a fight (the pull locks the frame) the window is not built anew: it waits for the
-  -- fight's end (1.0 review: hundreds of new frames at the pull)
-  if win and win:IsShown() and not InCombatLockdown() then
-    Rebuild()
-  elseif win then
-    stale = true
-    if win:IsShown() then
-      local f = CreateFrame("Frame")
-      f:RegisterEvent("PLAYER_REGEN_ENABLED")
-      f:SetScript("OnEvent", function(self)
-        self:UnregisterAllEvents()
-        if stale and win and win:IsShown() then pcall(Rebuild) end
-      end)
-    end
+-- shows one tab of the settings; the tab is kept for the account (unknown: the first one)
+function ns.ShowOptionsTab(i, quiet)
+  if not win or not win.pages then return end
+  i = tonumber(i)
+  if not (i and win.pages[i]) then i = 1 end
+  CloseList()
+  for _, e in ipairs(edits) do if e.HasFocus and e:HasFocus() then e:ClearFocus() end end
+  win.tab = i
+  ns.acct.optTab = i
+  for k, pg in ipairs(win.pages) do
+    pg:SetShown(k == i)
+    win.tabs[k].SetChosen(k == i)
   end
+  if not quiet then ns.RefreshOptions() end
+end
+
+-- the size of the settings and the item list, 100-150 % (all characters)
+function ns.WinScale()
+  local v = tonumber(ns.acct and ns.acct.optScale) or 1
+  return math.min(1.5, math.max(1, v))
+end
+-- the largest size at which a window of height h still fits 95 % of the screen
+local function Fit(h)
+  local sh = UIParent:GetHeight() or 0
+  if sh > 0 and h and h > 0 then return sh * 0.95 / h end
+  return math.huge
+end
+-- the largest size the setting offers on this screen: both windows stay whole, never below 100 %
+function ns.MaxWinScale()
+  local h = math.max(win and win:GetHeight() or 0, popups.items and popups.items:GetHeight() or 0)
+  return math.max(1, math.min(1.5, math.floor(Fit(h) * 10 + 0.001) / 10))
+end
+-- sets a window's scale, its top left corner stays where it is on the screen
+local function Rescale(f, s)
+  local old = f:GetScale() or 1
+  if math.abs(old - s) < 0.0001 then return end
+  local l, t = f:GetLeft(), f:GetTop()
+  f:SetScale(s)
+  if l and t then
+    f:ClearAllPoints()
+    f:SetPoint("TOPLEFT", UIParent, "BOTTOMLEFT", l * old / s, t * old / s)
+    if f == win then ns.acct.optPoint = { l * old / s, t * old / s } end
+  end
+end
+-- move: the size changed while the window is open, its top left corner stays on the screen;
+-- otherwise (a new window) the scale is set to the saved place as it is
+function ns.ApplyWinScale(move)
+  local s = ns.WinScale()
+  local set = move and Rescale or function(f, v) f:SetScale(v) end
+  -- small screens or a big UI scale: the whole window stays on the screen (0.9.1)
+  if win then set(win, math.min(s, Fit(win:GetHeight()))) end
+  local items = popups.items
+  if items then set(items, math.min(s, Fit(items:GetHeight()))) end
+end
+
+-- the frame was locked or unlocked: the rows that only work while unlocked are greyed or not
+function ns.OptionsLockChanged()
+  ns.RefreshOptions()
 end
 
 function ns.ToggleOptions(forceShow)
   if not win then Build() end
   if forceShow or not win:IsShown() then
-    if stale then Rebuild() end
     EscListed(win, "FullManaForeverOptions")
     win:Show()
     win:Raise() -- opened again while hidden behind another window: bring it to the front
@@ -1309,7 +1427,12 @@ function ns.RegisterPopup(f, key)
   shadow:SetPoint("TOPLEFT", -10, 10)
   shadow:SetPoint("BOTTOMRIGHT", 10, -10)
   shadow:SetColorTexture(0, 0, 0, 0.55)
-  f:HookScript("OnShow", function() CenterOnSettings(f); UpdateShade() end)
+  f:HookScript("OnShow", function()
+    CloseList()
+    if key == "items" then f:SetScale(math.min(ns.WinScale(), Fit(f:GetHeight()))) end
+    CenterOnSettings(f)
+    UpdateShade()
+  end)
   f:HookScript("OnHide", function() popupClosedAt = GetTime(); UpdateShade() end)
 end
 
@@ -1526,21 +1649,10 @@ if hooksecurefunc and CloseSpecialWindows then
   end)
 end
 
--- another profile is in use: the settings window shows its values (built anew, its widgets
--- hold the old profile), the profiles window its state
+-- another profile is in use: the settings window shows its values (its widgets read the
+-- profile in use; a closed window refreshes when it opens), the profiles window its state
 function ns.OnProfileChanged()
-  -- a closed window is built when it opens next: no new frames per switch, and it never
-  -- shows for a moment (that would move an open item list onto it)
-  if win then
-    if not win:IsShown() then
-      stale = true
-    elseif (ns.db.vertical and true or false) ~= builtVertical then
-      Rebuild() -- the bar position choices differ between a row and a column
-    else
-      ns.RefreshOptions()
-    end
-  end
-  -- the rebuilt settings window is new and would cover the profiles window the click came from
+  ns.RefreshOptions()
   if pwin and pwin:IsShown() then RefreshProfiles(); pwin:Raise() end
 end
 
@@ -1572,6 +1684,7 @@ end
 -- every version has its news (/fmf news shows them); popup = the window opens on its own after
 -- the update (only releases we call important)
 ns.NEWS = {
+  ["1.1.0"] = { "news110a", "news110b", "news110c", popup = true },
   ["1.0.6"] = { "news106a" },
   ["1.0.5"] = { "news105a", "news105b" },
   ["1.0.4"] = { "news104a", "news104b" },

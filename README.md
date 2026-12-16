@@ -79,6 +79,8 @@ when the icon lights up.
 - **Items and spells** (`/fmf items`): every supported item, on/off per item, add your own;
   your class's mana spells with their threshold and, if you lack one, why (level, talent,
   trainer).
+- **Settings** on four tabs (*Consumables*, *Bar & texts*, *Layout*, *Show & warn*); the settings
+  and the item list can be 100 to 150 % large.
 - **Profiles**: one shared set of settings or own settings per character; copy another
   character's settings, reset, delete old ones ("Profiles..." in the settings, `/fmf profile`).
 - 9 languages: English, Deutsch, Español (EU and AL), Français, Русский, 한국어, Português,

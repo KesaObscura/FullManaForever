@@ -1858,23 +1858,37 @@ test("a spell shows before its cooldown ends, counted from the cast in combat, g
   noSpellApis()
 end)
 
-test("settings: 'Show before ready' sits above 'Out of combat', 0 to 120 s in steps of 5 (the potion cooldown, 0.9.3)", function()
+test("settings: 'Show before ready' on the Consumables tab, value on its label's line, 0 to 120 s in steps of 5 (the potion cooldown, 0.9.3)", function()
   local ns = M.load(nil)
   ns.ToggleOptions(true)
-  local st, combat
+  local st
   for _, w in ipairs(M.upvalue(ns.RefreshOptions, "widgets")) do
     if w.minus and w.label and w.label.text == ns.L.optCdShow .. ":" then st = w end
-    if w.entries and w.entries[1].value == "all" then combat = w end
   end
-  ok(st and combat, "settings not found")
-  ok(st.label.points[1][5] > combat.points[1][5], "not above 'Out of combat'")
-  ok(st.field.points[1][5] < 0 and st.minus.points[1][5] < 0 and st.plus.points[1][5] < 0, "value and -/+ not on the line under the label")
-  ok(combat.points[1][5] <= st.label.points[1][5] - 45, "'Out of combat' not under the value line")
+  ok(st, "setting not found")
+  eq(st.label.parent, FullManaForeverOptions.pages[1], "not on the Consumables tab")
+  ok(st.field.points[1][5] == 0 and st.minus.points[1][5] == 0 and st.plus.points[1][5] == 0, "value and -/+ not on the label's line")
   eq(st.value.text, ns.L.cdShowSec:format(5), "default not 5 s")
   st.minus.scripts.OnClick(st.minus)
   eq(ns.db.cdShow, 0); eq(st.value.text, ns.L.cdShowOff)
   for _ = 1, 40 do st.plus.scripts.OnClick(st.plus) end
   eq(ns.db.cdShow, 120, "not capped at 120 s")
+end)
+
+test("1.1.0: 'Show icons before ready' ends before its value's left arrow in every language", function()
+  for _, loc in ipairs({ "enUS", "deDE", "ruRU", "esES", "frFR", "ptBR", "koKR", "zhCN", "zhTW" }) do
+    local ns = M.load(nil, { locale = loc })
+    ns.ToggleOptions(true)
+    local found
+    for _, w in ipairs(M.upvalue(ns.RefreshOptions, "widgets")) do
+      if w.minus and w.label and w.label.text == ns.L.optCdShow .. ":" then
+        found = true
+        -- label from x = 20, arrow at x = label + minus offset; 6 px a letter (the game: about 5.3)
+        ok(w.label:GetStringWidth() + 8 <= w.minus.points[1][4], loc .. ": label runs into the arrow")
+      end
+    end
+    ok(found, loc .. ": setting not found")
+  end
 end)
 
 -- data checked in game on 14 Oct 2026 ------------------------------------------------------

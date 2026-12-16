@@ -48,6 +48,335 @@ test("options: choosing the current layout or language does not rebuild the wind
   eq(M.created, frames, "frames created")
 end)
 
+-- 1.1.0: only a language change builds the settings window anew
+local function OptDD(ns, first)
+  local found = {}
+  for _, w in ipairs(M.upvalue(ns.RefreshOptions, "widgets")) do
+    if w.Select and w.entries and w.entries[1].value == first then found[#found + 1] = w end
+  end
+  return found
+end
+local function ShownOne(list)
+  local n, shown = 0, nil
+  for _, w in ipairs(list) do if w.shown then n = n + 1; shown = w end end
+  return n == 1 and shown or nil
+end
+
+test("1.1.0: row and column switch in the open window without new frames; the lists follow the layout", function()
+  local ns = M.load(nil)
+  ns.ToggleOptions(true)
+  local win, frames = FullManaForeverOptions, M.created
+  local lay = OptDD(ns, false)[1]
+  ok(lay, "layout list missing")
+  eq(#OptDD(ns, "normal"), 2, "grow lists")
+  eq(#OptDD(ns, "below") + #OptDD(ns, "left"), 2, "bar position lists")
+  for _, vertical in ipairs({ true, false, true }) do
+    lay.Select(vertical)
+    eq(ns.db.vertical, vertical)
+    local grow = ShownOne(OptDD(ns, "normal"))
+    ok(grow, "not exactly one grow list shown")
+    eq(grow.text, vertical and ns.L.growDown or ns.L.growRight, "grow list of the other layout")
+    local rows, cols = OptDD(ns, "below")[1], OptDD(ns, "left")[1]
+    eq(rows.shown and true or false, not vertical, "bar position below/above shown")
+    eq(cols.shown and true or false, vertical, "bar position left/right shown")
+  end
+  eq(FullManaForeverOptions, win, "window built anew")
+  eq(M.created, frames, "frames created")
+end)
+
+test("1.1.0: a profile with the other layout switches the open window without new frames", function()
+  local ns = M.load(nil)
+  ns.Profiles.Use("own"); ns.db.vertical = true
+  ns.Profiles.Use("shared"); ns.db.vertical = false
+  ns.ToggleOptions(true)
+  local win, frames = FullManaForeverOptions, M.created
+  ns.Profiles.Use("own")
+  eq(ns.db.vertical, true)
+  eq(ShownOne(OptDD(ns, "normal")).text, ns.L.growDown, "grow list of the old profile's layout")
+  ok(OptDD(ns, "left")[1].shown, "left/right list not shown for a column")
+  ns.ToggleOptions() -- closed; a switch while closed shows on the next opening
+  ns.Profiles.Use("shared")
+  ns.ToggleOptions(true)
+  eq(ShownOne(OptDD(ns, "normal")).text, ns.L.growRight, "closed window opened with the old layout")
+  eq(FullManaForeverOptions, win, "window built anew")
+  eq(M.created, frames, "frames created")
+end)
+
+test("1.1.0: locking in a fight and after it creates no frames", function()
+  local ns = M.load({ locked = false })
+  ns.ToggleOptions(true)
+  local win, frames = FullManaForeverOptions, M.created
+  M.state.combat = true
+  SlashCmdList.FULLMANAFOREVER("lock")
+  M.state.combat = false
+  M.Fire("PLAYER_REGEN_ENABLED")
+  SlashCmdList.FULLMANAFOREVER("unlock")
+  eq(FullManaForeverOptions, win, "window built anew")
+  eq(M.created, frames, "frames created")
+end)
+
+-- 1.1.0: an open dropdown list closes on everything that should close it
+local function OpenDD(dd)
+  dd.scripts.OnClick(dd)
+  return dd.list
+end
+
+test("1.1.0: an open list closes on a click elsewhere, not on a click into it or its dropdown", function()
+  local ns = M.load(nil)
+  ns.ToggleOptions(true)
+  local style, grow = OptDD(ns, "full")[1], OptDD(ns, "normal")[1]
+  local list = OpenDD(style)
+  ok(list.shown, "list did not open")
+  list.mouseOver = true; M.Fire("GLOBAL_MOUSE_DOWN", "LeftButton"); list.mouseOver = nil
+  ok(list.shown, "closed by a click into the list")
+  style.mouseOver = true; M.Fire("GLOBAL_MOUSE_DOWN", "LeftButton"); style.mouseOver = nil
+  ok(list.shown, "closed by the mouse going down on its own dropdown")
+  M.Fire("GLOBAL_MOUSE_DOWN", "LeftButton")
+  ok(not list.shown, "still open after a click elsewhere")
+  -- a second list replaces the first; picking a row closes it
+  OpenDD(style)
+  local other = OpenDD(grow)
+  ok(not list.shown and other.shown, "two lists open")
+  grow.Select("reverse")
+  ok(not other.shown, "list open after picking")
+  eq(ns.db.iconGrow, "reverse")
+  OpenDD(style); OpenDD(style)
+  ok(not list.shown, "a second click on the dropdown did not close its list")
+end)
+
+test("1.1.0: a list closes when its dropdown greys out; a greyed dropdown does not open", function()
+  local ns = M.load(nil)
+  ns.ToggleOptions(true)
+  local style = OptDD(ns, "full")[1]
+  local list = OpenDD(style)
+  ns.db.showBar = false
+  ns.RefreshOptions()
+  ok(not style:IsEnabled(), "style not greyed without the bar")
+  ok(not list.shown, "list still open on a greyed dropdown")
+  OpenDD(style)
+  ok(not list.shown, "a greyed dropdown opened its list")
+end)
+
+test("1.1.0: a list closes when the item list, the profiles, a question or the settings close or open", function()
+  local ns = M.load(nil)
+  ns.ToggleOptions(true)
+  local style = OptDD(ns, "full")[1]
+  local cases = {
+    { "item list", function() ns.ToggleLibrary(true) end, function() ns.ToggleLibrary() end },
+    { "profiles", function() ns.ToggleProfiles(true) end, function() ns.ToggleProfiles() end },
+    { "question", function() ns.Confirm("?", M.noop) end, M.noop },
+    { "settings closed", function() ns.ToggleOptions() end, function() ns.ToggleOptions(true) end },
+  }
+  for _, c in ipairs(cases) do
+    local list = OpenDD(style)
+    ok(list.shown, c[1] .. ": list did not open")
+    c[2]()
+    ok(not list.shown, c[1] .. ": list still open")
+    c[3]()
+  end
+end)
+
+test("1.1.0: without the game's click event a click anywhere in the window closes the list", function()
+  local ns = M.load(nil, { unknownEvents = { GLOBAL_MOUSE_DOWN = true } })
+  ns.ToggleOptions(true)
+  local style = OptDD(ns, "full")[1]
+  local list = OpenDD(style)
+  local catcher = M.upvalue(M.upvalue(style.scripts.OnClick, "ShowCatcher"), "catcher")
+  ok(catcher and catcher.shown and catcher.mouse, "no click catcher over the window")
+  eq(catcher.parent, FullManaForeverOptions, "catcher not over the settings")
+  ok(catcher:GetFrameLevel() > style:GetFrameLevel(), "catcher under the window's controls")
+  ok(catcher:GetFrameLevel() < FullManaForeverOptions.shade:GetFrameLevel(), "catcher over the shade")
+  catcher.scripts.OnMouseDown(catcher, "LeftButton")
+  ok(not list.shown, "list still open after a click into the window")
+  ok(not catcher.shown, "catcher stays after the list closed")
+end)
+
+-- 1.1.0: tabs
+local function Tabs() return FullManaForeverOptions.tabs, FullManaForeverOptions.pages end
+local function ShownPages()
+  local n, which = 0, nil
+  for k, pg in ipairs(FullManaForeverOptions.pages) do if pg.shown then n = n + 1; which = k end end
+  return n, which
+end
+
+test("1.1.0: one tab shown at a time; the tab is kept over closing, /reload and a language change", function()
+  local saved = {}
+  local ns = M.load(saved)
+  ns.ToggleOptions(true)
+  local tabs = Tabs()
+  eq(#tabs, 4, "tabs")
+  local n, which = ShownPages()
+  eq(n, 1, "pages shown"); eq(which, 1, "first tab not shown at first")
+  ok(tabs[1].chosen and not tabs[2].chosen, "chosen tab not marked")
+  tabs[3].scripts.OnClick(tabs[3])
+  n, which = ShownPages()
+  eq(n, 1); eq(which, 3, "click on the third tab")
+  ok(tabs[3].chosen and not tabs[1].chosen, "chosen tab not marked after the click")
+  ns.ToggleOptions(); ns.ToggleOptions(true)
+  eq(select(2, ShownPages()), 3, "tab lost after closing")
+  local frames = M.created
+  local lang = OptDD(ns, "auto")[1]
+  lang.Select("deDE")
+  eq(select(2, ShownPages()), 3, "tab lost after a language change")
+  ns = M.load(FullManaForeverDB)
+  ns.ToggleOptions(true)
+  eq(select(2, ShownPages()), 3, "tab lost after /reload")
+  ns.acct.optTab = 9
+  ns.ToggleOptions(); ns.ShowOptionsTab(ns.acct.optTab); ns.ToggleOptions(true)
+  eq(select(2, ShownPages()), 1, "an unknown tab does not fall back to the first")
+end)
+
+test("1.1.0: a tab switch closes an open list and takes the focus of a text field", function()
+  local ns = M.load({ oomChat = "party" })
+  ns.ToggleOptions(true)
+  local tabs = Tabs()
+  local style = OptDD(ns, "full")[1]
+  tabs[2].scripts.OnClick(tabs[2])
+  local list = OpenDD(style)
+  ok(list.shown, "list did not open")
+  tabs[1].scripts.OnClick(tabs[1])
+  ok(not list.shown, "list open after a tab switch")
+  tabs[4].scripts.OnClick(tabs[4])
+  local edit
+  for _, f in ipairs(M.all) do
+    if f.kind == "EditBox" and f.parent == FullManaForeverOptions.pages[4] and f.maxLetters == 255 then edit = f; break end
+  end
+  ok(edit, "warning text field not found")
+  edit:SetFocus(); edit:SetText("  my words  ")
+  tabs[1].scripts.OnClick(tabs[1])
+  ok(not edit:HasFocus(), "text field keeps the focus on another tab")
+  eq(ns.db.oomLowText or ns.db.oomOutText, "my words", "typed text not saved by the tab switch")
+end)
+
+test("1.1.0: the window is as high on every tab, in every language and class, under 700 px; the tabs fit", function()
+  for _, lang in ipairs({ "enUS", "deDE", "ruRU", "esES", "frFR", "ptBR", "koKR", "zhCN", "zhTW" }) do
+    for _, class in ipairs({ "MAGE", "PRIEST", "DRUID", "WARLOCK", "PALADIN", "SHAMAN", "HUNTER" }) do
+      local ns = M.load({ language = lang, locked = false }, { class = class })
+      ns.ToggleOptions(true)
+      local win = FullManaForeverOptions
+      local tabs, pages = Tabs()
+      local h = win:GetHeight()
+      ok(h <= 700, lang .. " " .. class .. ": window " .. h .. " px high")
+      for k, tab in ipairs(tabs) do
+        tab.scripts.OnClick(tab)
+        eq(win:GetHeight(), h, lang .. " " .. class .. ": height changes on tab " .. k)
+      end
+      -- the tab names fit the strip, each at most 18 letters
+      local right = 16
+      for _, tab in ipairs(tabs) do
+        local letters = 0
+        for _ in tab.text:gmatch("[%z\1-\127\194-\244][\128-\191]*") do letters = letters + 1 end
+        ok(letters <= 18, lang .. ": tab name too long: " .. tab.text)
+        right = right + tab.w + 4
+      end
+      ok(right - 4 <= win:GetWidth() - 16, lang .. ": the tabs do not fit")
+    end
+  end
+end)
+
+test("1.1.0: window size 100-150 % for the settings and the item list, kept for all characters", function()
+  local ns = M.load(nil)
+  ns.ToggleOptions(true)
+  local size
+  for _, w in ipairs(M.upvalue(ns.RefreshOptions, "widgets")) do
+    if w.minus and w.label and w.label.text == ns.L.optWinSize .. ":" then size = w end
+  end
+  ok(size, "window size setting not found")
+  eq(size.label.parent, FullManaForeverOptions.pages[4], "not on the Show & warn tab")
+  eq(size.value.text, "100%", "default not 100 %")
+  ok(not size.minus:IsEnabled(), "below 100 % possible")
+  for _ = 1, 10 do size.plus.scripts.OnClick(size.plus) end
+  eq(ns.acct.optScale, 1.5, "not capped at 150 %")
+  ok(not size.plus:IsEnabled(), "above 150 % possible")
+  eq(FullManaForeverOptions:GetScale(), 1.5, "settings not scaled")
+  ns.ToggleLibrary(true)
+  eq(FullManaForeverItems:GetScale(), 1.5, "item list not scaled")
+  ns.ToggleLibrary()
+  size.minus.scripts.OnClick(size.minus)
+  eq(ns.acct.optScale, 1.4)
+  -- an account setting: not in the profiles, kept after a switch
+  ns.Profiles.Use("own")
+  eq(ns.WinScale(), 1.4, "window size changed with the profile")
+  ok(ns.db.optScale == nil, "window size stored in the profile")
+  -- a small screen still gets the whole window
+  local h = FullManaForeverOptions:GetHeight()
+  UIParent.h = h
+  ns.ApplyWinScale()
+  ok(FullManaForeverOptions:GetScale() * h <= h * 0.95 + 0.001, "window larger than the screen")
+end)
+
+test("1.1.0: the window size offers only what the screen holds; the window keeps its top left corner", function()
+  local ns = M.load(nil)
+  UIParent.h = 690 -- a small screen: the settings fill most of it already
+  ns.ToggleOptions(true)
+  local size
+  for _, w in ipairs(M.upvalue(ns.RefreshOptions, "widgets")) do
+    if w.minus and w.label and w.label.text == ns.L.optWinSize .. ":" then size = w end
+  end
+  eq(ns.MaxWinScale(), 1, "more than 100 % offered on a small screen")
+  ns.RefreshOptions()
+  ok(not size.plus:IsEnabled(), "+ usable although nothing would grow")
+  ns.acct.optScale = 1.5 -- saved on a bigger screen
+  ns.ApplyWinScale(); ns.RefreshOptions()
+  eq(size.value.text, "100%", "shows a size the screen cannot hold")
+  ok(FullManaForeverOptions:GetScale() * FullManaForeverOptions:GetHeight() <= 690 * 0.95 + 0.01, "settings taller than the screen")
+  ns.ToggleLibrary(true)
+  ok(FullManaForeverItems:GetScale() * FullManaForeverItems:GetHeight() <= 690 * 0.95 + 0.01, "item list taller than the screen")
+  ns.ToggleLibrary()
+  -- a low UI scale: the whole range
+  UIParent.h = 1300
+  ns.acct.optScale = 1
+  ns.ApplyWinScale(); ns.RefreshOptions()
+  eq(ns.MaxWinScale(), 1.5)
+  M.left, M.top = 500, 600
+  size.plus.scripts.OnClick(size.plus)
+  eq(ns.acct.optScale, 1.1)
+  local p = FullManaForeverOptions.points[#FullManaForeverOptions.points]
+  eq(p[1], "TOPLEFT"); eq(p[3], "BOTTOMLEFT")
+  ok(math.abs(p[4] * 1.1 - 500) < 0.01 and math.abs(p[5] * 1.1 - 600) < 0.01, "top left corner moved on the screen")
+  eq(ns.acct.optPoint[1], p[4], "new place not kept")
+  UIParent.h = nil
+end)
+
+test("1.1.0: at 150 % the settings open where they were left, also after /reload and a language change", function()
+  UIParent.h = 2000
+  local saved = { optScale = 1.5, optPoint = { 600, 900 } }
+  for round = 1, 3 do
+    local ns = M.load(saved)
+    M.left, M.top = 600, 900 -- the game reads the saved corner back at once
+    ns.ToggleOptions(true)
+    eq(FullManaForeverOptions:GetScale(), 1.5, "round " .. round .. ": size")
+    eq(saved.optPoint[1], 600, "round " .. round .. ": place moved"); eq(saved.optPoint[2], 900)
+    local p = FullManaForeverOptions.points[#FullManaForeverOptions.points]
+    eq(p[4], 600, "round " .. round .. ": opened elsewhere"); eq(p[5], 900)
+    OptDD(ns, "auto")[1].Select(round == 2 and "deDE" or "enUS")
+    eq(saved.optPoint[1], 600, "round " .. round .. ": place moved by the language change")
+  end
+  UIParent.h = nil
+end)
+
+test("1.1.0: every list of the settings has the same width; the sound list ends where the others end", function()
+  local ns = M.load(nil)
+  ns.ToggleOptions(true)
+  local style, sound = OptDD(ns, "full")[1], OptDD(ns, "drop")[1]
+  ok(style and sound, "lists not found")
+  for _, w in ipairs(M.upvalue(ns.RefreshOptions, "widgets")) do
+    if w.Select and w.entries and w.entries[1].value ~= "shared" then eq(w.w, style.w, "width of the list " .. tostring(w.entries[1].text)) end
+  end
+  -- style: right edge at the page's right edge minus the padding; sound: label at 16 + 30, list from there
+  local p = sound.points[1]
+  -- its label sits under the potion switch (16), indented like a status line (+30)
+  eq(16 + 30 + p[4] + sound.w, FullManaForeverOptions:GetWidth() - 16, "sound list does not end with the others")
+end)
+
+test("1.1.0: a saved tab that is not a tab opens the first one", function()
+  for _, bad in ipairs({ 0, 7, "x", -1 }) do
+    local ns = M.load({ optTab = bad })
+    ns.ToggleOptions(true)
+    eq(select(2, ShownPages()), 1, "tab " .. tostring(bad))
+  end
+end)
+
 test("options: a failing widget build leaves the registry usable", function()
   local ns = M.load(nil)
   local ui = ns.UI
@@ -344,7 +673,7 @@ test("options: regen settings stay when the bar is off; the free regen text can 
   ok(box.mouse, "regen text not draggable after the switch")
 end)
 
-test("options: 'Move texts freely' sits under unlock and only works while unlocked; resets side by side in the footer", function()
+test("options: 'Move texts freely' sits under unlock and only works while unlocked; resets side by side on Layout", function()
   local ns = M.load(nil)
   ns.ToggleOptions(true)
   local unlockCb, freeCb, reset, resetSize
@@ -357,52 +686,65 @@ test("options: 'Move texts freely' sits under unlock and only works while unlock
   end
   find()
   ok(unlockCb, "unlock switch missing")
-  ok(not freeCb, "free text switch shown while locked (0.9.19: only while unlocked)")
+  ok(freeCb and not freeCb:IsEnabled(), "free text switch missing or not greyed while locked")
+  local win, frames = _G.FullManaForeverOptions, M.created
   unlockCb:SetChecked(true); unlockCb.scripts.OnClick(unlockCb)
   eq(ns.db.locked, false)
-  find()
-  ok(freeCb and freeCb:IsEnabled(), "free text switch missing or greyed out while unlocked")
-  ok(freeCb.points[1][5] > -120, "free text switch not near the top")
+  ok(freeCb:IsEnabled(), "free text switch greyed out while unlocked")
+  eq(freeCb.parent, FullManaForeverOptions.pages[3], "free text switch not on the Layout tab")
+  eq(unlockCb.parent, FullManaForeverOptions, "unlock not in the header")
   unlockCb:SetChecked(false); unlockCb.scripts.OnClick(unlockCb)
-  find()
-  ok(not freeCb, "free text switch still shown after locking")
+  ok(not freeCb:IsEnabled(), "free text switch not greyed after locking")
+  eq(_G.FullManaForeverOptions, win, "window built anew by the lock")
+  eq(M.created, frames, "frames created by unlocking and locking")
   for _, f in ipairs(M.all) do
     if f.kind == "Button" and f.text == ns.L.optReset then reset = f end
     if f.kind == "Button" and f.text == ns.L.optResetSize then resetSize = f end
   end
   ok(reset and resetSize, "reset buttons not found")
   -- equal halves side by side, together as wide as the column; the switches above them
-  local rp, sp = reset.points[1], resetSize.points[1]
   eq(reset.w, resetSize.w, "reset buttons differ in width")
-  eq(sp[5], rp[5], "reset size not on the row of reset position")
-  eq(rp[4] + reset.w + 8, sp[4], "gap between the reset buttons")
-  -- 0.9.9: in the footer under the right column, as wide as that column's content
-  eq(sp[4] + resetSize.w, 880 - (rp[4] - 440), "reset buttons do not fill the row")
-  ok(rp[5] < unlockCb.points[1][5], "order: unlock above the resets")
+  eq(resetSize.points[1][1], "LEFT"); eq(resetSize.points[1][2], reset, "reset size not beside reset position")
+  eq(resetSize.points[1][4], 8, "gap between the reset buttons")
+  -- 1.1.0: on the Layout tab, together as wide as the page's content
+  eq(reset.parent, FullManaForeverOptions.pages[3], "reset not on the Layout tab")
+  eq(reset.w + 8 + resetSize.w, FullManaForeverOptions:GetWidth() - 32, "reset buttons do not fill the row")
 end)
 
 
-test("0.9.9: sections Position / Icons / Mana bar / Texts on the left, the footer under both columns", function()
+test("1.1.0: every section on its tab, in its order", function()
   local ns = M.load(nil)
   ns.ToggleOptions(true)
-  local L, y = ns.L, {}
+  local L, at = ns.L, {}
+  local pages = FullManaForeverOptions.pages
+  local page = {}
+  for k, pg in ipairs(pages) do page[pg] = k end
   for _, f in ipairs(M.all) do
     local t0 = f.text or (f.label and f.label.text)
     if t0 and f.points and f.points[1] then
       for _, k in ipairs({ "optDisplay", "optAppearance", "optBarHdr", "optTextsHdr", "optVisibility",
-        "optGroups", "optUnlock", "optLayout", "optBar", "optManaText", "optLang", "optItems" }) do
+        "optShowIcons", "optLayout", "optBar", "optManaText", "optLang", "optItems", "optOomHdr", "optShowNews",
+        "optAccount", "optReset", "optBarPos" }) do
         local t = L[k]
-        if (t0 == t or t0 == t .. ":") and (f.label or y[k] == nil) then y[k] = f.points[1][5] end
+        local p = page[f.parent] or (f.label and page[f.label.parent])
+        if p and (t0 == t or t0 == t .. ":") and at[k] == nil then at[k] = { p, f.points[1][5] } end
       end
     end
   end
-  for _, k in ipairs({ "optDisplay", "optAppearance", "optBarHdr", "optTextsHdr", "optLang", "optItems" }) do
-    ok(y[k], k .. " not found")
+  local want = { optShowIcons = 1, optItems = 1, optBarHdr = 2, optBar = 2, optTextsHdr = 2, optManaText = 2,
+    optDisplay = 3, optReset = 3, optAppearance = 3, optLayout = 3, optBarPos = 3,
+    optVisibility = 4, optOomHdr = 4, optShowNews = 4, optAccount = 4, optLang = 4 }
+  for k, p in pairs(want) do
+    ok(at[k], k .. " not found")
+    eq(at[k][1], p, k .. " on the wrong tab")
   end
-  ok(y.optDisplay > y.optUnlock and y.optUnlock > y.optAppearance and y.optAppearance > y.optLayout
-    and y.optLayout > y.optBarHdr and y.optBarHdr > y.optBar and y.optBar > y.optTextsHdr
-    and y.optTextsHdr > y.optManaText, "left column order " .. table.concat({ y.optDisplay, y.optUnlock, y.optAppearance, y.optLayout, y.optBarHdr, y.optBar, y.optTextsHdr, y.optManaText }, " "))
-  ok(y.optLang < y.optItems, "language not in the footer under the item list button")
+  local function above(a, b) ok(at[a][2] > at[b][2], a .. " not above " .. b) end
+  above("optShowIcons", "optItems")
+  above("optBarHdr", "optBar"); above("optBar", "optTextsHdr"); above("optTextsHdr", "optManaText")
+  above("optDisplay", "optReset"); above("optReset", "optAppearance"); above("optAppearance", "optLayout")
+  above("optLayout", "optBarPos")
+  above("optVisibility", "optShowNews"); above("optShowNews", "optOomHdr"); above("optOomHdr", "optAccount")
+  above("optAccount", "optLang")
 end)
 
 test("options: settings of a switched-off part stay in place, greyed out", function()
@@ -495,7 +837,8 @@ test("0.9.11: with the game's textures the windows build in the game's look, eve
   local win = _G.FullManaForeverOptions
   eq(win.skinTop, ns.Skin.TOP, "no title band inside the window")
   ok(win.skinPortrait and _G.FullManaForeverItems.skinPortrait, "no logo in the corner")
-  eq(win:GetHeight(), before + ns.Skin.TOP, "window not taller by the band")
+  -- the flat look keeps a line of 30 px under its title for the profile row; the game's frame its band
+  eq(win:GetHeight(), before + ns.Skin.TOP - 30, "window height does not follow the band")
   _G.NineSliceUtil, _G.C_Texture = nil, nil
 end)
 
@@ -522,17 +865,19 @@ test("options: the health threshold is greyed out only while runes, spells and o
 end)
 
 
-test("options: 'Move texts freely' is one row under unlock in every language", function()
+test("options: 'Texts in their own place' is the first switch of the Layout tab in every language", function()
   for _, lang in ipairs({ "enUS", "deDE", "ruRU", "esES", "frFR", "ptBR", "koKR", "zhCN", "zhTW" }) do
     local ns = M.load({ language = lang, locked = false })
     ns.ToggleOptions(true)
-    local unlockCb, freeCb
+    local freeCb, top
     for _, w in ipairs(M.upvalue(ns.RefreshOptions, "widgets")) do
-      if w.label and w.label.text == ns.L.optUnlock then unlockCb = w end
       if w.label and w.label.text == ns.L.optTextFree then freeCb = w end
     end
-    eq(freeCb.points[1][4], unlockCb.points[1][4] + 26, lang .. ": free text switch not indented under unlock")
-    ok(freeCb.points[1][5] < unlockCb.points[1][5], lang .. ": free text switch not one row down")
+    eq(freeCb.parent, FullManaForeverOptions.pages[3], lang .. ": not on the Layout tab")
+    for _, w in ipairs(M.upvalue(ns.RefreshOptions, "widgets")) do
+      if w.GetChecked and w.parent == freeCb.parent and w.points[1][5] > freeCb.points[1][5] then top = w end
+    end
+    ok(not top, lang .. ": a switch above it on the Layout tab")
   end
 end)
 
@@ -717,4 +1062,41 @@ test("1.0.2: a text field under each warning: saves the cleaned text, shows the 
   ok(not low:HasFocus(), "typing into a field of a switched-off warning")
   eq(low.alpha, 0.5, "field not greyed")
   ns.db.oomChat = "off"; ns.db.oomLow = true
+end)
+
+-- seen in game, 16 Dec (1.1.0 test build, after /fmf selftest): sizes and text widths of the frame
+-- on the screen read back as secret numbers; a language change then stopped half way
+test("1.1.0: secret sizes of the frame on the screen: language change, unlock, drag and selftest still work", function()
+  local ns = M.load({ locked = false, barFree = true }, { secretGeometry = true })
+  M.state.manaPct = 0.8; M.tick()
+  ns.ToggleOptions(true)
+  OptDD(ns, "auto")[1].Select("deDE")
+  eq(ns.L.btnLock, "Sperren", "language not switched")
+  local a = FullManaForeverAnchor
+  eq(a.lockBtn.text, ns.L.btnLock, "lock button keeps the old language")
+  ok(a.lockBtn.w and a.lockBtn.w >= 60, "lock button width lost")
+  -- a dropped frame keeps the place the game gave it, also over /reload
+  a.scripts.OnDragStart(a)
+  a:ClearAllPoints(); a:SetPoint("CENTER", UIParent, "CENTER", 120, -40)
+  a.scripts.OnDragStop(a)
+  eq(ns.db.point[1], "CENTER"); eq(ns.db.point[4], 120); eq(ns.db.point[5], -40)
+  -- the text boxes: a drag with a secret place keeps the old place, without an error
+  local boxes = 0
+  for _, o in ipairs(M.all) do
+    if o.scripts and o.scripts.OnDragStop and o.parent == UIParent and o.kind == "Frame" and o.h == 16 and not o.name then
+      boxes = boxes + 1
+      o.secretGeo = true
+      local before = ns.db.textPoints and next(ns.db.textPoints)
+      o.scripts.OnDragStop(o)
+      eq(ns.db.textPoints and next(ns.db.textPoints), before, "text box place saved from a secret")
+      o.secretGeo = nil
+    end
+  end
+  ok(boxes > 0, "no text box found")
+  ns.FreeBar(false); ns.FreeBar(true)
+  M.tick()
+  M.printed = {}
+  SlashCmdList.FULLMANAFOREVER("selftest")
+  local all = table.concat(M.printed, "\n")
+  ok(all:find("No errors", 1, true) or all:find("Keine Fehler", 1, true), "selftest errors: " .. all)
 end)

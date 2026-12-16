@@ -9,7 +9,7 @@
 
 local ADDON, ns = ...
 local L = ns.L
-ns.VERSION = "1.0.6"
+ns.VERSION = "1.1.0"
 -- the commit a zip was built from: git fills it in when it packs the zip (export-subst)
 local build = "$Format:%h$"
 ns.BUILD = build:find("^%$") == nil and build ~= "" and build or nil
@@ -137,6 +137,12 @@ end
 
 local function IsSecret(v)
   return issecretvalue ~= nil and issecretvalue(v) or false
+end
+-- a size or place read back from the game; nil for a secret one (seen in game, 16 Dec: the frame
+-- on the screen and its texts can answer with secret numbers)
+function ns.Plain(v)
+  if IsSecret(v) or type(v) ~= "number" then return nil end
+  return v
 end
 
 local function CopyDefaults(src, dst)
@@ -1187,7 +1193,8 @@ local function CreateTextBox(key, width)
   box:SetScript("OnDragStop", function(self)
     self:StopMovingOrSizing()
     local x, y = self:GetCenter()
-    local scale = self:GetScale() or 1
+    x, y = ns.Plain(x), ns.Plain(y)
+    local scale = ns.Plain(self:GetScale()) or 1
     if x and y then db.textPoints[key] = { x * scale, y * scale } end
     ns.PositionBar()
   end)
@@ -1238,7 +1245,7 @@ local function CreateBar()
   bar:SetScript("OnDragStop", function(self)
     if not db.barFree then anchor:GetScript("OnDragStop")(anchor) return end
     self:StopMovingOrSizing()
-    local l, t = self:GetLeft(), self:GetTop()
+    local l, t = ns.Plain(self:GetLeft()), ns.Plain(self:GetTop())
     if l and t then db.barPoint = { l, t } end
     ns.PositionBar()
   end)
@@ -1578,7 +1585,7 @@ function ns.PositionBar()
     bar.regenBox:ClearAllPoints()
     bar.regen:ClearAllPoints()
     bar.plusBelow = false
-  local short = not BarPoint() and Span(IconSlots()) > (bar:GetHeight() or 0) + 0.5
+  local short = not BarPoint() and Span(IconSlots()) > (ns.Plain(bar:GetHeight()) or 0) + 0.5
     if short then
       local right = db.barSide == "right" -- bar right of the icons: texts right of the bar
       local side, edge, dx = right and "LEFT" or "RIGHT", right and "BOTTOMRIGHT" or "BOTTOMLEFT", right and 4 or -4
@@ -1677,7 +1684,7 @@ end
 function ns.FreeBar(on)
   db.barFree = on
   if on and not BarPoint() and bar then
-    local l, t = bar:GetLeft(), bar:GetTop()
+    local l, t = ns.Plain(bar:GetLeft()), ns.Plain(bar:GetTop())
     if l and t then db.barPoint = { l, t } end
   end
   ns.PositionBar()
@@ -1723,7 +1730,9 @@ local function FrameButton(onClick, title, tip)
   function b:SetLabel(text)
     self:SetText(text)
     local fs = self:GetFontString()
-    self:SetWidth(math.max(60, math.ceil((fs and fs:GetStringWidth() or 0) + 16)))
+    -- a secret width: about 7 px a letter
+    local w = fs and ns.Plain(fs:GetStringWidth()) or 7 * #tostring(text or ""):gsub("[\128-\191]", "")
+    self:SetWidth(math.max(60, math.ceil(w + 16)))
   end
   b:SetScript("OnClick", onClick)
   b:SetScript("OnEnter", function(self)
@@ -1741,8 +1750,16 @@ end
 -- unlocked every icon is shown). It is therefore always pinned by its TOPLEFT corner:
 -- the first icon stays exactly where you dropped it, whatever the frame size.
 local function PinTopLeft()
-  local l, t = anchor:GetLeft(), anchor:GetTop()
-  if not l or not t then return end
+  local l, t = ns.Plain(anchor:GetLeft()), ns.Plain(anchor:GetTop())
+  if not l or not t then
+    -- secret sizes: keep the place the game gave the dropped frame; pinned again once readable
+    local p, rel, rp, x, y = anchor:GetPoint()
+    x, y = ns.Plain(x), ns.Plain(y)
+    if x and y and type(p) == "string" and type(rp) == "string" and (rel == nil or rel == UIParent) then
+      db.point = { p, "UIParent", rp, x, y }
+    end
+    return
+  end
   anchor:ClearAllPoints()
   anchor:SetPoint("TOPLEFT", UIParent, "BOTTOMLEFT", l, t)
   db.point = { "TOPLEFT", "UIParent", "BOTTOMLEFT", l, t }
@@ -1895,7 +1912,7 @@ function ns.AutoLock()
   PinTopLeft()
   if bar and db.barFree then
     bar:StopMovingOrSizing()
-    local l, t = bar:GetLeft(), bar:GetTop()
+    local l, t = ns.Plain(bar:GetLeft()), ns.Plain(bar:GetTop())
     if l and t then db.barPoint = { l, t } end
   end
   db.locked = true
@@ -1953,11 +1970,11 @@ local function ShowHeld(b, l, hold)
   end
   if hold then
     -- the word shrinks to fit the icon (RESERVA, small icons); measured at scale 1
-    local w = b.outer:GetWidth() or 0
+    local w = ns.Plain(b.outer:GetWidth()) or 0
     if w > 0 and l.holdFitW ~= w and l.holdText.SetTextScale then
       l.holdFitW = w
       l.holdText:SetTextScale(1)
-      local tw = l.holdText:GetStringWidth() or 0
+      local tw = ns.Plain(l.holdText:GetStringWidth()) or 0
       l.holdText:SetTextScale(tw > w * 0.9 and w * 0.9 / tw or 1)
     end
   end
@@ -2606,7 +2623,9 @@ local function UpdateBar(maxMana)
   end
   UpdateFsrStrip()
   local vertical = db.vertical and true or false
-  local len = (vertical and bar:GetHeight() or bar:GetWidth()) or 0
+  local len
+  if vertical then len = ns.Plain(bar:GetHeight()) else len = ns.Plain(bar:GetWidth()) end
+  len = len or 0
   local thick = db.barThickness or 14
   -- which marks (0.9.18): "main" keeps one mark per icon (no thin marks of stronger potions),
   -- "potions" only the potion group's, "none" none at all
@@ -2769,6 +2788,7 @@ ns.SELFTEST_SKIP = {
   potionSound = "plays a sound", potionSoundKind = "plays a sound",
   spellThr = "per-spell table", spellOff = "per-spell table", enabled = "groups table",
   disabled = "items table",
+  optTab = "the settings window's tab", optScale = "size of the settings window, not of the HUD",
 }
 ns.DEFAULTS = DEFAULTS
 local function SelfTestSteps()

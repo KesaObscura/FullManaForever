@@ -5,6 +5,9 @@ local _, ns = ...
 local strings = {}
 
 strings.enUS = {
+  news110a = "New settings window: four tabs (Consumables, Bar & texts, Layout, Show & warn), narrower, with one column, so more of the screen stays free. Every setting keeps its name and value.",
+  news110b = "Window size of the settings and the item list, on the Show & warn tab: 100 to 150 %.",
+  news110c = "This window has the box \"Show what's new after an update\": untick it and this window no longer opens after an update.",
   news106a = "Runes are safer: a rune now lights up only if a rare critical hit of its damage would not kill you either, and its normal damage is counted a little higher. With low maximum health a rune may no longer light up at all.",
   news105a = "Almanac Forever changes its data on 11 December: this version reads the new data, so items it knows and this addon does not still appear in the item list, switched off until you tick them.",
   news105b = "\"Move texts freely\" is now called \"Texts in their own place\": while it is ticked, texts you dragged stay there, also after locking the frame; untick it and they sit at the bar again.",
@@ -29,6 +32,13 @@ strings.enUS = {
   optDrinkAt = "Drink at mana <=",
   tipDrinkAt = "\"Drink\" shows when your mana is at or below this.",
   optShowNews = "Show what's new after an update",
+  tabBar = "Bar & texts",
+  tabLayout = "Layout",
+  tabShow = "Show & warn",
+  tipTab = "Shows this page of the settings.",
+  optWinSize = "Window size",
+  tipWinSize = "Size of the settings window and the item list.",
+  optAccount = "All characters",
   tipShowNews = "After a bigger update, a short window lists what is new once, out of combat. /fmf news shows the news of this version.",
   newsTitle = "Full Mana Forever %s: what's new",
   newsSettings = "Open settings",
@@ -317,6 +327,9 @@ strings.enUS = {
 }
 
 strings.deDE = {
+  news110a = "Neues Einstellungsfenster: vier Reiter (Verbrauchsgüter, Leiste & Texte, Anordnung, Anzeige & Warnung), schmaler und mit einer Spalte, sodass mehr vom Bildschirm frei bleibt. Jede Einstellung behält Namen und Wert.",
+  news110b = "Fenstergröße der Einstellungen und der Gegenstandsliste, im Reiter Anzeige & Warnung: 100 bis 150 %.",
+  news110c = "Dieses Fenster hat das Kästchen „Neues nach einem Update zeigen“: Ohne Haken öffnet sich dieses Fenster nach einem Update nicht mehr.",
   news106a = "Runen sind sicherer: Eine Rune leuchtet jetzt nur, wenn dich auch ein seltener kritischer Treffer ihres Schadens nicht tötet, und ihr normaler Schaden wird etwas höher angesetzt. Mit wenig maximaler Gesundheit leuchtet eine Rune womöglich gar nicht mehr.",
   news105a = "Almanac Forever ändert am 11. Dezember seine Daten: Diese Version liest die neuen Daten, Gegenstände, die es kennt und dieses Addon nicht, erscheinen also weiter in der Gegenstandsliste, ausgeschaltet, bis du sie ankreuzt.",
   news105b = "\"Texte frei verschieben\" heißt jetzt \"Texte an eigener Stelle\": Solange es angekreuzt ist, bleiben gezogene Texte dort, auch nach dem Sperren des Rahmens; ohne Häkchen sitzen sie wieder an der Leiste.",
@@ -341,6 +354,13 @@ strings.deDE = {
   optDrinkAt = "Trinken bei Mana <=",
   tipDrinkAt = "„Trinken“ erscheint, wenn dein Mana auf oder unter diesem Wert ist.",
   optShowNews = "Neues nach einem Update zeigen",
+  tabBar = "Leiste & Texte",
+  tabLayout = "Anordnung",
+  tabShow = "Anzeige & Warnung",
+  tipTab = "Zeigt diese Seite der Einstellungen.",
+  optWinSize = "Fenstergröße",
+  tipWinSize = "Größe des Einstellungsfensters und der Gegenstandsliste.",
+  optAccount = "Alle Charaktere",
   tipShowNews = "Nach einem größeren Update zeigt ein kurzes Fenster einmal das Neue, außerhalb des Kampfes. /fmf news zeigt die Neuigkeiten dieser Version.",
   newsTitle = "Full Mana Forever %s: Neu",
   newsSettings = "Einstellungen öffnen",
@@ -629,6 +649,9 @@ strings.deDE = {
 }
 
 strings.ruRU = {
+  news110a = "Новое окно настроек: четыре вкладки (Расходники, Полоса и тексты, Раскладка, Показ и чат), окно теперь более узкое, в одну колонку, так что на экране остаётся больше места. Все настройки сохранили названия и значения.",
+  news110b = "Размер окна настроек и списка предметов, на вкладке «Показ и чат»: от 100 до 150 %.",
+  news110c = "В этом окне есть галочка «Показывать новое после обновления»: сними её, и окно больше не откроется после обновления.",
   news106a = "Руны стали безопаснее: руна теперь загорается, только если тебя не убьёт и редкий критический удар её урона, а обычный урон считается чуть выше. С малым запасом здоровья руна может вообще больше не загораться.",
   news105a = "Almanac Forever меняет свои данные 11 декабря: эта версия читает новые данные, и предметы, которые он знает, а этот аддон нет, по-прежнему появляются в списке предметов выключенными, пока ты их не отметишь.",
   news105b = "«Двигать тексты отдельно» теперь называется «Тексты на своём месте»: пока галочка стоит, перетащенные тексты остаются там, и после блокировки рамки тоже; без галочки они снова у полосы.",
@@ -653,6 +676,13 @@ strings.ruRU = {
   optDrinkAt = "Попей при мане <=",
   tipDrinkAt = "«Попей» появляется, когда мана не выше этого значения.",
   optShowNews = "Показывать новое после обновления",
+  tabBar = "Полоса и тексты",
+  tabLayout = "Раскладка",
+  tabShow = "Показ и чат",
+  tipTab = "Показывает эту страницу настроек.",
+  optWinSize = "Размер окна",
+  tipWinSize = "Размер окна настроек и списка предметов.",
+  optAccount = "Все персонажи",
   tipShowNews = "После крупного обновления один раз, вне боя, открывается короткое окно о новом. /fmf news показывает новости этой версии.",
   newsTitle = "Full Mana Forever %s: что нового",
   newsSettings = "Открыть настройки",
@@ -941,6 +971,9 @@ strings.ruRU = {
 }
 
 strings.esES = {
+  news110a = "Nueva ventana de ajustes: cuatro pestañas (Consumibles, Barra y textos, Disposición, Mostrar y avisar), más estrecha y con una sola columna, así queda más pantalla libre. Cada ajuste conserva su nombre y su valor.",
+  news110b = "Tamaño de la ventana de ajustes y de la lista de objetos, en la pestaña Mostrar y avisar: del 100 al 150 %.",
+  news110c = "Esta ventana tiene la casilla «Mostrar novedades tras una actualización»: desmárcala y esta ventana ya no se abrirá tras una actualización.",
   news106a = "Las runas son más seguras: una runa ahora solo se ilumina si tampoco te mataría un raro golpe crítico de su daño, y su daño normal se cuenta algo más alto. Con poca salud máxima puede que una runa ya no se ilumine nunca.",
   news105a = "Almanac Forever cambia sus datos el 11 de diciembre: esta versión lee los datos nuevos, así que los objetos que conoce y este addon no siguen apareciendo en la lista de objetos, desactivados hasta que los marques.",
   news105b = "\"Mover los textos libremente\" ahora se llama \"Textos en su propio sitio\": mientras esté marcado, los textos que arrastraste se quedan ahí, también al bloquear el marco; desmárcalo y vuelven a la barra.",
@@ -965,6 +998,13 @@ strings.esES = {
   optDrinkAt = "Bebe con maná <=",
   tipDrinkAt = "«Bebe» aparece cuando tu maná está en este valor o por debajo.",
   optShowNews = "Mostrar novedades tras una actualización",
+  tabBar = "Barra y textos",
+  tabLayout = "Disposición",
+  tabShow = "Mostrar y avisar",
+  tipTab = "Muestra esta página de los ajustes.",
+  optWinSize = "Tamaño de ventana",
+  tipWinSize = "Tamaño de la ventana de ajustes y de la lista de objetos.",
+  optAccount = "Todos los personajes",
   tipShowNews = "Tras una actualización importante, una ventana corta muestra las novedades una vez, fuera de combate. /fmf news muestra las novedades de esta versión.",
   newsTitle = "Full Mana Forever %s: novedades",
   newsSettings = "Abrir ajustes",
@@ -1259,6 +1299,9 @@ strings.esMX = setmetatable({
 }, { __index = strings.esES })
 
 strings.frFR = {
+  news110a = "Nouvelle fenêtre de réglages : quatre onglets (Consommables, Barre et textes, Disposition, Afficher & alerter), plus étroite et sur une seule colonne, pour laisser plus d'écran libre. Chaque réglage garde son nom et sa valeur.",
+  news110b = "Taille de la fenêtre des réglages et de la liste d'objets, dans l'onglet Afficher & alerter : de 100 à 150 %.",
+  news110c = "Cette fenêtre a la case « Afficher les nouveautés après une mise à jour » : décoche-la et cette fenêtre ne s'ouvrira plus après une mise à jour.",
   news106a = "Les runes sont plus sûres : une rune ne s'allume plus que si un rare coup critique de ses dégâts ne te tuerait pas non plus, et ses dégâts normaux sont comptés un peu plus haut. Avec peu de PV maximum, une rune peut ne plus s'allumer du tout.",
   news105a = "Almanac Forever change ses données le 11 décembre : cette version lit les nouvelles données, les objets qu'il connaît et que cet addon ne connaît pas apparaissent donc toujours dans la liste des objets, désactivés jusqu'à ce que tu les coches.",
   news105b = "« Déplacer librement les textes » s'appelle maintenant « Textes à leur propre place » : tant que c'est coché, les textes déplacés restent là, même après le verrouillage du cadre ; décoché, ils reviennent sur la barre.",
@@ -1283,6 +1326,13 @@ strings.frFR = {
   optDrinkAt = "Bois à mana <=",
   tipDrinkAt = "« Bois » s'affiche quand ton mana est à cette valeur ou en dessous.",
   optShowNews = "Afficher les nouveautés après une mise à jour",
+  tabBar = "Barre et textes",
+  tabLayout = "Disposition",
+  tabShow = "Afficher & alerter",
+  tipTab = "Affiche cette page des réglages.",
+  optWinSize = "Taille de la fenêtre",
+  tipWinSize = "Taille de la fenêtre des réglages et de la liste d'objets.",
+  optAccount = "Tous les personnages",
   tipShowNews = "Après une mise à jour importante, une petite fenêtre montre les nouveautés une fois, hors combat. /fmf news affiche les nouveautés de cette version.",
   newsTitle = "Full Mana Forever %s : nouveautés",
   newsSettings = "Ouvrir les réglages",
@@ -1571,6 +1621,9 @@ strings.frFR = {
 }
 
 strings.ptBR = {
+  news110a = "Nova janela de configurações: quatro abas (Consumíveis, Barra e textos, Disposição, Exibir e avisar), mais estreita e com uma só coluna, deixando mais tela livre. Cada configuração mantém nome e valor.",
+  news110b = "Tamanho da janela de configurações e da lista de itens, na aba Exibir e avisar: de 100 a 150 %.",
+  news110c = "Esta janela tem a caixa \"Mostrar novidades após uma atualização\": desmarque-a e esta janela não abre mais após uma atualização.",
   news106a = "As runas ficaram mais seguras: uma runa agora só acende se nem um raro acerto crítico do dano dela puder te matar, e o dano normal é contado um pouco mais alto. Com pouca vida máxima, uma runa pode nem acender mais.",
   news105a = "Almanac Forever muda seus dados em 11 de dezembro: esta versão lê os dados novos, então itens que ele conhece e este addon não continuam aparecendo na lista de itens, desligados até você marcá-los.",
   news105b = "\"Mover os textos livremente\" agora se chama \"Textos no próprio lugar\": enquanto estiver marcado, os textos arrastados ficam lá, também depois de travar o quadro; desmarque e eles voltam para a barra.",
@@ -1595,6 +1648,13 @@ strings.ptBR = {
   optDrinkAt = "Beba com mana <=",
   tipDrinkAt = "\"Beba\" aparece quando sua mana está neste valor ou abaixo.",
   optShowNews = "Mostrar novidades após uma atualização",
+  tabBar = "Barra e textos",
+  tabLayout = "Disposição",
+  tabShow = "Exibir e avisar",
+  tipTab = "Mostra esta página das configurações.",
+  optWinSize = "Tamanho da janela",
+  tipWinSize = "Tamanho da janela de configurações e da lista de itens.",
+  optAccount = "Todos os personagens",
   tipShowNews = "Após uma atualização maior, uma janela curta mostra as novidades uma vez, fora de combate. /fmf news mostra as novidades desta versão.",
   newsTitle = "Full Mana Forever %s: novidades",
   newsSettings = "Abrir configurações",
@@ -1883,6 +1943,9 @@ strings.ptBR = {
 }
 
 strings.koKR = {
+  news110a = "새 설정 창: 네 개의 탭(소모품, 마나 바와 텍스트, 배치, 표시와 경고)과 더 좁은 한 열로 바뀌어 화면에 여유 공간이 더 남습니다. 모든 설정은 이름과 값을 그대로 유지합니다.",
+  news110b = "설정 창과 아이템 목록의 크기를 표시와 경고 탭에서 100~150 %로 바꿀 수 있습니다.",
+  news110c = "이 창에는 \"업데이트 후 새 기능 보기\" 확인란이 있습니다. 해제하면 업데이트 후 이 창이 더 이상 열리지 않습니다.",
   news106a = "룬이 더 안전해졌습니다: 이제 룬 피해의 드문 치명타에도 죽지 않을 때만 룬이 켜지며, 일반 피해도 조금 더 높게 계산합니다. 최대 생명력이 낮으면 룬이 아예 켜지지 않을 수 있습니다.",
   news105a = "Almanac Forever의 데이터가 12월 11일에 바뀝니다. 이 버전은 새 데이터를 읽으므로, 그 애드온이 알고 이 애드온이 모르는 아이템은 계속 아이템 목록에 꺼진 상태로 나타나며, 체크하면 사용됩니다.",
   news105b = "\"텍스트 따로 이동\"의 이름이 \"텍스트 개별 위치\"로 바뀌었습니다. 체크되어 있는 동안 끌어 놓은 텍스트는 프레임을 잠근 뒤에도 그 자리에 남고, 체크를 풀면 다시 바 옆에 붙습니다.",
@@ -1907,6 +1970,13 @@ strings.koKR = {
   optDrinkAt = "마시기 마나 <=",
   tipDrinkAt = "마나가 이 값 이하이면 \"마시기\"가 표시됩니다.",
   optShowNews = "업데이트 후 새 기능 보기",
+  tabBar = "마나 바와 텍스트",
+  tabLayout = "배치",
+  tabShow = "표시와 경고",
+  tipTab = "설정의 이 페이지를 보여 줍니다.",
+  optWinSize = "창 크기",
+  tipWinSize = "설정 창과 아이템 목록의 크기.",
+  optAccount = "모든 캐릭터",
   tipShowNews = "큰 업데이트 후 전투 밖에서 한 번 짧은 창으로 새 기능을 알려 줍니다. /fmf news로 이 버전의 소식을 볼 수 있습니다.",
   newsTitle = "Full Mana Forever %s: 새 기능",
   newsSettings = "설정 열기",
@@ -2195,6 +2265,9 @@ strings.koKR = {
 }
 
 strings.zhCN = {
+  news110a = "新的设置窗口：四个标签页（消耗品、法力条与文字、排列、显示与警告），改为更窄的单列，屏幕上留出更多空间。每个设置的名称和数值都保持不变。",
+  news110b = "窗口大小：在“显示与警告”标签页，设置窗口和物品列表可调为 100% 到 150%。",
+  news110c = "此窗口有“更新后显示新内容”复选框：取消勾选后，更新后不再自动打开此窗口。",
   news106a = "符文更安全了：现在只有当符文伤害的罕见暴击也不会杀死你时，符文才会亮起，普通伤害也按略高的值计算。最大生命值较低时，符文可能完全不再亮起。",
   news105a = "Almanac Forever 将于 12 月 11 日更换数据：此版本读取新数据，它知道而本插件尚未收录的物品仍会出现在物品列表中，默认关闭，勾选后启用。",
   news105b = "\"单独移动文字\"现在叫\"文字独立位置\"：勾选时，拖动过的文字会留在原处，锁定框体后也一样；取消勾选则回到法力条旁边。",
@@ -2219,6 +2292,13 @@ strings.zhCN = {
   optDrinkAt = "法力 <= 时喝水",
   tipDrinkAt = "法力等于或低于此值时显示“喝水”。",
   optShowNews = "更新后显示新内容",
+  tabBar = "法力条与文字",
+  tabLayout = "排列",
+  tabShow = "显示与警告",
+  tipTab = "显示设置的这一页。",
+  optWinSize = "窗口大小",
+  tipWinSize = "设置窗口和物品列表的大小。",
+  optAccount = "所有角色",
   tipShowNews = "较大的更新后，脱离战斗时用小窗口显示一次新内容。/fmf news 可查看此版本的新内容。",
   newsTitle = "Full Mana Forever %s：新内容",
   newsSettings = "打开设置",
@@ -2507,6 +2587,9 @@ strings.zhCN = {
 }
 
 strings.zhTW = {
+  news110a = "新的設定視窗：四個分頁（消耗品、法力條與文字、排列、顯示與警告），改為更窄的單欄，螢幕上留出更多空間。每個設定的名稱和數值都保持不變。",
+  news110b = "視窗大小：在「顯示與警告」分頁，設定視窗和物品列表可調為 100% 到 150%。",
+  news110c = "此視窗有「更新後顯示新內容」核取方塊：取消勾選後，更新後不再自動開啟此視窗。",
   news106a = "符文更安全了：現在只有當符文傷害的罕見致命一擊也不會殺死你時，符文才會亮起，普通傷害也按略高的值計算。最大生命力較低時，符文可能完全不再亮起。",
   news105a = "Almanac Forever 將於 12 月 11 日更換資料：此版本讀取新資料，它知道而本插件尚未收錄的物品仍會出現在物品列表中，預設關閉，勾選後啟用。",
   news105b = "\"單獨移動文字\"現在叫\"文字獨立位置\"：勾選時，拖動過的文字會留在原處，鎖定框架後也一樣；取消勾選則回到法力條旁邊。",
@@ -2531,6 +2614,13 @@ strings.zhTW = {
   optDrinkAt = "法力 <= 時喝水",
   tipDrinkAt = "法力等於或低於此值時顯示「喝水」。",
   optShowNews = "更新後顯示新內容",
+  tabBar = "法力條與文字",
+  tabLayout = "排列",
+  tabShow = "顯示與警告",
+  tipTab = "顯示設定的這一頁。",
+  optWinSize = "視窗大小",
+  tipWinSize = "設定視窗和物品列表的大小。",
+  optAccount = "所有角色",
   tipShowNews = "較大的更新後，脫離戰鬥時用小視窗顯示一次新內容。/fmf news 可查看此版本的新內容。",
   newsTitle = "Full Mana Forever %s：新內容",
   newsSettings = "開啟設定",
