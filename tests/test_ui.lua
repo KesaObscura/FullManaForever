@@ -1075,7 +1075,24 @@ test("1.1.0: secret sizes of the frame on the screen: language change, unlock, d
   local a = FullManaForeverAnchor
   eq(a.lockBtn.text, ns.L.btnLock, "lock button keeps the old language")
   ok(a.lockBtn.w and a.lockBtn.w >= 60, "lock button width lost")
-  a.scripts.OnDragStart(a); a.scripts.OnDragStop(a)
+  -- a dropped frame keeps the place the game gave it, also over /reload
+  a.scripts.OnDragStart(a)
+  a:ClearAllPoints(); a:SetPoint("CENTER", UIParent, "CENTER", 120, -40)
+  a.scripts.OnDragStop(a)
+  eq(ns.db.point[1], "CENTER"); eq(ns.db.point[4], 120); eq(ns.db.point[5], -40)
+  -- the text boxes: a drag with a secret place keeps the old place, without an error
+  local boxes = 0
+  for _, o in ipairs(M.all) do
+    if o.scripts and o.scripts.OnDragStop and o.parent == UIParent and o.kind == "Frame" and o.h == 16 and not o.name then
+      boxes = boxes + 1
+      o.secretGeo = true
+      local before = ns.db.textPoints and next(ns.db.textPoints)
+      o.scripts.OnDragStop(o)
+      eq(ns.db.textPoints and next(ns.db.textPoints), before, "text box place saved from a secret")
+      o.secretGeo = nil
+    end
+  end
+  ok(boxes > 0, "no text box found")
   ns.FreeBar(false); ns.FreeBar(true)
   M.tick()
   M.printed = {}

@@ -72,7 +72,7 @@ function methods:SetHeight(h) self.h = h end
 -- everything in it read back as secret numbers
 local function underHud(o)
   while o do
-    if o.name == "FullManaForeverAnchor" then return true end
+    if o.name == "FullManaForeverAnchor" or o.secretGeo then return true end
     o = o.parent
   end
 end
@@ -89,7 +89,7 @@ function methods:ClearAllPoints() self.points = {} end
 function methods:GetPoint() local p = self.points[1] or {} return p[1], p[2], p[3], p[4], p[5] end
 function methods:GetLeft() return geo(self, M.left) end
 function methods:GetTop() return geo(self, M.top) end
-function methods:GetCenter() return M.cx, M.cy end
+function methods:GetCenter() return geo(self, M.cx), geo(self, M.cy) end
 function methods:SetDesaturated(v) self.desaturated = v and true or false end
 function methods:SetScript(k, f) self.scripts[k] = f end
 function methods:GetScript(k) return self.scripts[k] end

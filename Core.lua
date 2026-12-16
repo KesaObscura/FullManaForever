@@ -1751,7 +1751,15 @@ end
 -- the first icon stays exactly where you dropped it, whatever the frame size.
 local function PinTopLeft()
   local l, t = ns.Plain(anchor:GetLeft()), ns.Plain(anchor:GetTop())
-  if not l or not t then return end
+  if not l or not t then
+    -- secret sizes: keep the place the game gave the dropped frame; pinned again once readable
+    local p, rel, rp, x, y = anchor:GetPoint()
+    x, y = ns.Plain(x), ns.Plain(y)
+    if x and y and type(p) == "string" and type(rp) == "string" and (rel == nil or rel == UIParent) then
+      db.point = { p, "UIParent", rp, x, y }
+    end
+    return
+  end
   anchor:ClearAllPoints()
   anchor:SetPoint("TOPLEFT", UIParent, "BOTTOMLEFT", l, t)
   db.point = { "TOPLEFT", "UIParent", "BOTTOMLEFT", l, t }
