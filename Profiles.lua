@@ -89,11 +89,18 @@ local function AdoptKnownRealm(r, unknownKey, full)
   local new = r.chars[unknownKey]
   -- the record under the unknown realm is this character's only with the same class
   if new and not (new.class and myClass and new.class ~= myClass) then
-    -- an own profile used meanwhile stays in use (what the player sees now); an older own
-    -- table of the old record is kept, under the other key
+    -- an own profile used meanwhile stays in use (what the player sees now); the older own
+    -- table of the old record is kept
     if new.profile == unknownKey and r.profiles[unknownKey] then
       r.profiles[found], r.profiles[unknownKey] = r.profiles[unknownKey], r.profiles[found]
       r.chars[found].profile = found
+    end
+    -- an own table left under the unknown realm is kept under a key no character gets, so
+    -- another character of that name does not start from it
+    if r.profiles[unknownKey] then
+      local keep = unknownKey .. "old"
+      while r.profiles[keep] do keep = keep .. "+" end
+      r.profiles[keep], r.profiles[unknownKey] = r.profiles[unknownKey], nil
     end
     r.chars[unknownKey] = nil
   end

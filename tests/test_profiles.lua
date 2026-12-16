@@ -427,19 +427,21 @@ test("1.1.0: an empty realm name: a known character keeps its record and own pro
   P = ns.Profiles
   eq(P.Me(), "Kesa Obscura-" .. R); eq(P.IsOwn(), false)
   eq(saved.chars["Kesa Obscura-?"], nil)
-  ok(saved.profiles["Kesa Obscura-" .. R] and saved.profiles["Kesa Obscura-?"], "a profile was deleted")
+  ok(saved.profiles["Kesa Obscura-" .. R] and saved.profiles["Kesa Obscura-?old"], "a profile was deleted")
+  eq(saved.profiles["Kesa Obscura-?"], nil, "a table left where another Kesa Obscura would find it")
+  saved.profiles["Kesa Obscura-?"], saved.profiles["Kesa Obscura-?old"] = saved.profiles["Kesa Obscura-?old"], nil
   -- an own profile chosen meanwhile, while the old record was on Shared, is kept
   saved.chars["Kesa Obscura-?"] = { profile = "Kesa Obscura-?", name = "Kesa Obscura", realm = "?", class = "PRIEST" }
   ns = M.load(saved, { name = "Kesa", surname = "Obscura", realm = "", class = "PRIEST" })
   eq(ns.Profiles.IsOwn(), true, "the choice made meanwhile is lost")
   eq(ns.db.iconSize, 60, "the settings made meanwhile are lost")
-  eq(saved.profiles["Kesa Obscura-?"].iconSize, 88, "the older own settings are not kept")
+  eq(saved.profiles["Kesa Obscura-?old"].iconSize, 88, "the older own settings are not kept")
   -- both records on their own profile: the one used meanwhile stays, the older one is kept
   saved.chars["Kesa Obscura-?"] = { profile = "Kesa Obscura-?", name = "Kesa Obscura", realm = "?", class = "PRIEST" }
   saved.profiles["Kesa Obscura-?"] = { iconSize = 64 }
   ns = M.load(saved, { name = "Kesa", surname = "Obscura", realm = "", class = "PRIEST" })
   eq(ns.db.iconSize, 64, "the settings of the last weeks are lost")
-  eq(saved.profiles["Kesa Obscura-?"].iconSize, 60, "the older own settings are not kept")
+  eq(saved.profiles["Kesa Obscura-?old+"].iconSize, 60, "the older own settings are not kept")
   -- a new character, or another class with the same name: a record of its own under "?"
   ns = M.load(saved, { name = "Hurma", surname = "Turman", realm = "", class = "WARRIOR" })
   eq(ns.Profiles.Me(), "Hurma Turman-?", "a warrior took the mage's record")
