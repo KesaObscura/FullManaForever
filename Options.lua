@@ -771,13 +771,7 @@ Build = function()
   local cdShow = Stepper(col, PAD + 4, L.optCdShow, function() return db.cdShow or 0 end,
     function(v) db.cdShow = v end, { step = 5, lo = 0, hi = 120, tip = L.tipCdShow,
       fmt = function(v) return v > 0 and L.cdShowSec:format(v) or L.cdShowOff end })
-  -- the label has its own line (long in some languages), the value and -/+ go under it in
-  -- the usual columns
-  c.Row(cdShow.label, PAD + 4, 48)
-  for _, part in ipairs({ { cdShow.field, FIELD_X }, { cdShow.minus, MINUS_X }, { cdShow.plus, PLUS_X } }) do
-    part[1]:ClearAllPoints()
-    part[1]:SetPoint("LEFT", cdShow.label, "LEFT", part[2] - cdShow.x, -22)
-  end
+  c.Row(cdShow.label, PAD + 4, 32)
   -- groups are chained (see PlaceGroups); the first one sits at a fixed spot. A group's own
   -- settings (the potion sound) sit right under it.
   -- each returns the frames to place, one per row
