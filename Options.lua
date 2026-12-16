@@ -303,6 +303,43 @@ local function Stepper(parent, x, text, get, set, o)
   return s
 end
 
+-- One list is open at a time. It closes on a click anywhere else, when its dropdown is greyed
+-- or hidden, when a window opens over the settings and when the settings close.
+local function CloseList()
+  local l = openList
+  openList = nil
+  if l then l:Hide() end
+end
+ns.CloseList = CloseList
+-- a click anywhere: the game tells every frame that asks (not every client has this)
+local mouseWatch = CreateFrame("Frame")
+local globalMouse = pcall(mouseWatch.RegisterEvent, mouseWatch, "GLOBAL_MOUSE_DOWN")
+mouseWatch:SetScript("OnEvent", function()
+  local l = openList
+  if l and not (l:IsMouseOver() or (l.dd and l.dd:IsMouseOver())) then CloseList() end
+end)
+-- without it: a click anywhere in the window the list belongs to closes the list
+local catcher
+local function ShowCatcher(dd)
+  if globalMouse then return end
+  local top = dd
+  while top:GetParent() and top:GetParent() ~= UIParent do top = top:GetParent() end
+  if not catcher then
+    catcher = CreateFrame("Frame")
+    catcher:EnableMouse(true)
+    catcher:SetScript("OnMouseDown", CloseList)
+  end
+  catcher:SetParent(top)
+  catcher:SetFrameStrata(top:GetFrameStrata())
+  catcher:SetFrameLevel((top:GetFrameLevel() or 1) + 45)
+  catcher:ClearAllPoints()
+  catcher:SetAllPoints(top)
+  catcher:Show()
+end
+local function HideCatcher()
+  if catcher then catcher:Hide() end
+end
+
 -- Blizzard-style dropdown: a button that opens a list below it.
 -- dd.Select(value) is what a click on a list row does (also used by the tests).
 local function Dropdown(parent, width, entries, getText, onPick)
@@ -337,9 +374,15 @@ local function Dropdown(parent, width, entries, getText, onPick)
   lbg:SetColorTexture(Skin.BG[1], Skin.BG[2], Skin.BG[3], 0.98)
   Skin.Edge(list, Skin.EDGE, 1)
   list:Hide()
+  list.dd = dd
+  dd.list = list
+  list:SetScript("OnHide", function()
+    if openList == list then openList = nil end
+    if not openList then HideCatcher() end
+  end)
 
   function dd.Select(value)
-    list:Hide()
+    CloseList()
     onPick(value)
   end
 
@@ -360,10 +403,12 @@ local function Dropdown(parent, width, entries, getText, onPick)
   list:SetSize(maxW + 4, #entries * 21 + 3)
 
   dd:SetScript("OnClick", function()
-    if list:IsShown() then list:Hide() return end
-    if openList and openList ~= list then openList:Hide() end
+    if list:IsShown() then CloseList() return end
+    CloseList()
+    if not dd:IsEnabled() then return end
     openList = list
     list:Show()
+    ShowCatcher(dd)
   end)
   dd:SetScript("OnHide", function() list:Hide() end)
   dd.Refresh = function()
@@ -535,6 +580,7 @@ Build = function()
   Tip(askYes, L.yes, L.confirmReset)
   ask:Hide()
   function ns.Confirm(text, action)
+    CloseList()
     askText:SetText(text)
     askYes:SetScript("OnClick", function()
       ask:Hide()
@@ -547,7 +593,7 @@ Build = function()
   win.shade = shade
   win:SetScript("OnShow", function() OnSettingsShown() end)
   -- a reset question never waits for the next opening (0.9.2)
-  win:SetScript("OnHide", function() ask:Hide(); winHiddenAt = GetTime(); UpdateShade() end)
+  win:SetScript("OnHide", function() CloseList(); ask:Hide(); winHiddenAt = GetTime(); UpdateShade() end)
 
   local title = Label(win, "Full Mana Forever  |cff888888v" .. ns.VersionText() .. "|r", "GameFontNormalLarge")
   Skin.PlaceTitle(title, win, PAD)
@@ -621,6 +667,7 @@ Build = function()
           end
           if w.valueBtn then w.valueBtn:SetEnabled(on) end
         elseif w.SetEnabled then -- dropdown or button
+          if not on and w.list and w.list:IsShown() then CloseList() end
           w:SetEnabled(on)
           w:SetAlpha(on and 1 or 0.5)
         else -- a label
@@ -1303,7 +1350,7 @@ function ns.RegisterPopup(f, key)
   shadow:SetPoint("TOPLEFT", -10, 10)
   shadow:SetPoint("BOTTOMRIGHT", 10, -10)
   shadow:SetColorTexture(0, 0, 0, 0.55)
-  f:HookScript("OnShow", function() CenterOnSettings(f); UpdateShade() end)
+  f:HookScript("OnShow", function() CloseList(); CenterOnSettings(f); UpdateShade() end)
   f:HookScript("OnHide", function() popupClosedAt = GetTime(); UpdateShade() end)
 end
 

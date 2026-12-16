@@ -115,6 +115,81 @@ test("1.1.0: locking in a fight and after it creates no frames", function()
   eq(M.created, frames, "frames created")
 end)
 
+-- 1.1.0: an open dropdown list closes on everything that should close it
+local function OpenDD(dd)
+  dd.scripts.OnClick(dd)
+  return dd.list
+end
+
+test("1.1.0: an open list closes on a click elsewhere, not on a click into it or its dropdown", function()
+  local ns = M.load(nil)
+  ns.ToggleOptions(true)
+  local style, colour = OptDD(ns, "full")[1], OptDD(ns, "normal")[1]
+  local list = OpenDD(style)
+  ok(list.shown, "list did not open")
+  list.mouseOver = true; M.Fire("GLOBAL_MOUSE_DOWN", "LeftButton"); list.mouseOver = nil
+  ok(list.shown, "closed by a click into the list")
+  style.mouseOver = true; M.Fire("GLOBAL_MOUSE_DOWN", "LeftButton"); style.mouseOver = nil
+  ok(list.shown, "closed by the mouse going down on its own dropdown")
+  M.Fire("GLOBAL_MOUSE_DOWN", "LeftButton")
+  ok(not list.shown, "still open after a click elsewhere")
+  -- a second list replaces the first; picking a row closes it
+  OpenDD(style)
+  local other = OpenDD(colour)
+  ok(not list.shown and other.shown, "two lists open")
+  colour.Select("reverse")
+  ok(not other.shown, "list open after picking")
+  eq(ns.db.iconGrow, "reverse")
+  OpenDD(style); OpenDD(style)
+  ok(not list.shown, "a second click on the dropdown did not close its list")
+end)
+
+test("1.1.0: a list closes when its dropdown greys out; a greyed dropdown does not open", function()
+  local ns = M.load(nil)
+  ns.ToggleOptions(true)
+  local style = OptDD(ns, "full")[1]
+  local list = OpenDD(style)
+  ns.db.showBar = false
+  ns.RefreshOptions()
+  ok(not style:IsEnabled(), "style not greyed without the bar")
+  ok(not list.shown, "list still open on a greyed dropdown")
+  OpenDD(style)
+  ok(not list.shown, "a greyed dropdown opened its list")
+end)
+
+test("1.1.0: a list closes when the item list, the profiles, a question or the settings close or open", function()
+  local ns = M.load(nil)
+  ns.ToggleOptions(true)
+  local style = OptDD(ns, "full")[1]
+  local cases = {
+    { "item list", function() ns.ToggleLibrary(true) end, function() ns.ToggleLibrary() end },
+    { "profiles", function() ns.ToggleProfiles(true) end, function() ns.ToggleProfiles() end },
+    { "question", function() ns.Confirm("?", M.noop) end, M.noop },
+    { "settings closed", function() ns.ToggleOptions() end, function() ns.ToggleOptions(true) end },
+  }
+  for _, c in ipairs(cases) do
+    local list = OpenDD(style)
+    ok(list.shown, c[1] .. ": list did not open")
+    c[2]()
+    ok(not list.shown, c[1] .. ": list still open")
+    c[3]()
+  end
+end)
+
+test("1.1.0: without the game's click event a click anywhere in the window closes the list", function()
+  local ns = M.load(nil, { unknownEvents = { GLOBAL_MOUSE_DOWN = true } })
+  ns.ToggleOptions(true)
+  local style = OptDD(ns, "full")[1]
+  local list = OpenDD(style)
+  local catcher = M.upvalue(M.upvalue(style.scripts.OnClick, "ShowCatcher"), "catcher")
+  ok(catcher and catcher.shown and catcher.mouse, "no click catcher over the window")
+  eq(catcher.parent, FullManaForeverOptions, "catcher not over the settings")
+  ok(catcher:GetFrameLevel() > FullManaForeverOptions:GetFrameLevel(), "catcher under the window's controls")
+  catcher.scripts.OnMouseDown(catcher, "LeftButton")
+  ok(not list.shown, "list still open after a click into the window")
+  ok(not catcher.shown, "catcher stays after the list closed")
+end)
+
 test("options: a failing widget build leaves the registry usable", function()
   local ns = M.load(nil)
   local ui = ns.UI

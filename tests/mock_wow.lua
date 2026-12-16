@@ -60,6 +60,10 @@ function methods:HookScript(k, f)
 end
 function methods:SetShown(v) if v then self:Show() else self:Hide() end end
 function methods:IsShown() return self.shown end
+-- tests set f.mouseOver on the frame the pointer is over
+function methods:IsMouseOver() return self.mouseOver and true or false end
+function methods:GetParent() return self.parent end
+function methods:SetParent(p) self.parent = p end
 function methods:IsVisible() return self.shown end
 function methods:SetSize(w, h) self.w, self.h = w, h end
 function methods:SetWidth(w) self.w = w end
@@ -139,6 +143,8 @@ end
 function methods:SetTexture(t) self.texture = t end
 function methods:GetTexture() return self.texture end
 function methods:RegisterEvent(e)
+  -- like the game: an event the client does not know is an error
+  if M.unknownEvents and M.unknownEvents[e] then error("Attempt to register unknown event \"" .. e .. "\"") end
   self.events = self.events or {}
   self.events[e] = true
   M.eventFrames[self] = true
@@ -187,6 +193,7 @@ function M.reset(opts)
   M.all = {}
   M.calls = {}
   M.eventFrames = {}
+  M.unknownEvents = opts.unknownEvents -- e.g. { GLOBAL_MOUSE_DOWN = true }: the client lacks them
   M.left, M.top = 500, 600
   M.failSetValue = false
   M.state = {
