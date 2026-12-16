@@ -124,7 +124,7 @@ end
 test("1.1.0: an open list closes on a click elsewhere, not on a click into it or its dropdown", function()
   local ns = M.load(nil)
   ns.ToggleOptions(true)
-  local style, colour = OptDD(ns, "full")[1], OptDD(ns, "normal")[1]
+  local style, grow = OptDD(ns, "full")[1], OptDD(ns, "normal")[1]
   local list = OpenDD(style)
   ok(list.shown, "list did not open")
   list.mouseOver = true; M.Fire("GLOBAL_MOUSE_DOWN", "LeftButton"); list.mouseOver = nil
@@ -135,9 +135,9 @@ test("1.1.0: an open list closes on a click elsewhere, not on a click into it or
   ok(not list.shown, "still open after a click elsewhere")
   -- a second list replaces the first; picking a row closes it
   OpenDD(style)
-  local other = OpenDD(colour)
+  local other = OpenDD(grow)
   ok(not list.shown and other.shown, "two lists open")
-  colour.Select("reverse")
+  grow.Select("reverse")
   ok(not other.shown, "list open after picking")
   eq(ns.db.iconGrow, "reverse")
   OpenDD(style); OpenDD(style)
@@ -184,7 +184,8 @@ test("1.1.0: without the game's click event a click anywhere in the window close
   local catcher = M.upvalue(M.upvalue(style.scripts.OnClick, "ShowCatcher"), "catcher")
   ok(catcher and catcher.shown and catcher.mouse, "no click catcher over the window")
   eq(catcher.parent, FullManaForeverOptions, "catcher not over the settings")
-  ok(catcher:GetFrameLevel() > FullManaForeverOptions:GetFrameLevel(), "catcher under the window's controls")
+  ok(catcher:GetFrameLevel() > style:GetFrameLevel(), "catcher under the window's controls")
+  ok(catcher:GetFrameLevel() < FullManaForeverOptions.shade:GetFrameLevel(), "catcher over the shade")
   catcher.scripts.OnMouseDown(catcher, "LeftButton")
   ok(not list.shown, "list still open after a click into the window")
   ok(not catcher.shown, "catcher stays after the list closed")
