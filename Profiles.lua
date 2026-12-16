@@ -69,11 +69,45 @@ function P.Migrate(r)
 end
 
 -- the character is known: remember it (class, level, last login) for the profiles window
+-- Since about 20 Nov 2026 the game answers the realm with an empty name: characters seen before
+-- keep their record (and their own profile) when exactly one record has the same name and class
+-- and a known realm. A record made meanwhile under the unknown realm is merged into it.
+local function AdoptKnownRealm(r, unknownKey, full)
+  local okC, _, myClass = pcall(UnitClass, "player")
+  if not okC or type(myClass) ~= "string" or IsSecret(myClass) then myClass = nil end
+  local found
+  for key, c in pairs(r.chars) do
+    local name, realm = key:match("^(.*)%-([^%-]*)$")
+    if key ~= unknownKey and realm and realm ~= "?" and (c.name or name) == full
+      and (not myClass or not c.class or c.class == myClass) then
+      if found then return nil end -- two such characters: which one is unclear, keep the new key
+      found = key
+    end
+  end
+  if not found then return nil end
+  local new = r.chars[unknownKey]
+  if new then
+    local old = r.chars[found]
+    -- an own profile chosen meanwhile, while the old record had none in use, is kept
+    if new.profile == unknownKey and r.profiles[unknownKey] and old.profile ~= found then
+      r.profiles[found], r.profiles[unknownKey] = r.profiles[unknownKey], nil -- what the player sees now
+      old.profile = found
+      for _, c in pairs(r.chars) do if c.profile == unknownKey then c.profile = found end end
+    end
+    r.chars[unknownKey] = nil
+  end
+  return found
+end
+
 function P.Init(r)
   root = r
   P.Migrate(r)
   local full, realm, oldKey
   me, full, realm, oldKey = CharKey()
+  local adopted = me and realm == "?" and AdoptKnownRealm(r, me, full)
+  if adopted then
+    me, realm, oldKey = adopted, r.chars[adopted].realm or adopted:match("%-([^%-]*)$"), adopted
+  end
   if me then
     -- 0.8.6: keys get the surname; the character's record and own profile move along
     -- only when the class matches: before 0.8.6 two characters with the same first name
