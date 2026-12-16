@@ -11,7 +11,6 @@ local groupRows = {}      -- consumable groups in the window: { cb, st, i, place
 local groupTail           -- { frame, dx }: what follows the last group (rune margin)
 local registry = widgets  -- where the widget helpers register (see WithRegistry)
 local openList            -- the dropdown list that is open right now (only one at a time)
-local widgetPage = {}     -- [index in widgets] = tab of its page; header widgets have none
 local edits = {}          -- text fields of the settings: a tab switch takes their focus
 -- windows that open over the settings (item list, profiles): one at a time, the settings dimmed
 local popups = {}         -- [key] = frame
@@ -236,7 +235,8 @@ local function Stepper(parent, x, text, get, set, o)
   end
   local function step(v, dir)
     if o.next then return o.next(v, dir) end
-    return tonumber(("%.2f"):format(math.min(o.hi, math.max(o.lo, v + dir * o.step))))
+    local hi = type(o.hi) == "function" and o.hi() or o.hi
+    return tonumber(("%.2f"):format(math.min(hi, math.max(o.lo, v + dir * o.step))))
   end
   local function change(dir)
     local v = get()
@@ -273,7 +273,8 @@ local function Stepper(parent, x, text, get, set, o)
   local function typed(n)
     if o.input then return o.input(n) end
     local v = math.floor(n + 0.5) / (o.scale or 1)
-    return tonumber(("%.2f"):format(math.min(o.hi, math.max(o.lo, v))))
+    local hi = type(o.hi) == "function" and o.hi() or o.hi
+    return tonumber(("%.2f"):format(math.min(hi, math.max(o.lo, v))))
   end
   s.edit:SetScript("OnEnterPressed", function(self)
     local n = tonumber(((self:GetText() or ""):gsub(",", "."):gsub("[^%d%.%-]", "")))
@@ -506,7 +507,6 @@ local function Rebuild()
   end
   win = nil
   wipe(widgets)
-  wipe(widgetPage)
   wipe(edits)
   wipe(groupRows)
   groupTail = nil
@@ -612,11 +612,9 @@ Build = function()
   local profBtn = Button(win, L.optProfiles, 120)
   -- under the game's frame the title and the close button sit in its title band: the
   -- profile row is the first row below it (0.9.11)
-  if T > 0 then
-    profBtn:SetPoint("TOPRIGHT", win, "TOPRIGHT", -PAD, -9 - T)
-  else
-    profBtn:SetPoint("RIGHT", close, "LEFT", -12, 0)
-  end
+  -- without the game's frame the profile row gets its own line under the title
+  local HT = T > 0 and T or 30
+  profBtn:SetPoint("TOPRIGHT", win, "TOPRIGHT", -PAD, -9 - HT)
   profBtn:SetScript("OnClick", function() ns.ToggleProfiles(true) end)
   Tip(profBtn, L.optProfiles, L.tipProfiles)
   local prof = Dropdown(win, 190, {
@@ -636,8 +634,8 @@ Build = function()
   -- the header stays on every tab: profile row, the unlock switch, the tabs
   local unlockCb = Check(win, L.optUnlock, function() return not db.locked end,
     function(v) db.locked = not v; ns.ApplyLock() end, L.tipUnlock)
-  unlockCb:SetPoint("TOPLEFT", win, "TOPLEFT", PAD, -40 - T)
-  local TAB_Y, PAGE_TOP = -72 - T, 102 + T
+  unlockCb:SetPoint("TOPLEFT", win, "TOPLEFT", PAD, -40 - HT)
+  local TAB_Y, PAGE_TOP = -72 - HT, 102 + HT
   local tabNames = { L.optGroups, L.tabBar, L.tabLayout, L.tabShow }
   local tabs, pages = {}, {}
   win.tabs, win.pages = tabs, pages
@@ -657,7 +655,6 @@ Build = function()
   tabLine:SetHeight(1)
   tabLine:SetPoint("TOPLEFT", win, "TOPLEFT", PAD, TAB_Y - 24)
   tabLine:SetPoint("TOPRIGHT", win, "TOPRIGHT", -PAD, TAB_Y - 24)
-  widgetPage = {}
 
   -- one page per tab, one column each; every page is built once and only shown or hidden
   local function Page(index)
@@ -666,7 +663,7 @@ Build = function()
     pg:SetSize(W, 10)
     pg:Hide()
     pages[index] = pg
-    local c = { frame = pg, y = -8, first = #widgets + 1 }
+    local c = { frame = pg, y = -8 }
     function c.Row(frame, x, dy)
       frame:SetPoint("TOPLEFT", pg, "TOPLEFT", x or PAD, c.y)
       c.y = c.y - (dy or 26)
@@ -678,7 +675,6 @@ Build = function()
   end
   win.pageH = {}
   local function EndPage(c, index)
-    for k = c.first, #widgets do widgetPage[k] = index end
     win.pageH[index] = -c.y
   end
 
@@ -1130,7 +1126,10 @@ Build = function()
     -- next box right after this label (label lengths differ a lot between languages)
     x = x + 28 + math.max(60, math.ceil(cb.label:GetStringWidth() or 80)) + 18
   end
-  c.y = c.y - 34
+  c.y = c.y - 30
+  -- the short "what's new" window after an update (0.9.17)
+  c.Row(Check(col, L.optShowNews, function() return db.showNews ~= false end,
+    function(v) db.showNews = v end, L.tipShowNews), PAD, 34)
   -- mana warnings to the group chat (0.9.10): its own section like the others; off by default,
   -- nothing is written in the player's name unasked
   c.Row(Header(col, L.optOomHdr), PAD, 26)
@@ -1208,10 +1207,6 @@ Build = function()
     { step = 0.05, lo = 0.10, hi = 0.60, textKey = "oomLowText", default = L.lowMsg })
   OomRow(L.optOomOut, L.tipOomOut, "oomOut", "oomOutAt",
     { step = 0.01, lo = 0.02, hi = 0.20, textKey = "oomOutText", default = L.oomMsg })
-  -- the short "what's new" window after an update (0.9.17)
-  c.y = c.y - 4
-  c.Row(Check(col, L.optShowNews, function() return db.showNews ~= false end,
-    function(v) db.showNews = v end, L.tipShowNews), PAD, 34)
   -- what belongs to the account: the language and the size of the windows
   c.Row(Header(col, L.optAccount), PAD, 26)
   local langLabel = Label(col, L.optLang .. ":")
@@ -1233,9 +1228,9 @@ Build = function()
   c.Right(lang)
   c.Row(langLabel, PAD + 4, 30)
   TipBoth(col, langLabel, lang, L.optLang, L.tipLang)
-  local winSize = Stepper(col, PAD + 4, L.optWinSize, function() return ns.WinScale() end,
+  local winSize = Stepper(col, PAD + 4, L.optWinSize, function() return math.min(ns.WinScale(), ns.MaxWinScale()) end,
     function(v) ns.acct.optScale = v; ns.ApplyWinScale() end,
-    { step = 0.1, lo = 1, hi = 1.5, fmt = pct, scale = 100, tip = L.tipWinSize })
+    { step = 0.1, lo = 1, hi = function() return ns.MaxWinScale() end, fmt = pct, scale = 100, tip = L.tipWinSize })
   c.Row(winSize.label, PAD + 4, 30)
   EndPage(c, 4)
   PlaceGroups(true)
@@ -1349,15 +1344,35 @@ function ns.WinScale()
   local v = tonumber(ns.acct and ns.acct.optScale) or 1
   return math.min(1.5, math.max(1, v))
 end
+-- the largest size at which a window of height h still fits 95 % of the screen
+local function Fit(h)
+  local sh = UIParent:GetHeight() or 0
+  if sh > 0 and h and h > 0 then return sh * 0.95 / h end
+  return math.huge
+end
+-- the largest size the setting offers on this screen: both windows stay whole, never below 100 %
+function ns.MaxWinScale()
+  local h = math.max(win and win:GetHeight() or 0, popups.items and popups.items:GetHeight() or 0)
+  return math.max(1, math.min(1.5, math.floor(Fit(h) * 10 + 0.001) / 10))
+end
+-- sets a window's scale, its top left corner stays where it is on the screen
+local function Rescale(f, s)
+  local old = f:GetScale() or 1
+  if math.abs(old - s) < 0.0001 then return end
+  local l, t = f:GetLeft(), f:GetTop()
+  f:SetScale(s)
+  if l and t then
+    f:ClearAllPoints()
+    f:SetPoint("TOPLEFT", UIParent, "BOTTOMLEFT", l * old / s, t * old / s)
+    if f == win then ns.acct.optPoint = { l * old / s, t * old / s } end
+  end
+end
 function ns.ApplyWinScale()
   local s = ns.WinScale()
-  if win then
-    -- small screens or a big UI scale: the whole window stays on the screen (0.9.1)
-    local sh, wh = UIParent:GetHeight() or 0, win:GetHeight() or 0
-    if sh > 0 and wh * s > sh * 0.95 then s = sh * 0.95 / wh end
-    win:SetScale(s)
-  end
-  if popups.items then popups.items:SetScale(ns.WinScale()) end
+  -- small screens or a big UI scale: the whole window stays on the screen (0.9.1)
+  if win then Rescale(win, math.min(s, Fit(win:GetHeight()))) end
+  local items = popups.items
+  if items then Rescale(items, math.min(s, Fit(items:GetHeight()))) end
 end
 
 -- the frame was locked or unlocked: the rows that only work while unlocked are greyed or not
@@ -1415,7 +1430,7 @@ function ns.RegisterPopup(f, key)
   shadow:SetColorTexture(0, 0, 0, 0.55)
   f:HookScript("OnShow", function()
     CloseList()
-    if key == "items" then f:SetScale(ns.WinScale()) end
+    if key == "items" then f:SetScale(math.min(ns.WinScale(), Fit(f:GetHeight()))) end
     CenterOnSettings(f)
     UpdateShade()
   end)

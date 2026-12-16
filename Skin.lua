@@ -252,7 +252,6 @@ function Skin.Arrow(b, dir)
   return true
 end
 
--- the divider line under a section header
 -- a tab of a window: a flat button with a bronze edge; the chosen tab is lit, its text gold
 function Skin.Tab(b)
   local bg = b:CreateTexture(nil, "BACKGROUND")
@@ -268,6 +267,7 @@ function Skin.Tab(b)
   b.SetChosen(false)
 end
 
+-- the divider line under a section header
 function Skin.Divider(parent)
   local t = parent:CreateTexture(nil, "ARTWORK")
   t:SetHeight(1)

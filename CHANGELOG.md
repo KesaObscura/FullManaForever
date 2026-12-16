@@ -2,8 +2,8 @@
 
 **Full Mana Forever 1.1.0**
 
-- **New settings window:** four tabs (*Consumables*, *Bar & texts*, *Layout*, *Show & warn*) in one narrower column, so the icons stay in view while you change them. Every setting keeps its name and value; the tab you used last opens again
-- **Window size:** 100 to 150 % for the settings and the item list (*Show & warn*, *All characters*)
+- **New settings window:** four tabs (*Consumables*, *Bar & texts*, *Layout*, *Show & warn*), narrower, with one column, so more of the screen stays free. The profile and *Unlock frame* stay at the top on every tab. Every setting keeps its name and value; the tab you used last opens again
+- **Window size:** 100 to 150 % for the settings and the item list (*Show & warn*, *All characters*), as far as your screen holds them
 - The "what's new" window has the box *Show what's new after an update*, the same switch as in the settings
 - *Texts in their own place* and *Move the bar separately* always show on *Layout*, greyed while the frame is locked
 - An open list in the settings closes when you click anywhere else, open another window or switch tabs; a greyed list no longer opens

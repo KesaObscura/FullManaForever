@@ -305,6 +305,47 @@ test("1.1.0: window size 100-150 % for the settings and the item list, kept for 
   ok(FullManaForeverOptions:GetScale() * h <= h * 0.95 + 0.001, "window larger than the screen")
 end)
 
+test("1.1.0: the window size offers only what the screen holds; the window keeps its top left corner", function()
+  local ns = M.load(nil)
+  UIParent.h = 690 -- a small screen: the settings fill most of it already
+  ns.ToggleOptions(true)
+  local size
+  for _, w in ipairs(M.upvalue(ns.RefreshOptions, "widgets")) do
+    if w.minus and w.label and w.label.text == ns.L.optWinSize .. ":" then size = w end
+  end
+  eq(ns.MaxWinScale(), 1, "more than 100 % offered on a small screen")
+  ns.RefreshOptions()
+  ok(not size.plus:IsEnabled(), "+ usable although nothing would grow")
+  ns.acct.optScale = 1.5 -- saved on a bigger screen
+  ns.ApplyWinScale(); ns.RefreshOptions()
+  eq(size.value.text, "100%", "shows a size the screen cannot hold")
+  ok(FullManaForeverOptions:GetScale() * FullManaForeverOptions:GetHeight() <= 690 * 0.95 + 0.01, "settings taller than the screen")
+  ns.ToggleLibrary(true)
+  ok(FullManaForeverItems:GetScale() * FullManaForeverItems:GetHeight() <= 690 * 0.95 + 0.01, "item list taller than the screen")
+  ns.ToggleLibrary()
+  -- a low UI scale: the whole range
+  UIParent.h = 1300
+  ns.acct.optScale = 1
+  ns.ApplyWinScale(); ns.RefreshOptions()
+  eq(ns.MaxWinScale(), 1.5)
+  M.left, M.top = 500, 600
+  size.plus.scripts.OnClick(size.plus)
+  eq(ns.acct.optScale, 1.1)
+  local p = FullManaForeverOptions.points[#FullManaForeverOptions.points]
+  eq(p[1], "TOPLEFT"); eq(p[3], "BOTTOMLEFT")
+  ok(math.abs(p[4] * 1.1 - 500) < 0.01 and math.abs(p[5] * 1.1 - 600) < 0.01, "top left corner moved on the screen")
+  eq(ns.acct.optPoint[1], p[4], "new place not kept")
+  UIParent.h = nil
+end)
+
+test("1.1.0: a saved tab that is not a tab opens the first one", function()
+  for _, bad in ipairs({ 0, 7, "x", -1 }) do
+    local ns = M.load({ optTab = bad })
+    ns.ToggleOptions(true)
+    eq(select(2, ShownPages()), 1, "tab " .. tostring(bad))
+  end
+end)
+
 test("options: a failing widget build leaves the registry usable", function()
   local ns = M.load(nil)
   local ui = ns.UI
@@ -671,7 +712,7 @@ test("1.1.0: every section on its tab, in its order", function()
   above("optBarHdr", "optBar"); above("optBar", "optTextsHdr"); above("optTextsHdr", "optManaText")
   above("optDisplay", "optReset"); above("optReset", "optAppearance"); above("optAppearance", "optLayout")
   above("optLayout", "optBarPos")
-  above("optVisibility", "optOomHdr"); above("optOomHdr", "optShowNews"); above("optShowNews", "optAccount")
+  above("optVisibility", "optShowNews"); above("optShowNews", "optOomHdr"); above("optOomHdr", "optAccount")
   above("optAccount", "optLang")
 end)
 
@@ -765,7 +806,8 @@ test("0.9.11: with the game's textures the windows build in the game's look, eve
   local win = _G.FullManaForeverOptions
   eq(win.skinTop, ns.Skin.TOP, "no title band inside the window")
   ok(win.skinPortrait and _G.FullManaForeverItems.skinPortrait, "no logo in the corner")
-  eq(win:GetHeight(), before + ns.Skin.TOP, "window not taller by the band")
+  -- the flat look keeps a line of 30 px under its title for the profile row; the game's frame its band
+  eq(win:GetHeight(), before + ns.Skin.TOP - 30, "window height does not follow the band")
   _G.NineSliceUtil, _G.C_Texture = nil, nil
 end)
 
