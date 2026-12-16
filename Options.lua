@@ -790,7 +790,7 @@ Build = function()
         function() return IconsOn() and db.enabled.potion end)
       -- three sounds of the addon's own: picking one plays it
       local kindLabel = Label(col, L.optSoundKind .. ":")
-      local kind = Dropdown(col, 170, {
+      local kind = Dropdown(col, DD_W, {
         { value = "drop", text = L.sndDrop }, { value = "crystal", text = L.sndCrystal },
         { value = "glass", text = L.sndGlass },
       }, function() return soundText[db.potionSoundKind or "drop"] or L.sndDrop end,
@@ -799,7 +799,8 @@ Build = function()
         if ns.PlayPotionSound then ns.PlayPotionSound() end
         ns.RefreshOptions()
       end)
-      kind:SetPoint("LEFT", kindLabel, "LEFT", VALUE_X - PAD - 30, 0)
+      -- as wide as every list of the settings, the same left and right edge
+      kind:SetPoint("LEFT", kindLabel, "LEFT", W - PAD - DD_W - (PAD + 30), 0)
       TipBoth(col, kindLabel, kind, L.optSoundKind, L.tipSoundKind)
       ActiveIf(function() return IconsOn() and db.enabled.potion and db.potionSound end, kindLabel, kind)
       return { snd, kindLabel }

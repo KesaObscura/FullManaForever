@@ -355,6 +355,20 @@ test("1.1.0: at 150 % the settings open where they were left, also after /reload
   UIParent.h = nil
 end)
 
+test("1.1.0: every list of the settings has the same width; the sound list ends where the others end", function()
+  local ns = M.load(nil)
+  ns.ToggleOptions(true)
+  local style, sound = OptDD(ns, "full")[1], OptDD(ns, "drop")[1]
+  ok(style and sound, "lists not found")
+  for _, w in ipairs(M.upvalue(ns.RefreshOptions, "widgets")) do
+    if w.Select and w.entries and w.entries[1].value ~= "shared" then eq(w.w, style.w, "width of the list " .. tostring(w.entries[1].text)) end
+  end
+  -- style: right edge at the page's right edge minus the padding; sound: label at 16 + 30, list from there
+  local p = sound.points[1]
+  -- its label sits under the potion switch (16), indented like a status line (+30)
+  eq(16 + 30 + p[4] + sound.w, FullManaForeverOptions:GetWidth() - 16, "sound list does not end with the others")
+end)
+
 test("1.1.0: a saved tab that is not a tab opens the first one", function()
   for _, bad in ipairs({ 0, 7, "x", -1 }) do
     local ns = M.load({ optTab = bad })
