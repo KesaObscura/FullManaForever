@@ -8,8 +8,8 @@
 - *Texts in their own place* and *Move the bar separately* always show on *Layout*, greyed while the frame is locked
 - An open list in the settings closes when you click anywhere else, open another window or switch tabs; a greyed list no longer opens
 - The settings window stays open as it is when you lock or unlock the frame, switch between row and column or change the profile
-- Fixed: changing the language could stop with an error and leave the old language until /reload
-- Fixed: since late November characters could start again on *Shared* and show twice under *Profiles*; they now use their own profile again
+- Fixed: changing the language in the settings could end with an error and keep the old language until /reload
+- Fixed: since about 20 November a character with its own settings could start on *Shared* and be listed twice under *Profiles*; it now uses its own settings again and the second entry is gone
 
 **Full Mana Forever 1.0.6**
 
