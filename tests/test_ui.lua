@@ -338,6 +338,23 @@ test("1.1.0: the window size offers only what the screen holds; the window keeps
   UIParent.h = nil
 end)
 
+test("1.1.0: at 150 % the settings open where they were left, also after /reload and a language change", function()
+  UIParent.h = 2000
+  local saved = { optScale = 1.5, optPoint = { 600, 900 } }
+  for round = 1, 3 do
+    local ns = M.load(saved)
+    M.left, M.top = 600, 900 -- the game reads the saved corner back at once
+    ns.ToggleOptions(true)
+    eq(FullManaForeverOptions:GetScale(), 1.5, "round " .. round .. ": size")
+    eq(saved.optPoint[1], 600, "round " .. round .. ": place moved"); eq(saved.optPoint[2], 900)
+    local p = FullManaForeverOptions.points[#FullManaForeverOptions.points]
+    eq(p[4], 600, "round " .. round .. ": opened elsewhere"); eq(p[5], 900)
+    OptDD(ns, "auto")[1].Select(round == 2 and "deDE" or "enUS")
+    eq(saved.optPoint[1], 600, "round " .. round .. ": place moved by the language change")
+  end
+  UIParent.h = nil
+end)
+
 test("1.1.0: a saved tab that is not a tab opens the first one", function()
   for _, bad in ipairs({ 0, 7, "x", -1 }) do
     local ns = M.load({ optTab = bad })

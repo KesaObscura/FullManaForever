@@ -1229,7 +1229,7 @@ Build = function()
   c.Row(langLabel, PAD + 4, 30)
   TipBoth(col, langLabel, lang, L.optLang, L.tipLang)
   local winSize = Stepper(col, PAD + 4, L.optWinSize, function() return math.min(ns.WinScale(), ns.MaxWinScale()) end,
-    function(v) ns.acct.optScale = v; ns.ApplyWinScale() end,
+    function(v) ns.acct.optScale = v; ns.ApplyWinScale(true) end,
     { step = 0.1, lo = 1, hi = function() return ns.MaxWinScale() end, fmt = pct, scale = 100, tip = L.tipWinSize })
   c.Row(winSize.label, PAD + 4, 30)
   EndPage(c, 4)
@@ -1367,12 +1367,15 @@ local function Rescale(f, s)
     if f == win then ns.acct.optPoint = { l * old / s, t * old / s } end
   end
 end
-function ns.ApplyWinScale()
+-- move: the size changed while the window is open, its top left corner stays on the screen;
+-- otherwise (a new window) the scale is set to the saved place as it is
+function ns.ApplyWinScale(move)
   local s = ns.WinScale()
+  local set = move and Rescale or function(f, v) f:SetScale(v) end
   -- small screens or a big UI scale: the whole window stays on the screen (0.9.1)
-  if win then Rescale(win, math.min(s, Fit(win:GetHeight()))) end
+  if win then set(win, math.min(s, Fit(win:GetHeight()))) end
   local items = popups.items
-  if items then Rescale(items, math.min(s, Fit(items:GetHeight()))) end
+  if items then set(items, math.min(s, Fit(items:GetHeight()))) end
 end
 
 -- the frame was locked or unlocked: the rows that only work while unlocked are greyed or not
