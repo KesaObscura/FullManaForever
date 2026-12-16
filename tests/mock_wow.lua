@@ -68,14 +68,27 @@ function methods:IsVisible() return self.shown end
 function methods:SetSize(w, h) self.w, self.h = w, h end
 function methods:SetWidth(w) self.w = w end
 function methods:SetHeight(h) self.h = h end
-function methods:GetWidth() return self.w end
-function methods:GetHeight() return self.h end
+-- M.secretGeometry (seen in game, 16 Dec): sizes, places and text widths of the HUD frame and
+-- everything in it read back as secret numbers
+local function underHud(o)
+  while o do
+    if o.name == "FullManaForeverAnchor" then return true end
+    o = o.parent
+  end
+end
+local function geo(o, v)
+  if M.secretGeometry and v ~= nil and underHud(o) then return M.secret(v) end
+  return v
+end
+M.geo = geo
+function methods:GetWidth() return geo(self, self.w) end
+function methods:GetHeight() return geo(self, self.h) end
 function methods:SetPoint(...) self.points[#self.points + 1] = { ... } end
 function methods:SetAllPoints() self.allPoints = true end
 function methods:ClearAllPoints() self.points = {} end
 function methods:GetPoint() local p = self.points[1] or {} return p[1], p[2], p[3], p[4], p[5] end
-function methods:GetLeft() return M.left end
-function methods:GetTop() return M.top end
+function methods:GetLeft() return geo(self, M.left) end
+function methods:GetTop() return geo(self, M.top) end
 function methods:GetCenter() return M.cx, M.cy end
 function methods:SetDesaturated(v) self.desaturated = v and true or false end
 function methods:SetScript(k, f) self.scripts[k] = f end
@@ -93,7 +106,7 @@ function methods:GetStringWidth()
   -- 6 px a letter, 12 for Chinese and Korean signs (three bytes in UTF-8)
   local w = 0
   for ch in tostring(t or ""):gmatch("[%z\1-\127\194-\244][\128-\191]*") do w = w + (#ch >= 3 and 12 or 6) end
-  return w
+  return M.geo(self, w)
 end
 function methods:SetTextScale(s) self.textScale = s end
 function methods:Raise() self.raised = (self.raised or 0) + 1 end
@@ -204,6 +217,7 @@ function M.reset(opts)
   M.unknownEvents = opts.unknownEvents -- e.g. { GLOBAL_MOUSE_DOWN = true }: the client lacks them
   M.left, M.top = 500, 600
   M.failSetValue = false
+  M.secretGeometry = opts.secretGeometry
   M.state = {
     manaPct = 1, maxMana = 1000, maxHP = 2000, healthPct = 1,
     bags = opts.bags or {}, cooldowns = {}, class = opts.class or "PRIEST",
@@ -231,6 +245,7 @@ function M.reset(opts)
       M.auraBox = f
     end
     -- M.keepOldNames: like the game, a new frame does not take over a name already in use
+    f.name = name
     if name and not (M.keepOldNames and _G[name]) then _G[name] = f end
     return f
   end

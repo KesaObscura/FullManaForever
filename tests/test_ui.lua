@@ -1063,3 +1063,23 @@ test("1.0.2: a text field under each warning: saves the cleaned text, shows the 
   eq(low.alpha, 0.5, "field not greyed")
   ns.db.oomChat = "off"; ns.db.oomLow = true
 end)
+
+-- seen in game, 16 Dec (1.1.0 test build, after /fmf selftest): sizes and text widths of the frame
+-- on the screen read back as secret numbers; a language change then stopped half way
+test("1.1.0: secret sizes of the frame on the screen: language change, unlock, drag and selftest still work", function()
+  local ns = M.load({ locked = false, barFree = true }, { secretGeometry = true })
+  M.state.manaPct = 0.8; M.tick()
+  ns.ToggleOptions(true)
+  OptDD(ns, "auto")[1].Select("deDE")
+  eq(ns.L.btnLock, "Sperren", "language not switched")
+  local a = FullManaForeverAnchor
+  eq(a.lockBtn.text, ns.L.btnLock, "lock button keeps the old language")
+  ok(a.lockBtn.w and a.lockBtn.w >= 60, "lock button width lost")
+  a.scripts.OnDragStart(a); a.scripts.OnDragStop(a)
+  ns.FreeBar(false); ns.FreeBar(true)
+  M.tick()
+  M.printed = {}
+  SlashCmdList.FULLMANAFOREVER("selftest")
+  local all = table.concat(M.printed, "\n")
+  ok(all:find("No errors", 1, true) or all:find("Keine Fehler", 1, true), "selftest errors: " .. all)
+end)

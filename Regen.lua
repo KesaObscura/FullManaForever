@@ -251,7 +251,7 @@ function ns.BuffPlusCreate(parent, font)
             fs:SetTextColor(1, 1, 1)
             fs:SetPoint("CENTER")
             fs:SetText(label)
-            b:SetSize(math.ceil(fs:GetStringWidth() or 24) + 1, 12)
+            b:SetSize(math.ceil(ns.Plain(fs:GetStringWidth()) or 24) + 1, 12)
             if b.EnableMouse then b:EnableMouse(false) end
           end,
         })

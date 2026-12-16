@@ -1214,11 +1214,12 @@ Build = function()
     if code == ns.acct.language then return end -- rebuilding creates new frames: only on a change
     ns.acct.language = code
     ns.SetLanguage(code)
-    ns.OnLanguageChanged()
     if panelButton then panelButton:SetText(L.optOpen); FitWidth(panelButton, 220) end
     Rebuild()
     if ns.RebuildLibrary then ns.RebuildLibrary(true) end
     if ns.DropProfiles then ns.DropProfiles() end
+    -- the frame on the screen last: the settings get the new language whatever happens there
+    ns.OnLanguageChanged()
   end)
   c.Right(lang)
   c.Row(langLabel, PAD + 4, 30)

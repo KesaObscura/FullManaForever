@@ -8,6 +8,7 @@
 - *Texts in their own place* and *Move the bar separately* always show on *Layout*, greyed while the frame is locked
 - An open list in the settings closes when you click anywhere else, open another window or switch tabs; a greyed list no longer opens
 - The settings window stays open as it is when you lock or unlock the frame, switch between row and column or change the profile
+- Fixed: changing the language could stop with an error and leave the old language until /reload
 
 **Full Mana Forever 1.0.6**
 

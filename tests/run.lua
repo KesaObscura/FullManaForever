@@ -12,7 +12,7 @@ for _, f in ipairs({ "test_core.lua", "test_ui.lua", "test_profiles.lua", "test_
   if chunk then chunk() end
 end
 for _, t in ipairs(tests) do
-  local ok, err = pcall(t.fn)
+  local ok, err = xpcall(t.fn, function(e) return os.getenv("TRACE") and debug.traceback(e) or e end)
   if ok then io.write("ok   ", t.name, "\n") else failed = failed + 1; io.write("FAIL ", t.name, "\n     ", tostring(err), "\n") end
 end
 io.write(("\n%d tests, %d failed\n"):format(#tests, failed))
