@@ -449,10 +449,8 @@ local function PlaceGroups(force)
   end
 end
 
-local stale -- the closed window still shows another profile: built anew when it opens
-local builtVertical -- the layout the open window was built for (row or column)
+-- only a language change builds the window anew (every text changes)
 local function Rebuild()
-  stale = false
   local point
   if win then
     point = { win:GetPoint() }
@@ -478,7 +476,6 @@ Build = function()
     __index = function(_, k) return ns.db[k] end,
     __newindex = function(_, k, v) ns.db[k] = v end,
   })
-  builtVertical = ns.db.vertical and true or false
   win = CreateFrame("Frame", "FullManaForeverOptions", UIParent)
   -- its own place, kept for the account (0.9.1): the centre covered the icons while placing
   -- them. First time: at the right edge, away from the icons in the middle
@@ -654,17 +651,15 @@ Build = function()
     function(v) db.locked = not v; ns.ApplyLock() end, L.tipUnlock)
   c.Row(unlockCb)
   -- mana numbers, rule seconds and regen: each can be dragged on its own, only while unlocked.
-  -- Both rows show only while the frame is unlocked (0.9.19: the window had grown too tall;
-  -- unlocking rebuilds the window)
-  if not db.locked then
-    local freeCb = Check(col, L.optTextFree, function() return db.textFree end,
-      function(v) db.textFree = v; ns.PositionBar(); ns.ApplyLock() end, L.tipTextFree)
-    c.Row(freeCb, PAD + 26) -- a sub-setting of unlock: indented like "Whole seconds"
-    -- the bar apart from the icons, dragged on its own while unlocked
-    c.Row(Check(col, L.optBarFree, function() return db.barFree end,
-      function(v) ns.FreeBar(v) end, L.tipBarFree,
-      function() return db.showBar end), PAD + 26)
-  end
+  -- Both rows are always there and greyed while the frame is locked
+  local freeCb = Check(col, L.optTextFree, function() return db.textFree end,
+    function(v) db.textFree = v; ns.PositionBar(); ns.ApplyLock() end, L.tipTextFree,
+    function() return not db.locked end)
+  c.Row(freeCb, PAD + 26) -- a sub-setting of unlock: indented like "Whole seconds"
+  -- the bar apart from the icons, dragged on its own while unlocked
+  c.Row(Check(col, L.optBarFree, function() return db.barFree end,
+    function(v) ns.FreeBar(v) end, L.tipBarFree,
+    function() return not db.locked and db.showBar end), PAD + 26)
   -- above unit frames of other addons (HIGH strata)
   c.Row(Check(col, L.optOnTop, function() return db.onTop end,
     function(v) db.onTop = v; ns.PositionBar() end, L.tipOnTop))
@@ -677,19 +672,38 @@ Build = function()
   }, function() return db.vertical and L.layoutV or L.layoutH end,
   function(v)
     if v == db.vertical then return end
-    db.vertical = v; ns.Layout(true); Rebuild()
+    db.vertical = v; ns.Layout(true); ns.RefreshOptions()
   end)
   c.Right(lay)
   c.Row(layLabel, PAD + 4, 30)
   TipBoth(col, layLabel, lay, L.optLayout, L.tipLayout)
   -- which way the icons grow: from the start or back from the far end (0.9.6, asked for in a
   -- comment: icons at the right end of the bar, more to the left)
-  local growText = db.vertical and { normal = L.growDown, reverse = L.growUp }
-    or { normal = L.growRight, reverse = L.growLeft }
-  LabeledDD(L.optGrow, PAD + 4, {
-    { value = "normal", text = growText.normal }, { value = "reverse", text = growText.reverse },
-  }, function() return growText[db.iconGrow == "reverse" and "reverse" or "normal"] end,
-  function(v) db.iconGrow = v; ns.Layout(true); ns.RefreshOptions() end, L.tipGrow)
+  -- a row and a column name the directions differently: one list for each, at the same place,
+  -- the one of the layout in use is shown
+  local function ByLayout(row, column)
+    registry[#registry + 1] = { Refresh = function()
+      local v = db.vertical and true or false
+      row:SetShown(not v)
+      column:SetShown(v)
+    end }
+  end
+  local function GrowDD(normal, reverse)
+    local t = { normal = normal, reverse = reverse }
+    return Dropdown(col, DD_W, {
+      { value = "normal", text = normal }, { value = "reverse", text = reverse },
+    }, function() return t[db.iconGrow == "reverse" and "reverse" or "normal"] end,
+    function(v) db.iconGrow = v; ns.Layout(true); ns.RefreshOptions() end)
+  end
+  local growLabel = Label(col, L.optGrow .. ":")
+  local growRow, growCol = GrowDD(L.growRight, L.growLeft), GrowDD(L.growDown, L.growUp)
+  c.Right(growRow)
+  c.Right(growCol)
+  c.Row(growLabel, PAD + 4, 30)
+  TipArea(col, growLabel, L.optGrow, L.tipGrow)
+  Tip(growRow, L.optGrow, L.tipGrow)
+  Tip(growCol, L.optGrow, L.tipGrow)
+  ByLayout(growRow, growCol)
 
   local function num(v) return tostring(v) end
   local size = Stepper(col, PAD + 4, L.optSize, function() return db.iconSize end,
@@ -733,21 +747,20 @@ Build = function()
   TipBoth(col, colLabel, colDD, L.optBarColor, L.tipBarColor)
 
   local bpLabel = Label(col, L.optBarPos .. ":")
-  local bp
-  if db.vertical then
-    bp = Dropdown(col, DD_W, {
-      { value = "left", text = L.barLeft }, { value = "right", text = L.barRight },
-    }, function() return db.barSide == "right" and L.barRight or L.barLeft end,
-    function(v) db.barSide = v; ns.Layout(true); ns.RefreshOptions() end)
-  else
-    bp = Dropdown(col, DD_W, {
-      { value = "below", text = L.barBelow }, { value = "above", text = L.barAbove },
-    }, function() return db.barPosition == "above" and L.barAbove or L.barBelow end,
-    function(v) db.barPosition = v; ns.Layout(true); ns.RefreshOptions() end)
-  end
+  local bpCol = Dropdown(col, DD_W, {
+    { value = "left", text = L.barLeft }, { value = "right", text = L.barRight },
+  }, function() return db.barSide == "right" and L.barRight or L.barLeft end,
+  function(v) db.barSide = v; ns.Layout(true); ns.RefreshOptions() end)
+  local bp = Dropdown(col, DD_W, {
+    { value = "below", text = L.barBelow }, { value = "above", text = L.barAbove },
+  }, function() return db.barPosition == "above" and L.barAbove or L.barBelow end,
+  function(v) db.barPosition = v; ns.Layout(true); ns.RefreshOptions() end)
   c.Right(bp)
+  c.Right(bpCol)
   c.Row(bpLabel, PAD + 30, 30)
   TipBoth(col, bpLabel, bp, L.optBarPos, L.tipBarPos)
+  Tip(bpCol, L.optBarPos, L.tipBarPos)
+  ByLayout(bp, bpCol)
 
 
   local thick = Stepper(col, PAD + 30, L.optBarThick, function() return db.barThickness end,
@@ -779,7 +792,7 @@ Build = function()
     })
   c.Row(blen.label, PAD + 30, 32)
   -- the bar's own look only matters while it is on
-  ActiveIf(function() return db.showBar end, styleLabel, styleDD, bpLabel, bp, thick, blen)
+  ActiveIf(function() return db.showBar end, styleLabel, styleDD, bpLabel, bp, bpCol, thick, blen)
   ActiveIf(function() return db.showBar and db.showIcons ~= false end, marksLabel, marksDD)
   -- "Only markers" draws no fill: its colour has nothing to colour (0.9.1)
   ActiveIf(function() return db.showBar and db.barStyle ~= "markers" end, colLabel, colDD)
@@ -849,7 +862,7 @@ Build = function()
   -- time to full mana next to the regen, out of combat (0.9.7)
   c.Row(Check(col, L.optFullTimer, function() return db.fullTimer ~= false end,
     function(v) db.fullTimer = v; ns.PlacePlus(); ns.RefreshOptions() end, L.tipFullTimer, function() return db.regenText end), PAD + 26, 26)
-  -- also in a fight, as an estimate (0.9.15, off by default: owner)
+  -- also in a fight, as an estimate (0.9.15, off by default)
   c.Row(Check(col, L.optFullTimerCombat, function() return db.fullTimerCombat end,
     function(v) db.fullTimerCombat = v; ns.PlacePlus() end, L.tipFullTimerCombat,
     function() return db.regenText and db.fullTimer ~= false end), PAD + 52, 26)
@@ -1237,33 +1250,14 @@ function ns.RefreshOptions()
   PlaceGroups()
 end
 
--- the frame was locked or unlocked: the rows that only matter while unlocked come and go (0.9.19)
-local lastLocked
+-- the frame was locked or unlocked: the rows that only work while unlocked are greyed or not
 function ns.OptionsLockChanged()
-  local locked = ns.db and ns.db.locked and true or false
-  if locked == lastLocked then return end
-  lastLocked = locked
-  -- in a fight (the pull locks the frame) the window is not built anew: it waits for the
-  -- fight's end (1.0 review: hundreds of new frames at the pull)
-  if win and win:IsShown() and not InCombatLockdown() then
-    Rebuild()
-  elseif win then
-    stale = true
-    if win:IsShown() then
-      local f = CreateFrame("Frame")
-      f:RegisterEvent("PLAYER_REGEN_ENABLED")
-      f:SetScript("OnEvent", function(self)
-        self:UnregisterAllEvents()
-        if stale and win and win:IsShown() then pcall(Rebuild) end
-      end)
-    end
-  end
+  ns.RefreshOptions()
 end
 
 function ns.ToggleOptions(forceShow)
   if not win then Build() end
   if forceShow or not win:IsShown() then
-    if stale then Rebuild() end
     EscListed(win, "FullManaForeverOptions")
     win:Show()
     win:Raise() -- opened again while hidden behind another window: bring it to the front
@@ -1526,21 +1520,10 @@ if hooksecurefunc and CloseSpecialWindows then
   end)
 end
 
--- another profile is in use: the settings window shows its values (built anew, its widgets
--- hold the old profile), the profiles window its state
+-- another profile is in use: the settings window shows its values (its widgets read the
+-- profile in use; a closed window refreshes when it opens), the profiles window its state
 function ns.OnProfileChanged()
-  -- a closed window is built when it opens next: no new frames per switch, and it never
-  -- shows for a moment (that would move an open item list onto it)
-  if win then
-    if not win:IsShown() then
-      stale = true
-    elseif (ns.db.vertical and true or false) ~= builtVertical then
-      Rebuild() -- the bar position choices differ between a row and a column
-    else
-      ns.RefreshOptions()
-    end
-  end
-  -- the rebuilt settings window is new and would cover the profiles window the click came from
+  ns.RefreshOptions()
   if pwin and pwin:IsShown() then RefreshProfiles(); pwin:Raise() end
 end
 

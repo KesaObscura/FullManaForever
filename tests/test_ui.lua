@@ -48,6 +48,73 @@ test("options: choosing the current layout or language does not rebuild the wind
   eq(M.created, frames, "frames created")
 end)
 
+-- 1.1.0: only a language change builds the settings window anew
+local function OptDD(ns, first)
+  local found = {}
+  for _, w in ipairs(M.upvalue(ns.RefreshOptions, "widgets")) do
+    if w.Select and w.entries and w.entries[1].value == first then found[#found + 1] = w end
+  end
+  return found
+end
+local function ShownOne(list)
+  local n, shown = 0, nil
+  for _, w in ipairs(list) do if w.shown then n = n + 1; shown = w end end
+  return n == 1 and shown or nil
+end
+
+test("1.1.0: row and column switch in the open window without new frames; the lists follow the layout", function()
+  local ns = M.load(nil)
+  ns.ToggleOptions(true)
+  local win, frames = FullManaForeverOptions, M.created
+  local lay = OptDD(ns, false)[1]
+  ok(lay, "layout list missing")
+  eq(#OptDD(ns, "normal"), 2, "grow lists")
+  eq(#OptDD(ns, "below") + #OptDD(ns, "left"), 2, "bar position lists")
+  for _, vertical in ipairs({ true, false, true }) do
+    lay.Select(vertical)
+    eq(ns.db.vertical, vertical)
+    local grow = ShownOne(OptDD(ns, "normal"))
+    ok(grow, "not exactly one grow list shown")
+    eq(grow.text, vertical and ns.L.growDown or ns.L.growRight, "grow list of the other layout")
+    local rows, cols = OptDD(ns, "below")[1], OptDD(ns, "left")[1]
+    eq(rows.shown and true or false, not vertical, "bar position below/above shown")
+    eq(cols.shown and true or false, vertical, "bar position left/right shown")
+  end
+  eq(FullManaForeverOptions, win, "window built anew")
+  eq(M.created, frames, "frames created")
+end)
+
+test("1.1.0: a profile with the other layout switches the open window without new frames", function()
+  local ns = M.load(nil)
+  ns.Profiles.Use("own"); ns.db.vertical = true
+  ns.Profiles.Use("shared"); ns.db.vertical = false
+  ns.ToggleOptions(true)
+  local win, frames = FullManaForeverOptions, M.created
+  ns.Profiles.Use("own")
+  eq(ns.db.vertical, true)
+  eq(ShownOne(OptDD(ns, "normal")).text, ns.L.growDown, "grow list of the old profile's layout")
+  ok(OptDD(ns, "left")[1].shown, "left/right list not shown for a column")
+  ns.ToggleOptions() -- closed; a switch while closed shows on the next opening
+  ns.Profiles.Use("shared")
+  ns.ToggleOptions(true)
+  eq(ShownOne(OptDD(ns, "normal")).text, ns.L.growRight, "closed window opened with the old layout")
+  eq(FullManaForeverOptions, win, "window built anew")
+  eq(M.created, frames, "frames created")
+end)
+
+test("1.1.0: locking in a fight and after it creates no frames", function()
+  local ns = M.load({ locked = false })
+  ns.ToggleOptions(true)
+  local win, frames = FullManaForeverOptions, M.created
+  M.state.combat = true
+  SlashCmdList.FULLMANAFOREVER("lock")
+  M.state.combat = false
+  M.Fire("PLAYER_REGEN_ENABLED")
+  SlashCmdList.FULLMANAFOREVER("unlock")
+  eq(FullManaForeverOptions, win, "window built anew")
+  eq(M.created, frames, "frames created")
+end)
+
 test("options: a failing widget build leaves the registry usable", function()
   local ns = M.load(nil)
   local ui = ns.UI
@@ -357,15 +424,16 @@ test("options: 'Move texts freely' sits under unlock and only works while unlock
   end
   find()
   ok(unlockCb, "unlock switch missing")
-  ok(not freeCb, "free text switch shown while locked (0.9.19: only while unlocked)")
+  ok(freeCb and not freeCb:IsEnabled(), "free text switch missing or not greyed while locked")
+  local win, frames = _G.FullManaForeverOptions, M.created
   unlockCb:SetChecked(true); unlockCb.scripts.OnClick(unlockCb)
   eq(ns.db.locked, false)
-  find()
-  ok(freeCb and freeCb:IsEnabled(), "free text switch missing or greyed out while unlocked")
+  ok(freeCb:IsEnabled(), "free text switch greyed out while unlocked")
   ok(freeCb.points[1][5] > -120, "free text switch not near the top")
   unlockCb:SetChecked(false); unlockCb.scripts.OnClick(unlockCb)
-  find()
-  ok(not freeCb, "free text switch still shown after locking")
+  ok(not freeCb:IsEnabled(), "free text switch not greyed after locking")
+  eq(_G.FullManaForeverOptions, win, "window built anew by the lock")
+  eq(M.created, frames, "frames created by unlocking and locking")
   for _, f in ipairs(M.all) do
     if f.kind == "Button" and f.text == ns.L.optReset then reset = f end
     if f.kind == "Button" and f.text == ns.L.optResetSize then resetSize = f end
