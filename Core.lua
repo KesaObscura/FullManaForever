@@ -2912,7 +2912,7 @@ function ns.SelfTest(arg)
   local t = { steps = steps, i = 0, backup = backup, list = {}, seen = {}, start = GetTime(),
     fight = InCombatLockdown() }
   function t.Note(msg)
-    local line = t.label .. ": " .. tostring(msg)
+    local line = t.label .. (L.colon or ":") .. " " .. tostring(msg)
     if not t.seen[line] then t.seen[line] = true; t.list[#t.list + 1] = line end
   end
   selfTest = t
