@@ -2,7 +2,7 @@
 
 **Full Mana Forever 1.1.1**
 
-- Ready for the WoW Forever 1.60.2 update: also loads on the 1.60.2 test server (PTR) without being marked out of date; tested there with the self-test in and out of combat
+- Also loads on the WoW Forever 1.60.2 test server (PTR) without being marked out of date; tested there with the self-test in and out of combat
 
 **Full Mana Forever 1.1.0**
 
