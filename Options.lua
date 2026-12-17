@@ -574,7 +574,7 @@ Build = function()
     src = ns.DEFAULTS
     local ok, v = pcall(fn)
     src = nil
-    if ok then return v end
+    return ok, v
   end
   win = CreateFrame("Frame", "FullManaForeverOptions", UIParent)
   -- its own place, kept for the account (0.9.1): the centre covered the icons while placing
@@ -971,7 +971,7 @@ Build = function()
     if v == "off" then db.manaTextOn = false else db.manaTextOn, db.manaText = true, v end
     ns.RefreshOptions()
   end, L.tipManaText)
-  ActiveIf({ { Values(L.optManaText, L.mtNumber, L.mtPercent, L.mtBoth), function() return db.manaTextOn end } },
+  ActiveIf({ { L.tipNotOff:format(L.optManaText), function() return db.manaTextOn end } },
     SizeStepper("manaScale"))
   local fsrY = c.y
   c.Row(Check(col, L.optFsr, function() return db.fsr end,
@@ -992,7 +992,7 @@ Build = function()
   end, L.tipFsrNum)
   local NEED_FSR = { L.optFsr, function() return db.fsr end }
   ActiveIf({ NEED_FSR }, secLabel, secDD)
-  ActiveIf({ NEED_FSR, { Values(L.optFsrNum, secText.whole, secText.tenths), function() return db.fsrNum ~= false end } },
+  ActiveIf({ NEED_FSR, { L.tipNotOff:format(L.optFsrNum), function() return db.fsrNum ~= false end } },
     SizeStepper("fsrScale", fsrY))
   local regenY = c.y
   c.Row(Check(col, L.optRegen, function() return db.regenText end,
@@ -1171,14 +1171,12 @@ Build = function()
     db.onlyCombat, db.iconsCombat = v == "none", v == "icons"
     ns.RefreshOptions()
   end, L.tipOutCombat)
-  -- the bar and its texts can fade (0.9.4, asked for in a comment): how far, then when; with
-  -- "Nothing" out of combat they are hidden there anyway
+  -- the bar and its texts can fade (0.9.4, asked for in a comment): how far, then when. Never
+  -- greyed: with "Nothing" out of combat the bar is hidden there, "In combat too" still fades it
   local fade = Stepper(col, PAD + 4, L.optFade, function() return db.fadeAlpha or 1 end,
     function(v) db.fadeAlpha = v end, { step = 0.1, lo = 0, hi = 1, tip = L.tipFade, scale = 100,
       fmt = function(v) return v >= 1 and L.fadeOff or ("%d%%"):format(math.floor(v * 100 + 0.5)) end })
   c.Row(fade.label, PAD + 4, 30)
-  local NEED_SHOWN = { Values(L.optOutCombat, L.ooAll, L.ooNoIcons), function() return not db.onlyCombat end }
-  ActiveIf({ NEED_SHOWN }, fade)
   -- one list instead of "Only at full mana" + "Also in combat" (0.9.5; keys fadeFull +
   -- fadeCombat stay)
   local fwText = { full = L.fwFull, after = L.fwAfter, combat = L.fwFullCombat }
@@ -1193,7 +1191,7 @@ Build = function()
     db.fadeFull, db.fadeCombat = v ~= "after", v == "combat"
     ns.RefreshOptions()
   end, L.tipFadeWhen)
-  ActiveIf({ NEED_SHOWN, { L.optFade .. ": " .. pct(0) .. "-" .. pct(0.9), function() return (db.fadeAlpha or 1) < 1 end } },
+  ActiveIf({ { L.optFade .. ": " .. pct(0) .. "-" .. pct(0.9), function() return (db.fadeAlpha or 1) < 1 end } },
     fwLabel, fwDD)
   local showLabel = Label(col, L.optShowIn .. ":")
   c.Row(showLabel, PAD + 4, 24)
@@ -1220,7 +1218,7 @@ Build = function()
   function(v) db.oomChat = v; ns.RefreshOptions() end, L.tipOom)
   -- each warning has its own switch and its own mark
   local function OomOn() return db.oomChat == "party" or db.oomChat == "raid" or db.oomChat == "auto" end
-  local NEED_OOM = { Values(L.optOom, L.oomParty, L.oomRaid, L.oomAuto), OomOn }
+  local NEED_OOM = { L.tipNotOff:format(L.optOom), OomOn }
   local function OomRow(text, tip, key, atKey, o)
     local cb = Check(col, text, function() return db[key] ~= false end, function(v) db[key] = v end, tip, { NEED_OOM })
     o.fmt, o.tip, o.title, o.scale = pct, tip, text, 100
@@ -1325,15 +1323,22 @@ Build = function()
   for _, w in ipairs(widgets) do
     local info = w.tipInfo
     if info and not info.default and not w.noDefault then
+      -- a getter that fails on the defaults: no Default line rather than a wrong one
       if w.getText then
-        info.default = function() return AtDefaults(w.getText) end
+        info.default = function()
+          local ok, v = AtDefaults(w.getText)
+          if ok then return v end
+        end
       elseif w.fmt then
         info.default = function()
-          local v = AtDefaults(w.get)
-          if v ~= nil then return w.fmt(v) end
+          local ok, v = AtDefaults(w.get)
+          if ok and v ~= nil then return w.fmt(v) end
         end
       elseif w.get then
-        info.default = function() return AtDefaults(w.get) and L.valOn or L.valOff end
+        info.default = function()
+          local ok, v = AtDefaults(w.get)
+          if ok then return v and L.valOn or L.valOff end
+        end
       end
     end
   end

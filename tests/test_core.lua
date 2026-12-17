@@ -2988,7 +2988,7 @@ test("0.9.4: out of combat the bar and its texts fade at full mana, come back wh
   M.state.maxMana, M.state.time = 1000, nil
 end)
 
-test("0.9.4: settings: fading sits under 'Out of combat', no fade to 0 %, greyed out with 'Nothing'", function()
+test("0.9.4: settings: fading sits under 'Out of combat', no fade to 0 %, usable with 'Nothing' (1.1.2)", function()
   local ns = M.load(nil)
   ns.ToggleOptions(true)
   local fade, when, combat
@@ -3006,8 +3006,9 @@ test("0.9.4: settings: fading sits under 'Out of combat', no fade to 0 %, greyed
   ok(when:IsEnabled(), "'When it fades' grey while fading is on")
   for _ = 1, 12 do fade.minus.scripts.OnClick(fade.minus) end
   eq(ns.db.fadeAlpha, 0, "not down to 0 %")
+  -- "Nothing" hides the bar out of combat; "In combat too" still fades it in a fight (1.1.2)
   combat.Select("none")
-  ok(not fade.plus:IsEnabled() and not when:IsEnabled(), "fading usable with 'Nothing' out of combat")
+  ok(fade.plus:IsEnabled() and when:IsEnabled(), "fading greyed with 'Nothing' out of combat")
 end)
 
 test("0.9.4: a failing fade shows the bar fully and fades again once it works", function()
@@ -3069,18 +3070,26 @@ test("0.9.5: 'Also in combat' fades the bar at full mana in a fight too, back wh
   M.state.combat, M.state.time = false, nil
 end)
 
-test("1.1.2: with 'Out of combat: Nothing' the bar never fades, also in combat with 'In combat too'", function()
+test("1.1.2: with 'Out of combat: Nothing' and 'In combat too' the bar fades in combat at full mana, as in 1.1.1", function()
   local ns = M.load({ fadeAlpha = 0, fadeCombat = true, onlyCombat = true }, { bags = POT })
   M.state.manaPct = 1
   local b = bar(ns)
   local function at(t) M.state.time = t; M.tick() end
   M.state.combat = true
   at(100); at(103); at(106)
-  eq(b.alpha, 1, "bar faded in combat although the fade is greyed")
-  -- the same values without "Nothing": the fade works as before
-  ns.db.onlyCombat = false; at(110); at(113); at(116)
-  ok(b.alpha < 1, "fade in combat no longer works")
-  M.state.combat, M.state.time = false, nil
+  eq(b.alpha, 0, "bar not faded in combat at full mana")
+  -- mana spent: back at once
+  M.state.manaPct = 0.8; at(107)
+  eq(b.alpha, 1, "bar not back after mana was spent")
+  -- the settings: fading not greyed by "Nothing"
+  ns.ToggleOptions(true)
+  for _, w in ipairs(M.upvalue(ns.RefreshOptions, "widgets")) do
+    if w.minus and w.label.text == ns.L.optFade .. ":" then
+      ok(w.plus:IsEnabled() and w.valueBtn:IsEnabled(), "fade greyed with 'Nothing'")
+      ok(not (w.tipInfo.active and not w.tipInfo.active()), "fade has a Needs line")
+    end
+  end
+  M.state.combat, M.state.time, M.state.manaPct = false, nil, 1
 end)
 
 test("1.1.2: the self-test runs 'Out of combat: Nothing' with fading to 0 % in combat", function()

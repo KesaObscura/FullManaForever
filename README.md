@@ -76,7 +76,7 @@ when the icon lights up.
 - **See it coming**: icons already show in the last seconds of their cooldown (5 s by default,
   up to 120), grey and counting down like the action bar; at 0 only when ready.
 - **Sound when your potion is ready again** (optional, off by default): three sounds of the addon's own.
-- **Items and spells** (`/fmf items`): every supported item, on/off per item, add your own;
+- **Items and spells** (`/fmf items`): every supported item, on/off per item, add custom items;
   your class's mana spells with their threshold and, if you lack one, why (level, talent,
   trainer).
 - **Settings** on four tabs (*Consumables*, *Bar & texts*, *Layout*, *Show & warn*); the settings
@@ -131,7 +131,7 @@ otherwise the game does not load it.
 | `/fmf hold` | hold mana potions until the end of the next fight (grey "HOLD" icon); again releases them. Tip: put it in a macro |
 | `/fmf unlock` / `/fmf lock` | move the icons |
 | `/fmf test` | same as `/fmf unlock`: show everything that is switched on, to place the frame |
-| `/fmf item <id> <amount> [potion\|rune\|gem\|herb\|gear]` | add a custom item |
+| `/fmf item <item ID> <max restore> [potion\|rune\|gem\|herb\|gear]` | add a custom item |
 | `/fmf item clear` | remove all custom items |
 | `/fmf probe` | print a status report for bug reports (also kept in the settings file, the last 3 runs) |
 | `/fmf log on` / `/fmf log off` | record what the game reports (casts, regen, in a group also the group's casts) for a bug report; `/fmf log clear` empties it |

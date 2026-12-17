@@ -2477,9 +2477,8 @@ local function UpdateFade()
   -- in combat only with "Also in combat" (and "Only at full mana": a fight never hides a bar
   -- with mana missing)
   local combatOff = InCombatLockdown() and not (db.fadeCombat and db.fadeFull ~= false)
-  -- a cast that costs mana shows the bar at once, also at full mana (its cost part with it).
-  -- "Out of combat: Nothing" greys the fade in the settings: the bar is then never faded
-  local off = a >= 1 or db.onlyCombat or not db.locked or combatOff or castCost > 0 or false
+  -- a cast that costs mana shows the bar at once, also at full mana (its cost part with it)
+  local off = a >= 1 or not db.locked or combatOff or castCost > 0 or false
   if off then holdAt = now end
   local p = (now - holdAt - FADE_WAIT) / FADE_TIME
   if p > 1 then p = 1 elseif p < 0 then p = 0 end

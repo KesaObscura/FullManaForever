@@ -1294,3 +1294,29 @@ test("1.1.2: the item list names the defaults: a switch off for items that wait 
   _G.C_Spell = nil
   ok(seenOff and seenOn and seenSpell, "rows not found")
 end)
+
+test("1.1.2: a Default line whose value cannot be worked out is left out, never shown as Off", function()
+  local ns = M.load(nil)
+  ns.ToggleOptions(true)
+  local cb, st, dd
+  for _, w in ipairs(M.upvalue(ns.RefreshOptions, "widgets")) do
+    if w.tipInfo and w.tipInfo.default then
+      if w.getText and not dd then dd = w
+      elseif w.fmt and not st then st = w
+      elseif not w.getText and not w.fmt and w.get and not cb then cb = w end
+    end
+  end
+  ok(cb and st and dd, "controls not found")
+  for _, w in ipairs({ cb, st, dd }) do
+    local f = function() error("broken") end
+    if w.getText then w.getText = f else w.get = f end
+    eq(w.tipInfo.default(), nil, "a broken getter still gives a Default line")
+    ok(not lineWith(hover(w.minus or w), defaultPrefix(ns)), "Default line shown for a broken getter")
+  end
+  -- "not Off" for a list where every value but Off counts
+  ns.db.oomChat = "off"; ns.RefreshOptions()
+  local L = ns.L
+  for _, w in ipairs(M.upvalue(ns.RefreshOptions, "widgets")) do
+    if w.label and w.label.text == L.optOomLow then eq(w.tipInfo.needs(), L.tipNotOff:format(L.optOom)) end
+  end
+end)
