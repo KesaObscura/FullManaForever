@@ -254,8 +254,8 @@ end
 -- next(v, dir) for steppers that do not simply add a step (bar length).
 local function Stepper(parent, x, text, get, set, o)
   local s = { x = x, title = o.title or text, get = get, fmt = o.fmt, tipInfo = {} }
-  -- "Spells at mana <=" ends in a sign already: no colon after it
-  s.label = Label(parent, (text == "" or text:sub(-1) == "=") and text or (text .. ":"))
+  -- "Spells at mana <=" ends in a sign already: no colon after it (L.colon: " :" in French)
+  s.label = Label(parent, (text == "" or text:sub(-1) == "=") and text or (text .. L.colon))
   -- "◄ [value] ►": the value sits in a field, so it reads as something you can type into
   s.field = CreateFrame("Frame", nil, parent)
   s.field:SetSize(FIELD_W, 20)
@@ -677,7 +677,7 @@ Build = function()
   prof:SetPoint("RIGHT", profBtn, "LEFT", -8, 0)
   prof.noDefault = true -- which profile is in use is no setting of the profile
   Tip(prof, L.profLabel, L.tipProfile)
-  local profLabel = Label(win, L.profLabel .. ":")
+  local profLabel = Label(win, L.profLabel .. L.colon)
   profLabel:SetPoint("RIGHT", prof, "LEFT", -8, 0)
   TipArea(win, profLabel, L.profLabel, L.tipProfile)
   if not P.Me() then prof:SetEnabled(false); prof:SetAlpha(0.5) end -- name not known yet
@@ -767,7 +767,7 @@ Build = function()
   -- "Label:   [list]" on one row; one list instead of a switch with sub-switches (0.9.5, three
   -- UI reviews: one decision, one control)
   local function LabeledDD(text, x, entries, getText, onPick, tip)
-    local lab = Label(col, text .. ":")
+    local lab = Label(col, text .. L.colon)
     local dd = Dropdown(col, DD_W, entries, getText, onPick)
     c.Right(dd)
     c.Row(lab, x, 30)
@@ -789,7 +789,7 @@ Build = function()
   local NEED_REGEN = { L.optRegen, function() return db.regenText end }
   local NEED_UNLOCK = { L.optUnlock, function() return not db.locked end }
   -- "Label: value / value": a choice that needs one of these values
-  local function Values(label, ...) return label .. ": " .. table.concat({ ... }, " / ") end
+  local function Values(label, ...) return label .. L.colon .. " " .. table.concat({ ... }, " / ") end
   -- one choice instead of two lists: how eagerly to drink
   local function Strategy()
     if db.pickMode == "strongest" then return "strong" end
@@ -797,7 +797,7 @@ Build = function()
   end
   local stratText = { safe = L.stratSafe, often = L.stratOften, strong = L.stratStrong }
   local stratDesc = { safe = L.stratSafeDesc, often = L.stratOftenDesc, strong = L.stratStrongDesc }
-  local stLabel = Label(col, L.optStrategy .. ":")
+  local stLabel = Label(col, L.optStrategy .. L.colon)
   local strat = Dropdown(col, DD_W, {
     { value = "safe", text = L.stratSafe }, { value = "often", text = L.stratOften },
     { value = "strong", text = L.stratStrong },
@@ -813,7 +813,7 @@ Build = function()
   -- the tooltip lists all three choices; the line below the list explains the chosen one
   local stratTip = {}
   for _, k in ipairs({ "safe", "often", "strong" }) do
-    stratTip[#stratTip + 1] = "|cffffd100" .. stratText[k] .. ":|r " .. stratDesc[k]
+    stratTip[#stratTip + 1] = "|cffffd100" .. stratText[k] .. L.colon .. "|r " .. stratDesc[k]
   end
   TipBoth(col, stLabel, strat, L.optStrategy, table.concat(stratTip, "\n\n"))
   local desc = Label(col, "", "GameFontHighlightSmall")
@@ -856,7 +856,7 @@ Build = function()
         L.tipPotionSound,
         { NEED_ICONS, NEED_POTIONS })
       -- three sounds of the addon's own: picking one plays it
-      local kindLabel = Label(col, L.optSoundKind .. ":")
+      local kindLabel = Label(col, L.optSoundKind .. L.colon)
       local kind = Dropdown(col, DD_W, {
         { value = "drop", text = L.sndDrop }, { value = "crystal", text = L.sndCrystal },
         { value = "glass", text = L.sndGlass },
@@ -928,7 +928,7 @@ Build = function()
   for _, bc in ipairs(ns.BAR_COLORS) do
     colorEntries[#colorEntries + 1] = { value = bc.key, text = L["col_" .. bc.key] }
   end
-  local colLabel = Label(col, L.optBarColor .. ":")
+  local colLabel = Label(col, L.optBarColor .. L.colon)
   local colDD = Dropdown(col, DD_W, colorEntries, function() return L["col_" .. (db.barColor or "blue")] or L.col_blue end,
     function(v) db.barColor = v; ns.Layout(true); ns.RefreshOptions() end)
   c.Right(colDD)
@@ -1055,7 +1055,7 @@ Build = function()
   end)
   Tip(resetSize, L.optResetSize, L.tipResetSize)
   c.Row(Header(col, L.optAppearance), PAD, 26)
-  local layLabel = Label(col, L.optLayout .. ":")
+  local layLabel = Label(col, L.optLayout .. L.colon)
   local lay = Dropdown(col, DD_W, {
     { value = false, text = L.layoutH }, { value = true, text = L.layoutV },
   }, function() return db.vertical and L.layoutV or L.layoutH end,
@@ -1084,7 +1084,7 @@ Build = function()
     }, function() return t[db.iconGrow == "reverse" and "reverse" or "normal"] end,
     function(v) db.iconGrow = v; ns.Layout(true); ns.RefreshOptions() end)
   end
-  local growLabel = Label(col, L.optGrow .. ":")
+  local growLabel = Label(col, L.optGrow .. L.colon)
   local growRow, growCol = GrowDD(L.growRight, L.growLeft), GrowDD(L.growDown, L.growUp)
   c.Right(growRow)
   c.Right(growCol)
@@ -1104,7 +1104,7 @@ Build = function()
     function(v) db.iconGap = v; ns.Layout(true) end, { step = 2, lo = 0, hi = 24, fmt = num, tip = L.tipGap })
   c.Row(gap.label, PAD + 4, 30)
   c.Row(Header(col, L.optBarHdr), PAD, 26)
-  local bpLabel = Label(col, L.optBarPos .. ":")
+  local bpLabel = Label(col, L.optBarPos .. L.colon)
   local bpCol = Dropdown(col, DD_W, {
     { value = "left", text = L.barLeft }, { value = "right", text = L.barRight },
   }, function() return db.barSide == "right" and L.barRight or L.barLeft end,
@@ -1191,9 +1191,9 @@ Build = function()
     db.fadeFull, db.fadeCombat = v ~= "after", v == "combat"
     ns.RefreshOptions()
   end, L.tipFadeWhen)
-  ActiveIf({ { L.optFade .. ": " .. pct(0) .. "-" .. pct(0.9), function() return (db.fadeAlpha or 1) < 1 end } },
+  ActiveIf({ { L.optFade .. L.colon .. " " .. pct(0) .. "-" .. pct(0.9), function() return (db.fadeAlpha or 1) < 1 end } },
     fwLabel, fwDD)
-  local showLabel = Label(col, L.optShowIn .. ":")
+  local showLabel = Label(col, L.optShowIn .. L.colon)
   c.Row(showLabel, PAD + 4, 24)
   TipArea(col, showLabel, L.optShowIn, L.tipShowIn)
   local x = PAD + 26
@@ -1233,7 +1233,7 @@ Build = function()
     -- the player's own words for this warning (1.0.2); empty: the addon's, shown greyed inside
     local textKey, default = o.textKey, o.default
     local ttip = L.tipOomText:format(default)
-    local lbl = Label(col, L.optOomText .. ":")
+    local lbl = Label(col, L.optOomText .. L.colon)
     lbl:SetPoint("TOPLEFT", col, "TOPLEFT", PAD + 26, c.y - 3)
     TipArea(col, lbl, L.optOomText, ttip, textInfo)
     local e = CreateFrame("EditBox", nil, col)
@@ -1290,7 +1290,7 @@ Build = function()
     { step = 0.01, lo = 0.02, hi = 0.20, textKey = "oomOutText", default = L.oomMsg })
   -- what belongs to the account: the language and the size of the windows
   c.Row(Header(col, L.optAccount), PAD, 26)
-  local langLabel = Label(col, L.optLang .. ":")
+  local langLabel = Label(col, L.optLang .. L.colon)
   local entries = { { value = "auto", text = L.langAuto .. " (" .. ns.LanguageName(ns.GameLanguage()) .. ")" } }
   for _, l in ipairs(ns.LANGUAGES) do entries[#entries + 1] = { value = l.code, text = l.name } end
   local lang = Dropdown(col, DD_W, entries, function()
@@ -1563,7 +1563,7 @@ local function SeenText(t)
   if not t or t == 0 then return "" end
   local d = math.floor(((time and time() or t) - t) / 86400)
   if d <= 0 then return L.seenToday end
-  return L.seenDays:format(d)
+  return (d == 1 and L.seenDay or L.seenDays):format(d)
 end
 
 local function BuildProfiles()

@@ -1884,7 +1884,7 @@ test("1.1.0: 'Show icons before ready' ends before its value's left arrow in eve
     ns.ToggleOptions(true)
     local found
     for _, w in ipairs(M.upvalue(ns.RefreshOptions, "widgets")) do
-      if w.minus and w.label and w.label.text == ns.L.optCdShow .. ":" then
+      if w.minus and w.label and w.label.text == ns.L.optCdShow .. ns.L.colon then
         found = true
         -- label from x = 20, arrow at x = label + minus offset; 6 px a letter (the game: about 5.3)
         ok(w.label:GetStringWidth() + 8 <= w.minus.points[1][4], loc .. ": label runs into the arrow")

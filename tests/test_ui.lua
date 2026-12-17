@@ -1320,3 +1320,36 @@ test("1.1.2: a Default line whose value cannot be worked out is left out, never 
     if w.label and w.label.text == L.optOomLow then eq(w.tipInfo.needs(), L.tipNotOff:format(L.optOom)) end
   end
 end)
+
+test("1.1.2: labels get the language's colon (French: a no-break space before it); a label ending in = gets none", function()
+  local ns = M.load(nil, { locale = "frFR" })
+  ns.ToggleOptions(true)
+  local L = ns.L
+  eq(L.colon, "\194\160:", "French colon")
+  local labels, checked = {}, 0
+  for _, f in ipairs(M.all) do
+    if f.kind == "FontString" and type(f.text) == "string" then labels[f.text] = true end
+  end
+  for _, key in ipairs({ "optStrategy", "optLayout", "optGrow", "optBarPos", "optLang", "optOutCombat", "optCdShow", "optFade", "profLabel" }) do
+    ok(labels[L[key] .. L.colon], "no French colon after " .. key .. ": " .. L[key])
+    ok(not labels[L[key] .. ":"], "plain colon after " .. key)
+    checked = checked + 1
+  end
+  -- every label the settings build with a colon uses the language's one
+  for text in pairs(labels) do
+    if text:sub(-1) == ":" and not text:find("|", 1, true) then
+      ok(text:sub(-3) == "\194\160:" or text == ":", "label with a plain colon: " .. text)
+    end
+  end
+  -- a stepper label that ends in "=" gets no colon (any language)
+  local mk = M.upvalue(M.upvalue(ns.ToggleOptions, "Build"), "Stepper")
+  ok(mk, "Stepper not found")
+  local s = mk(_G.FullManaForeverOptions, 20, "Mana <=", function() return 1 end, function() end,
+    { step = 1, lo = 0, hi = 2, fmt = tostring })
+  eq(s.label.text, "Mana <=")
+  -- the days in the profiles window: one day, more days
+  local seen = M.upvalue(M.upvalue(ns.ToggleProfiles, "BuildProfiles"), "SeenText")
+  M.state.now = 1000000
+  eq(seen(1000000 - 86400), L.seenDay:format(1))
+  eq(seen(1000000 - 3 * 86400), L.seenDays:format(3))
+end)
