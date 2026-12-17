@@ -3551,7 +3551,7 @@ test("/fmf selftest walks the settings, reports errors and puts every setting ba
   M.printed = {}
   SlashCmdList.FULLMANAFOREVER("selftest")
   local all = table.concat(M.printed, "\n")
-  ok(all:find("self-test done", 1, true), "no end line: " .. all)
+  ok(all:find("Self-test done", 1, true), "no end line: " .. all)
   ok(all:find("No errors", 1, true), "errors in a clean run: " .. all)
   for k, v in pairs(before) do eq(ns.db[k], v, "setting not put back: " .. k) end
   eq(ns.db.selftestBackup, nil, "backup left in the settings")

@@ -5,6 +5,15 @@ local _, ns = ...
 local strings = {}
 
 strings.enUS = {
+  selfStart = "Self-test: %d settings, about %d s. Your settings come back at the end. %s ends it.",
+  selfProgress = "Self-test: %d of %d",
+  selfDone = "Self-test done: %d of %d settings in %d s (%s), your settings are back.",
+  selfStopped = "Self-test stopped: %d of %d settings in %d s (%s), your settings are back.",
+  selfInCombat = "in combat",
+  selfOutCombat = "out of combat",
+  selfNoErrors = "No errors.",
+  selfErrors = "%d error(s):",
+  selfCutOff = "Self-test was cut off: your settings are back.",
   news110a = "New settings window: four tabs (Consumables, Bar & texts, Layout, Show & warn), narrower, with one column, so more of the screen stays free. Every setting keeps its name and value.",
   news110b = "Window size of the settings and the item list, on the Show & warn tab: 100 to 150 %.",
   news110c = "This window has the box \"Show what's new after an update\": untick it and this window no longer opens after an update.",
@@ -328,6 +337,15 @@ strings.enUS = {
 }
 
 strings.deDE = {
+  selfStart = "Selbsttest: %d Einstellungen, etwa %d s. Deine Einstellungen kommen am Ende zurück. %s beendet ihn.",
+  selfProgress = "Selbsttest: %d von %d",
+  selfDone = "Selbsttest fertig: %d von %d Einstellungen in %d s (%s), deine Einstellungen sind zurück.",
+  selfStopped = "Selbsttest gestoppt: %d von %d Einstellungen in %d s (%s), deine Einstellungen sind zurück.",
+  selfInCombat = "im Kampf",
+  selfOutCombat = "außerhalb des Kampfes",
+  selfNoErrors = "Keine Fehler.",
+  selfErrors = "%d Fehler:",
+  selfCutOff = "Selbsttest wurde abgebrochen: Deine Einstellungen sind zurück.",
   news110a = "Neues Einstellungsfenster: vier Reiter (Verbrauchsgüter, Leiste & Texte, Anordnung, Anzeige & Warnung), schmaler und mit einer Spalte, sodass mehr vom Bildschirm frei bleibt. Jede Einstellung behält Namen und Wert.",
   news110b = "Fenstergröße der Einstellungen und der Gegenstandsliste, im Reiter Anzeige & Warnung: 100 bis 150 %.",
   news110c = "Dieses Fenster hat das Kästchen „Neues nach einem Update zeigen“: Ohne Haken öffnet sich dieses Fenster nach einem Update nicht mehr.",
@@ -651,6 +669,15 @@ strings.deDE = {
 }
 
 strings.ruRU = {
+  selfStart = "Самопроверка: %d настроек, около %d с. В конце настройки вернутся. %s — остановить.",
+  selfProgress = "Самопроверка: %d из %d",
+  selfDone = "Самопроверка завершена: %d из %d настроек за %d с (%s), настройки вернулись.",
+  selfStopped = "Самопроверка остановлена: %d из %d настроек за %d с (%s), настройки вернулись.",
+  selfInCombat = "в бою",
+  selfOutCombat = "вне боя",
+  selfNoErrors = "Ошибок нет.",
+  selfErrors = "Ошибки (%d):",
+  selfCutOff = "Самопроверка прервана: настройки вернулись.",
   news110a = "Новое окно настроек: четыре вкладки (Расходники, Полоса и тексты, Раскладка, Показ и чат), окно теперь более узкое, в одну колонку, так что на экране остаётся больше места. Все настройки сохранили названия и значения.",
   news110b = "Размер окна настроек и списка предметов, на вкладке «Показ и чат»: от 100 до 150 %.",
   news110c = "В этом окне есть галочка «Показывать новое после обновления»: сними её, и окно больше не откроется после обновления.",
@@ -974,6 +1001,15 @@ strings.ruRU = {
 }
 
 strings.esES = {
+  selfStart = "Autoprueba: %d ajustes, unos %d s. Tus ajustes vuelven al final. %s la detiene.",
+  selfProgress = "Autoprueba: %d de %d",
+  selfDone = "Autoprueba terminada: %d de %d ajustes en %d s (%s), tus ajustes han vuelto.",
+  selfStopped = "Autoprueba detenida: %d de %d ajustes en %d s (%s), tus ajustes han vuelto.",
+  selfInCombat = "en combate",
+  selfOutCombat = "fuera de combate",
+  selfNoErrors = "Sin errores.",
+  selfErrors = "%d error(es):",
+  selfCutOff = "La autoprueba se interrumpió: tus ajustes han vuelto.",
   news110a = "Nueva ventana de ajustes: cuatro pestañas (Consumibles, Barra y textos, Disposición, Mostrar y avisar), más estrecha y con una sola columna, así queda más pantalla libre. Cada ajuste conserva su nombre y su valor.",
   news110b = "Tamaño de la ventana de ajustes y de la lista de objetos, en la pestaña Mostrar y avisar: del 100 al 150 %.",
   news110c = "Esta ventana tiene la casilla «Mostrar novedades tras una actualización»: desmárcala y esta ventana ya no se abrirá tras una actualización.",
@@ -1303,6 +1339,15 @@ strings.esMX = setmetatable({
 }, { __index = strings.esES })
 
 strings.frFR = {
+  selfStart = "Autotest : %d réglages, environ %d s. Tes réglages reviennent à la fin. %s l'arrête.",
+  selfProgress = "Autotest : %d sur %d",
+  selfDone = "Autotest terminé : %d sur %d réglages en %d s (%s), tes réglages sont revenus.",
+  selfStopped = "Autotest arrêté : %d sur %d réglages en %d s (%s), tes réglages sont revenus.",
+  selfInCombat = "en combat",
+  selfOutCombat = "hors combat",
+  selfNoErrors = "Aucune erreur.",
+  selfErrors = "%d erreur(s) :",
+  selfCutOff = "L'autotest a été interrompu : tes réglages sont revenus.",
   news110a = "Nouvelle fenêtre de réglages : quatre onglets (Consommables, Barre et textes, Disposition, Afficher & alerter), plus étroite et sur une seule colonne, pour laisser plus d'écran libre. Chaque réglage garde son nom et sa valeur.",
   news110b = "Taille de la fenêtre des réglages et de la liste d'objets, dans l'onglet Afficher & alerter : de 100 à 150 %.",
   news110c = "Cette fenêtre a la case « Afficher les nouveautés après une mise à jour » : décoche-la et cette fenêtre ne s'ouvrira plus après une mise à jour.",
@@ -1626,6 +1671,15 @@ strings.frFR = {
 }
 
 strings.ptBR = {
+  selfStart = "Autoteste: %d configurações, cerca de %d s. Suas configurações voltam no fim. %s o interrompe.",
+  selfProgress = "Autoteste: %d de %d",
+  selfDone = "Autoteste concluído: %d de %d configurações em %d s (%s), suas configurações voltaram.",
+  selfStopped = "Autoteste interrompido: %d de %d configurações em %d s (%s), suas configurações voltaram.",
+  selfInCombat = "em combate",
+  selfOutCombat = "fora de combate",
+  selfNoErrors = "Nenhum erro.",
+  selfErrors = "%d erro(s):",
+  selfCutOff = "O autoteste foi cortado: suas configurações voltaram.",
   news110a = "Nova janela de configurações: quatro abas (Consumíveis, Barra e textos, Disposição, Exibir e avisar), mais estreita e com uma só coluna, deixando mais tela livre. Cada configuração mantém nome e valor.",
   news110b = "Tamanho da janela de configurações e da lista de itens, na aba Exibir e avisar: de 100 a 150 %.",
   news110c = "Esta janela tem a caixa \"Mostrar novidades após uma atualização\": desmarque-a e esta janela não abre mais após uma atualização.",
@@ -1949,6 +2003,15 @@ strings.ptBR = {
 }
 
 strings.koKR = {
+  selfStart = "자체 점검: 설정 %d개, 약 %d초. 끝나면 설정이 원래대로 돌아옵니다. %s 입력 시 중지.",
+  selfProgress = "자체 점검: %d / %d",
+  selfDone = "자체 점검 완료: 설정 %d / %d개, %d초 (%s), 설정이 원래대로 돌아왔습니다.",
+  selfStopped = "자체 점검 중지: 설정 %d / %d개, %d초 (%s), 설정이 원래대로 돌아왔습니다.",
+  selfInCombat = "전투 중",
+  selfOutCombat = "비전투 중",
+  selfNoErrors = "오류 없음.",
+  selfErrors = "오류 %d개:",
+  selfCutOff = "자체 점검이 중단되었습니다: 설정이 원래대로 돌아왔습니다.",
   news110a = "새 설정 창: 네 개의 탭(소모품, 마나 바와 텍스트, 배치, 표시와 경고)과 더 좁은 한 열로 바뀌어 화면에 여유 공간이 더 남습니다. 모든 설정은 이름과 값을 그대로 유지합니다.",
   news110b = "설정 창과 아이템 목록의 크기를 표시와 경고 탭에서 100~150 %로 바꿀 수 있습니다.",
   news110c = "이 창에는 \"업데이트 후 새 기능 보기\" 확인란이 있습니다. 해제하면 업데이트 후 이 창이 더 이상 열리지 않습니다.",
@@ -2272,6 +2335,15 @@ strings.koKR = {
 }
 
 strings.zhCN = {
+  selfStart = "自检：%d 项设置，约 %d 秒。结束后设置会恢复。输入 %s 可停止。",
+  selfProgress = "自检：%d / %d",
+  selfDone = "自检完成：%d / %d 项设置，用时 %d 秒（%s），设置已恢复。",
+  selfStopped = "自检已停止：%d / %d 项设置，用时 %d 秒（%s），设置已恢复。",
+  selfInCombat = "战斗中",
+  selfOutCombat = "非战斗中",
+  selfNoErrors = "没有错误。",
+  selfErrors = "%d 个错误：",
+  selfCutOff = "自检被中断：设置已恢复。",
   news110a = "新的设置窗口：四个标签页（消耗品、法力条与文字、排列、显示与警告），改为更窄的单列，屏幕上留出更多空间。每个设置的名称和数值都保持不变。",
   news110b = "窗口大小：在“显示与警告”标签页，设置窗口和物品列表可调为 100% 到 150%。",
   news110c = "此窗口有“更新后显示新内容”复选框：取消勾选后，更新后不再自动打开此窗口。",
@@ -2595,6 +2667,15 @@ strings.zhCN = {
 }
 
 strings.zhTW = {
+  selfStart = "自我檢查：%d 項設定，約 %d 秒。結束後設定會恢復。輸入 %s 可停止。",
+  selfProgress = "自我檢查：%d / %d",
+  selfDone = "自我檢查完成：%d / %d 項設定，用時 %d 秒（%s），設定已恢復。",
+  selfStopped = "自我檢查已停止：%d / %d 項設定，用時 %d 秒（%s），設定已恢復。",
+  selfInCombat = "戰鬥中",
+  selfOutCombat = "非戰鬥中",
+  selfNoErrors = "沒有錯誤。",
+  selfErrors = "%d 個錯誤：",
+  selfCutOff = "自我檢查被中斷：設定已恢復。",
   news110a = "新的設定視窗：四個分頁（消耗品、法力條與文字、排列、顯示與警告），改為更窄的單欄，螢幕上留出更多空間。每個設定的名稱和數值都保持不變。",
   news110b = "視窗大小：在「顯示與警告」分頁，設定視窗和物品列表可調為 100% 到 150%。",
   news110c = "此視窗有「更新後顯示新內容」核取方塊：取消勾選後，更新後不再自動開啟此視窗。",
