@@ -6,7 +6,7 @@
 
 **Download:** [CurseForge](https://www.curseforge.com/wow/addons/full-mana-forever) (CurseForge app) · [latest release on GitHub](https://github.com/KesaObscura/FullManaForever/releases/latest)
 
-An addon for **World of Warcraft: Forever** (WoW Forever, "Classic+", client 1.60.1) for healers
+An addon for **World of Warcraft: Forever** (WoW Forever, "Classic+", client 1.60.1, also the 1.60.2 test server) for healers
 and every other mana user. It lights up your **mana potion**, Demonic/Dark Rune, mage mana gem,
 mana item or **own mana spell** (Evocation, Innervate, Mana Tide Totem, Inner Focus, Life Tap,
 Eureka!, Read Leyline, Dark Sacrifice) **the moment it is ready and fits into your missing mana**, so nothing
@@ -103,7 +103,7 @@ and the regen running right now, per second, in and out of combat.
 - **Does it work in combat?** Yes, it was built and tested for combat in Forever.
 - **Does it drink for me?** No. The icon tells you when; you press your potion button.
 - **Does it work in WoW Classic Era, Hardcore or retail?** No. It is made for World of
-  Warcraft: Forever (client 1.60.1) and its addon rules.
+  Warcraft: Forever (client 1.60.1 and the 1.60.2 test server) and its addon rules.
 - **Why does the icon not light up at 90 % mana?** *No waste*: it waits until the whole potion
   fits into your missing mana. Switch *When to light up* to *More per fight* to drink earlier.
 - **Different settings per character?** Yes: Shared or an own profile per character, and copy
