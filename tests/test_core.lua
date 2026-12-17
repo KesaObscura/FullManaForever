@@ -1991,6 +1991,8 @@ end)
 test("1.1.1: the TOC names the live client first and the 1.60.2 test server", function()
   local toc = io.open("FullManaForever.toc"):read("*a")
   eq(toc:match("^## Interface: ([^\r\n]*)"), "16001, 16002", "interface line")
+  -- the name in the addon list is blue like the FMF chat prefix
+  eq(toc:match("\n## Title: ([^\r\n]*)"), "|cff4fa3ffFull Mana Forever|r", "title colour")
 end)
 
 test("the TOC icon is the addon's own icon.tga (64x64, 32 bit) and is packaged", function()

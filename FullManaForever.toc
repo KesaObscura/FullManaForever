@@ -1,5 +1,5 @@
 ## Interface: 16001, 16002
-## Title: Full Mana Forever
+## Title: |cff4fa3ffFull Mana Forever|r
 ## Notes: Lights up the right mana potion, rune, mana gem or own mana spell when it is ready and fits your missing mana. Mana bar with the five-second rule, live mana regen and time to full mana.
 ## Notes-deDE: Zeigt den passenden Manatrank, die Rune, den Manaedelstein oder eigenen Manazauber, sobald er bereit ist und in dein fehlendes Mana passt. Manaleiste mit Fünf-Sekunden-Regel, aktueller Manaregeneration und Zeit bis volles Mana.
 ## Notes-ruRU: Подсвечивает подходящее зелье маны, руну, камень маны или своё умение, когда оно готово и влезает в недостающую ману. Полоса маны с правилом пяти секунд, текущим регеном и временем до полной маны.

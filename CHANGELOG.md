@@ -3,6 +3,7 @@
 **Full Mana Forever 1.1.1**
 
 - Also loads on the WoW Forever 1.60.2 test server (PTR) without being marked out of date; tested there with the self-test in and out of combat
+- The name *Full Mana Forever* in the addon list and the addon menu is now blue, like the FMF in the chat
 
 **Full Mana Forever 1.1.0**
 
