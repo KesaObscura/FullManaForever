@@ -1651,7 +1651,7 @@ test("HOLD follows a language change", function()
   eq(ht.text, "HOLD")
   ns.acct.language = "deDE"; ns.SetLanguage("deDE")
   M.tick()
-  eq(ht.text, "HALT", "HOLD still in the old language")
+  eq(ht.text, "PAUSE", "HOLD still in the old language")
 end)
 
 -- 0.8.7: spells in the item list, one icon per ready spell, a threshold per spell
