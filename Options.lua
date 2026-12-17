@@ -85,31 +85,69 @@ function ns.PlaceTip(owner)
   end
 end
 
-local function Tip(frame, title, text)
+-- a control's tooltip lines under its text (info, shared by every part of the control):
+-- default() = its default value as the control shows it; while active() is false (the control
+-- is greyed) needs() names what it needs, as labelled
+local function TipExtra(info)
+  if type(info) ~= "table" then return end
+  if info.default then
+    local ok, d = pcall(info.default)
+    if ok and d ~= nil and d ~= "" then GameTooltip:AddLine(L.tipDefault:format(d), 0.6, 0.6, 0.6, true) end
+  end
+  if info.active and info.needs and not info.active() then
+    local n = type(info.needs) == "function" and info.needs() or info.needs
+    if n and n ~= "" then GameTooltip:AddLine(L.tipNeeds:format(n), 1, 0.45, 0.3, true) end
+  end
+end
+
+local function Tip(frame, title, text, info)
   if not text then return end
   if frame.SetMotionScriptsWhileDisabled then frame:SetMotionScriptsWhileDisabled(true) end
+  frame.tipInfo = info or frame.tipInfo
   frame:SetScript("OnEnter", function(self)
     ns.PlaceTip(self)
     GameTooltip:SetText(title, 1, 1, 1)
-    GameTooltip:AddLine(text, 0.82, 0.82, 0.82, true)
+    GameTooltip:AddLine(ns.FillNames(text), 0.82, 0.82, 0.82, true)
+    TipExtra(self.tipInfo)
     GameTooltip:Show()
   end)
   frame:SetScript("OnLeave", function() GameTooltip:Hide() end)
 end
 
 -- a mouse area over a text, so the text itself can carry a tooltip
-local function TipArea(parent, fs, title, text)
+local function TipArea(parent, fs, title, text, info)
   local f = CreateFrame("Frame", nil, parent)
   f:SetAllPoints(fs)
   f:EnableMouse(true)
-  Tip(f, title, text)
+  Tip(f, title, text, info)
+  if info then fs.tipInfo = info end
   return f
 end
 
 -- the same tooltip on a setting's label and on its control (dropdown, ...)
 local function TipBoth(parent, label, widget, title, text)
-  TipArea(parent, label, title, text)
-  Tip(widget, title, text)
+  widget.tipInfo = widget.tipInfo or {}
+  TipArea(parent, label, title, text, widget.tipInfo)
+  Tip(widget, title, text, widget.tipInfo)
+end
+
+-- what a greyed control needs: { label, on() } pairs, each label exactly as the settings show it
+local function AllOn(reqs)
+  return function()
+    for _, r in ipairs(reqs) do if not r[2]() then return false end end
+    return true
+  end
+end
+local function Missing(reqs)
+  return function()
+    local t = {}
+    for _, r in ipairs(reqs) do if not r[2]() then t[#t + 1] = r[1] end end
+    return table.concat(t, ", ")
+  end
+end
+local function SetNeeds(info, reqs)
+  info.active, info.needs = AllOn(reqs), Missing(reqs)
+  return info.active
 end
 
 -- a flat button: dropdown bodies and list rows
@@ -177,7 +215,9 @@ local function Check(parent, text, get, set, tip, enabledIf)
   cb.label:SetPoint("LEFT", cb, "RIGHT", 4, 0)
   -- the label is part of the button: it toggles the box and shows the tooltip
   cb:SetHitRectInsets(0, -math.ceil((cb.label:GetStringWidth() or 0) + 4), 0, 0)
-  Tip(cb, text, tip)
+  cb.get, cb.tipInfo = get, {}
+  if type(enabledIf) == "table" then enabledIf = SetNeeds(cb.tipInfo, enabledIf) end
+  Tip(cb, text, tip, cb.tipInfo)
   cb:SetScript("OnClick", function(self)
     set(self:GetChecked() and true or false)
     ns.RefreshOptions()
@@ -213,7 +253,7 @@ end
 -- x = where the label starts (the caller places it there). o: step, lo, hi, fmt, tip,
 -- next(v, dir) for steppers that do not simply add a step (bar length).
 local function Stepper(parent, x, text, get, set, o)
-  local s = { x = x, title = o.title or text }
+  local s = { x = x, title = o.title or text, get = get, fmt = o.fmt, tipInfo = {} }
   -- "Spells at mana <=" ends in a sign already: no colon after it
   s.label = Label(parent, (text == "" or text:sub(-1) == "=") and text or (text .. ":"))
   -- "◄ [value] ►": the value sits in a field, so it reads as something you can type into
@@ -229,9 +269,9 @@ local function Stepper(parent, x, text, get, set, o)
   s.plus:SetPoint("LEFT", s.label, "LEFT", PLUS_X - x, 0)
   if o.tip then
     local title = o.title or text
-    TipArea(parent, s.label, title, o.tip)
-    Tip(s.minus, title, o.tip)
-    Tip(s.plus, title, o.tip)
+    TipArea(parent, s.label, title, o.tip, s.tipInfo)
+    Tip(s.minus, title, o.tip, s.tipInfo)
+    Tip(s.plus, title, o.tip, s.tipInfo)
   end
   local function step(v, dir)
     if o.next then return o.next(v, dir) end
@@ -253,7 +293,7 @@ local function Stepper(parent, x, text, get, set, o)
   s.valueBtn = CreateFrame("Button", nil, parent)
   s.valueBtn:SetAllPoints(s.field)
   -- the title is the setting's name also where the stepper has no label of its own
-  Tip(s.valueBtn, o.title or text, (o.tip and (o.tip .. "\n\n") or "") .. L.tipTypeValue)
+  Tip(s.valueBtn, o.title or text, (o.tip and (o.tip .. "\n\n") or "") .. L.tipTypeValue, s.tipInfo)
   s.edit = CreateFrame("EditBox", nil, parent)
   s.edit:SetSize(FIELD_W, 20)
   s.edit:SetPoint("LEFT", s.field, "LEFT", 0, 0)
@@ -266,7 +306,7 @@ local function Stepper(parent, x, text, get, set, o)
   ebg:SetColorTexture(0, 0, 0, 0.8)
   s.edit:Hide()
   edits[#edits + 1] = s.edit
-  Tip(s.edit, o.title or text, L.tipTypeValue)
+  Tip(s.edit, o.title or text, L.tipTypeValue, s.tipInfo)
   local function closeEdit()
     s.edit:ClearFocus(); s.edit:Hide(); s.value:Show()
   end
@@ -351,6 +391,7 @@ local function Dropdown(parent, width, entries, getText, onPick)
   dd:SetWidth(width)
   Skin.Field(dd)
   dd.entries = entries
+  dd.getText, dd.tipInfo = getText, {}
   local fs = dd:GetFontString()
   if fs then
     fs:ClearAllPoints()
@@ -452,7 +493,7 @@ local function WithRegistry(t, fn)
 end
 
 ns.UI = {
-  Label = Label, Button = Button, PlainButton = PlainButton, ArrowButton = ArrowButton, CloseButton = CloseButton, Check = Check, Edit = Edit, Dropdown = Dropdown, Tip = Tip, TipBoth = TipBoth,
+  Label = Label, Button = Button, PlainButton = PlainButton, ArrowButton = ArrowButton, CloseButton = CloseButton, Check = Check, Edit = Edit, Dropdown = Dropdown, Tip = Tip, TipBoth = TipBoth, TipExtra = TipExtra,
   ItemName = ItemName, WithRegistry = WithRegistry,
 }
 
@@ -522,10 +563,19 @@ end
 Build = function()
   -- every getter and setter reads the profile in use now, so a profile switch only refreshes
   -- the window instead of building ~400 new frames that are never freed (0.9.2)
+  -- AtDefaults(fn) runs fn with db reading the defaults: the tooltips' "Default:" line shows
+  -- what the control would show there
+  local src
   local db = setmetatable({}, {
-    __index = function(_, k) return ns.db[k] end,
+    __index = function(_, k) return (src or ns.db)[k] end,
     __newindex = function(_, k, v) ns.db[k] = v end,
   })
+  local function AtDefaults(fn)
+    src = ns.DEFAULTS
+    local ok, v = pcall(fn)
+    src = nil
+    if ok then return v end
+  end
   win = CreateFrame("Frame", "FullManaForeverOptions", UIParent)
   -- its own place, kept for the account (0.9.1): the centre covered the icons while placing
   -- them. First time: at the right edge, away from the icons in the middle
@@ -625,6 +675,7 @@ Build = function()
     P.Use(v)
   end)
   prof:SetPoint("RIGHT", profBtn, "LEFT", -8, 0)
+  prof.noDefault = true -- which profile is in use is no setting of the profile
   Tip(prof, L.profLabel, L.tipProfile)
   local profLabel = Label(win, L.profLabel .. ":")
   profLabel:SetPoint("RIGHT", prof, "LEFT", -8, 0)
@@ -681,8 +732,14 @@ Build = function()
   -- settings that only matter while a switch is on stay in place but are greyed out and
   -- cannot be used while it is off. Registered after the widgets, so this runs after their
   -- own Refresh (a stepper greys its own buttons at the limits).
-  local function ActiveIf(cond, ...)
+  -- reqs: { label, on() } pairs (see AllOn); a greyed control's tooltip names the missing ones
+  local function ActiveIf(reqs, ...)
     local list = { ... }
+    local cond = AllOn(reqs)
+    for _, w in ipairs(list) do
+      w.tipInfo = w.tipInfo or {}
+      SetNeeds(w.tipInfo, reqs)
+    end
     registry[#registry + 1] = { Refresh = function()
       local on = cond() and true or false
       for _, w in ipairs(list) do
@@ -727,6 +784,12 @@ Build = function()
   c.Row(Check(col, L.optShowIcons, function() return db.showIcons ~= false end,
     function(v) db.showIcons = v; ns.Layout(true) end, L.tipShowIcons), PAD, 28)
   local function IconsOn() return db.showIcons ~= false end
+  local NEED_ICONS = { L.optShowIcons, IconsOn }
+  local NEED_BAR = { L.optBar, function() return db.showBar end }
+  local NEED_REGEN = { L.optRegen, function() return db.regenText end }
+  local NEED_UNLOCK = { L.optUnlock, function() return not db.locked end }
+  -- "Label: value / value": a choice that needs one of these values
+  local function Values(label, ...) return label .. ": " .. table.concat({ ... }, " / ") end
   -- one choice instead of two lists: how eagerly to drink
   local function Strategy()
     if db.pickMode == "strongest" then return "strong" end
@@ -764,24 +827,34 @@ Build = function()
     function(v) db.runeMargin = v; ns.InvalidateCurves() end,
     { step = 0.05, lo = 0.10, hi = 0.80, tip = L.tipMargin, fmt = pct, scale = 100 })
   c.Row(margin.label, PAD + 4, 32)
-  ActiveIf(IconsOn, stLabel, strat)
-  ActiveIf(function() return IconsOn() and (db.enabled.rune or db.enabled.spell or db.enabled.herb) end, margin)
+  ActiveIf({ NEED_ICONS }, stLabel, strat)
+  -- the groups whose items cost health, as this class has them
+  local hpGroups = {}
+  for _, g in ipairs(ns.GROUPS) do
+    if (g.key == "rune" or g.key == "herb" or g.key == "spell") and ns.ForMyClass(g) then
+      hpGroups[#hpGroups + 1] = L["grp_" .. g.key]
+    end
+  end
+  ActiveIf({ NEED_ICONS, { table.concat(hpGroups, " / "),
+    function() return db.enabled.rune or db.enabled.spell or db.enabled.herb end } }, margin)
 
   -- icons also show (grey, counting down) this many seconds before their cooldown ends
   local cdShow = Stepper(col, PAD + 4, L.optCdShow, function() return db.cdShow or 0 end,
     function(v) db.cdShow = v end, { step = 5, lo = 0, hi = 120, tip = L.tipCdShow,
       fmt = function(v) return v > 0 and L.cdShowSec:format(v) or L.cdShowOff end })
   c.Row(cdShow.label, PAD + 4, 32)
+  ActiveIf({ NEED_ICONS }, cdShow)
   -- groups are chained (see PlaceGroups); the first one sits at a fixed spot. A group's own
   -- settings (the potion sound) sit right under it.
   -- each returns the frames to place, one per row
   local soundText = { drop = L.sndDrop, crystal = L.sndCrystal, glass = L.sndGlass }
+  local NEED_POTIONS = { L.grp_potion, function() return db.enabled.potion end }
   local extras = {
     potion = function()
       local snd = Check(col, L.optPotionSound, function() return db.potionSound end,
         function(v) db.potionSound = v; if v and ns.PlayPotionSound then ns.PlayPotionSound() end end,
         L.tipPotionSound,
-        function() return IconsOn() and db.enabled.potion end)
+        { NEED_ICONS, NEED_POTIONS })
       -- three sounds of the addon's own: picking one plays it
       local kindLabel = Label(col, L.optSoundKind .. ":")
       local kind = Dropdown(col, DD_W, {
@@ -796,7 +869,8 @@ Build = function()
       -- as wide as every list of the settings, the same left and right edge
       kind:SetPoint("LEFT", kindLabel, "LEFT", W - PAD - DD_W - (PAD + 30), 0)
       TipBoth(col, kindLabel, kind, L.optSoundKind, L.tipSoundKind)
-      ActiveIf(function() return IconsOn() and db.enabled.potion and db.potionSound end, kindLabel, kind)
+      ActiveIf({ NEED_ICONS, NEED_POTIONS, { L.optPotionSound, function() return db.potionSound end } },
+        kindLabel, kind)
       return { snd, kindLabel }
     end,
   }
@@ -805,7 +879,7 @@ Build = function()
     if ns.ForMyClass(group) then
       local cb = Check(col, L["grp_" .. group.key], function() return db.enabled[group.key] end,
         function(v) db.enabled[group.key] = v; ns.Layout(true) end, -- auto bar length follows
-        L["tipGrp_" .. group.key], IconsOn)
+        L["tipGrp_" .. group.key], { NEED_ICONS })
       if first then cb:SetPoint("TOPLEFT", col, "TOPLEFT", PAD, c.y); first = false end
       local st = Label(col, "", "GameFontHighlightSmall")
       if st.SetWordWrap then st:SetWordWrap(false) end -- one line; long texts end in "..."
@@ -862,10 +936,11 @@ Build = function()
   TipBoth(col, colLabel, colDD, L.optBarColor, L.tipBarColor)
 
   -- the bar's own look only matters while it is on
-  ActiveIf(function() return db.showBar end, styleLabel, styleDD)
-  ActiveIf(function() return db.showBar and db.showIcons ~= false end, marksLabel, marksDD)
-  -- "Only markers" draws no fill: its colour has nothing to colour (0.9.1)
-  ActiveIf(function() return db.showBar and db.barStyle ~= "markers" end, colLabel, colDD)
+  ActiveIf({ NEED_BAR }, styleLabel, styleDD)
+  ActiveIf({ NEED_BAR, NEED_ICONS }, marksLabel, marksDD)
+  -- "Markers only" draws no fill: its colour has nothing to colour (0.9.1)
+  ActiveIf({ NEED_BAR, { Values(L.optBarStyle, L.bsFull, L.bsPlain), function() return db.barStyle ~= "markers" end } },
+    colLabel, colDD)
   -- the three texts: each has its own switch and text size and also shows without the bar
   -- (the size on its own row below: long names would run into the value)
   -- inline: on the row of the text's own switch (0.9.19), the size steppers stay in the column
@@ -896,7 +971,8 @@ Build = function()
     if v == "off" then db.manaTextOn = false else db.manaTextOn, db.manaText = true, v end
     ns.RefreshOptions()
   end, L.tipManaText)
-  ActiveIf(function() return db.manaTextOn end, SizeStepper("manaScale"))
+  ActiveIf({ { Values(L.optManaText, L.mtNumber, L.mtPercent, L.mtBoth), function() return db.manaTextOn end } },
+    SizeStepper("manaScale"))
   local fsrY = c.y
   c.Row(Check(col, L.optFsr, function() return db.fsr end,
     function(v) db.fsr = v; ns.Layout(true) end, L.tipFsr), PAD, 26)
@@ -914,12 +990,14 @@ Build = function()
     if v == "off" then db.fsrNum = false else db.fsrNum, db.fsrWhole = true, v == "whole" end
     ns.Layout(true); ns.RefreshOptions()
   end, L.tipFsrNum)
-  ActiveIf(function() return db.fsr end, secLabel, secDD)
-  ActiveIf(function() return db.fsr and db.fsrNum ~= false end, SizeStepper("fsrScale", fsrY))
+  local NEED_FSR = { L.optFsr, function() return db.fsr end }
+  ActiveIf({ NEED_FSR }, secLabel, secDD)
+  ActiveIf({ NEED_FSR, { Values(L.optFsrNum, secText.whole, secText.tenths), function() return db.fsrNum ~= false end } },
+    SizeStepper("fsrScale", fsrY))
   local regenY = c.y
   c.Row(Check(col, L.optRegen, function() return db.regenText end,
     function(v) db.regenText = v; ns.PlacePlus() end, L.tipRegen), PAD, 26)
-  ActiveIf(function() return db.regenText end, SizeStepper("regenScale", regenY))
+  ActiveIf({ NEED_REGEN }, SizeStepper("regenScale", regenY))
   -- the blessing's and totem's "+" next to the regen in a fight; off: the plain number (0.9.15,
   -- asked for by a player)
   c.Row(Check(col, L.optRegenPlus, function() return db.regenPlus ~= false end,
@@ -927,23 +1005,23 @@ Build = function()
       db.regenPlus = v
       if ns.BuffPlusShow then ns.BuffPlusShow(v and InCombatLockdown() and true or false) end
       ns.regenDirty = true
-    end, L.tipRegenPlus, function() return db.regenText end), PAD + 26, 26)
+    end, L.tipRegenPlus, { NEED_REGEN }), PAD + 26, 26)
   -- time to full mana next to the regen, out of combat (0.9.7)
   c.Row(Check(col, L.optFullTimer, function() return db.fullTimer ~= false end,
-    function(v) db.fullTimer = v; ns.PlacePlus(); ns.RefreshOptions() end, L.tipFullTimer, function() return db.regenText end), PAD + 26, 26)
+    function(v) db.fullTimer = v; ns.PlacePlus(); ns.RefreshOptions() end, L.tipFullTimer, { NEED_REGEN }), PAD + 26, 26)
   -- also in a fight, as an estimate (0.9.15, off by default)
   c.Row(Check(col, L.optFullTimerCombat, function() return db.fullTimerCombat end,
     function(v) db.fullTimerCombat = v; ns.PlacePlus() end, L.tipFullTimerCombat,
-    function() return db.regenText and db.fullTimer ~= false end), PAD + 52, 26)
+    { NEED_REGEN, { L.optFullTimer, function() return db.fullTimer ~= false end } }), PAD + 52, 26)
   -- "Drink" under the regen between fights while the mana is low (0.9.17, off by default)
   c.Row(Check(col, L.optDrinkHint, function() return db.drinkHint end,
     function(v) db.drinkHint = v; ns.RefreshOptions() end, L.tipDrinkHint,
-    function() return db.regenText end), PAD + 26, 26)
+    { NEED_REGEN }), PAD + 26, 26)
   local drinkAt = Stepper(col, PAD + 52, L.optDrinkAt, function() return db.drinkAt or 0.5 end,
     function(v) db.drinkAt = v end,
     { step = 0.05, lo = 0.10, hi = 0.90, tip = L.tipDrinkAt, fmt = pct, scale = 100 })
   c.Row(drinkAt.label, PAD + 52, 30)
-  ActiveIf(function() return db.regenText and db.drinkHint end, drinkAt)  EndPage(c, 2)
+  ActiveIf({ NEED_REGEN, { L.optDrinkHint, function() return db.drinkHint end } }, drinkAt)  EndPage(c, 2)
 
   ------------------------------------------------------------ 3 Layout
   c = Page(3)
@@ -953,12 +1031,12 @@ Build = function()
   -- Both rows are always there and greyed while the frame is locked
   local freeCb = Check(col, L.optTextFree, function() return db.textFree end,
     function(v) db.textFree = v; ns.PositionBar(); ns.ApplyLock() end, L.tipTextFree,
-    function() return not db.locked end)
+    { NEED_UNLOCK })
   c.Row(freeCb, PAD)
   -- the bar apart from the icons, dragged on its own while unlocked
   c.Row(Check(col, L.optBarFree, function() return db.barFree end,
     function(v) ns.FreeBar(v) end, L.tipBarFree,
-    function() return not db.locked and db.showBar end), PAD)
+    { NEED_UNLOCK, NEED_BAR }), PAD)
   -- above unit frames of other addons (HIGH strata)
   c.Row(Check(col, L.optOnTop, function() return db.onTop end,
     function(v) db.onTop = v; ns.PositionBar() end, L.tipOnTop))
@@ -1011,7 +1089,9 @@ Build = function()
   c.Right(growRow)
   c.Right(growCol)
   c.Row(growLabel, PAD + 4, 30)
-  TipArea(col, growLabel, L.optGrow, L.tipGrow)
+  -- the label's Default line is the one of the list that shows
+  TipArea(col, growLabel, L.optGrow, L.tipGrow,
+    { default = function() return (db.vertical and growCol or growRow).tipInfo.default() end })
   Tip(growRow, L.optGrow, L.tipGrow)
   Tip(growCol, L.optGrow, L.tipGrow)
   ByLayout(growRow, growCol)
@@ -1036,7 +1116,9 @@ Build = function()
   c.Right(bp)
   c.Right(bpCol)
   c.Row(bpLabel, PAD + 30, 30)
-  TipBoth(col, bpLabel, bp, L.optBarPos, L.tipBarPos)
+  TipArea(col, bpLabel, L.optBarPos, L.tipBarPos,
+    { default = function() return (db.vertical and bpCol or bp).tipInfo.default() end })
+  Tip(bp, L.optBarPos, L.tipBarPos)
   Tip(bpCol, L.optBarPos, L.tipBarPos)
   ByLayout(bp, bpCol)
 
@@ -1069,7 +1151,7 @@ Build = function()
       end,
     })
   c.Row(blen.label, PAD + 30, 32)
-  ActiveIf(function() return db.showBar end, bpLabel, bp, bpCol, thick, blen)
+  ActiveIf({ NEED_BAR }, bpLabel, bp, bpCol, thick, blen)
   EndPage(c, 3)
 
   ------------------------------------------------------------ 4 Show & warn
@@ -1095,7 +1177,8 @@ Build = function()
     function(v) db.fadeAlpha = v end, { step = 0.1, lo = 0, hi = 1, tip = L.tipFade, scale = 100,
       fmt = function(v) return v >= 1 and L.fadeOff or ("%d%%"):format(math.floor(v * 100 + 0.5)) end })
   c.Row(fade.label, PAD + 4, 30)
-  ActiveIf(function() return not db.onlyCombat end, fade)
+  local NEED_SHOWN = { Values(L.optOutCombat, L.ooAll, L.ooNoIcons), function() return not db.onlyCombat end }
+  ActiveIf({ NEED_SHOWN }, fade)
   -- one list instead of "Only at full mana" + "Also in combat" (0.9.5; keys fadeFull +
   -- fadeCombat stay)
   local fwText = { full = L.fwFull, after = L.fwAfter, combat = L.fwFullCombat }
@@ -1110,7 +1193,8 @@ Build = function()
     db.fadeFull, db.fadeCombat = v ~= "after", v == "combat"
     ns.RefreshOptions()
   end, L.tipFadeWhen)
-  ActiveIf(function() return not db.onlyCombat and (db.fadeAlpha or 1) < 1 end, fwLabel, fwDD)
+  ActiveIf({ NEED_SHOWN, { L.optFade .. ": " .. pct(0) .. "-" .. pct(0.9), function() return (db.fadeAlpha or 1) < 1 end } },
+    fwLabel, fwDD)
   local showLabel = Label(col, L.optShowIn .. ":")
   c.Row(showLabel, PAD + 4, 24)
   TipArea(col, showLabel, L.optShowIn, L.tipShowIn)
@@ -1136,20 +1220,24 @@ Build = function()
   function(v) db.oomChat = v; ns.RefreshOptions() end, L.tipOom)
   -- each warning has its own switch and its own mark
   local function OomOn() return db.oomChat == "party" or db.oomChat == "raid" or db.oomChat == "auto" end
+  local NEED_OOM = { Values(L.optOom, L.oomParty, L.oomRaid, L.oomAuto), OomOn }
   local function OomRow(text, tip, key, atKey, o)
-    local cb = Check(col, text, function() return db[key] ~= false end, function(v) db[key] = v end, tip, OomOn)
+    local cb = Check(col, text, function() return db[key] ~= false end, function(v) db[key] = v end, tip, { NEED_OOM })
     o.fmt, o.tip, o.title, o.scale = pct, tip, text, 100
     local st = Stepper(col, PAD, "", function() return db[atKey] end, function(v) db[atKey] = v end, o)
     st.label:SetPoint("TOPLEFT", col, "TOPLEFT", PAD, c.y - 13) -- on the line of the switch text
     c.Row(cb, PAD, 28)
-    local function on() return OomOn() and db[key] ~= false end
-    ActiveIf(on, st)
+    local reqs = { NEED_OOM, { text, function() return db[key] ~= false end } }
+    local on = AllOn(reqs)
+    ActiveIf(reqs, st)
+    local textInfo = {}
+    SetNeeds(textInfo, reqs)
     -- the player's own words for this warning (1.0.2); empty: the addon's, shown greyed inside
     local textKey, default = o.textKey, o.default
     local ttip = L.tipOomText:format(default)
     local lbl = Label(col, L.optOomText .. ":")
     lbl:SetPoint("TOPLEFT", col, "TOPLEFT", PAD + 26, c.y - 3)
-    TipArea(col, lbl, L.optOomText, ttip)
+    TipArea(col, lbl, L.optOomText, ttip, textInfo)
     local e = CreateFrame("EditBox", nil, col)
     edits[#edits + 1] = e
     e:SetSize(W - 2 * PAD - 110, 20)
@@ -1160,7 +1248,7 @@ Build = function()
     if e.SetMaxBytes then e:SetMaxBytes(256) end -- the chat takes 255 bytes, not letters
     e:SetTextInsets(5, 5, 0, 0)
     Skin.Field(e)
-    Tip(e, L.optOomText, ttip)
+    Tip(e, L.optOomText, ttip, textInfo)
     local hint = Label(e, default, "GameFontDisable")
     hint:SetPoint("LEFT", e, "LEFT", 6, 0)
     local function showHint() if (e:GetText() or "") == "" then hint:Show() else hint:Hide() end end
@@ -1228,8 +1316,27 @@ Build = function()
     function(v) ns.acct.optScale = v; ns.ApplyWinScale(true) end,
     { step = 0.1, lo = 1, hi = function() return ns.MaxWinScale() end, fmt = pct, scale = 100, tip = L.tipWinSize })
   c.Row(winSize.label, PAD + 4, 30)
+  -- the account's rows: their defaults are not in the profile's defaults
+  lang.tipInfo.default = function() return L.langAuto end
+  winSize.tipInfo.default = function() return pct(1) end
   EndPage(c, 4)
   PlaceGroups(true)
+  -- every setting's tooltip names its default, as the control shows it (buttons have none)
+  for _, w in ipairs(widgets) do
+    local info = w.tipInfo
+    if info and not info.default and not w.noDefault then
+      if w.getText then
+        info.default = function() return AtDefaults(w.getText) end
+      elseif w.fmt then
+        info.default = function()
+          local v = AtDefaults(w.get)
+          if v ~= nil then return w.fmt(v) end
+        end
+      elseif w.get then
+        info.default = function() return AtDefaults(w.get) and L.valOn or L.valOff end
+      end
+    end
+  end
 
   -- every tab as high as the tallest page: switching never moves the window
   local pageH = 0
@@ -1383,6 +1490,7 @@ function ns.ToggleOptions(forceShow)
   if not win then Build() end
   if forceShow or not win:IsShown() then
     EscListed(win, "FullManaForeverOptions")
+    ns.RequestNames() -- the item and spell names of the tooltips, loaded before they open
     win:Show()
     win:Raise() -- opened again while hidden behind another window: bring it to the front
     ns.RefreshOptions()

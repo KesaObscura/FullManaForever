@@ -22,7 +22,7 @@ Forever's mana regen is continuous: there are no 2-second mana ticks, so classic
 
 - **Icons that light up at the right time.** One icon per cooldown group: mana potions, Demonic/Dark Runes, mage mana gems, other mana consumables, and use effects of equipped gear.
 - **Right potion for the deficit.** With several potions in your bags, the icon shows the **strongest potion that will not overflow**: a weak one when you are slightly down, a strong one when you are low.
-- **One simple setting: When to light up.** *No waste* waits until the whole potion fits. *More per fight* uses the average restore, so you drink earlier and fit more potions into a long fight. *Strongest only* keeps it simple.
+- **One simple setting: When to light up.** *No waste* waits until the whole potion fits. *Earlier, more often* uses the average restore, so you drink earlier and fit more potions into a long fight. *Strongest only* keeps it simple.
 - **Runes are safe.** A rune is only shown when you will keep a configurable share of your health after its damage (30 % by default), and enough to survive a rare critical hit of it.
 - **Your own mana spells too.** Evocation, Innervate, Mana Tide Totem, Inner Focus, Life Tap and the racials Eureka! (gnome), Read Leyline (Skyborne) and Dark Sacrifice (undead priest) light up when the spell is ready and your mana is at or below its own threshold (a sensible default per spell, changeable in the list). Two spells ready at once? Each gets its own icon. Life Tap lights up like a potion when its mana fits, with the same health check as runes; set a mana threshold for it too if you tap only lower down. Dark Sacrifice works the same way.
 - **See it coming.** Potions, runes, gems, gear and your own spells already show in the last seconds of their cooldown — grey, counting down like your action bar — so you are ready the moment they light up. 5 seconds by default, up to 120 (the whole potion cooldown), or off.
@@ -43,7 +43,7 @@ Forever's mana regen is continuous: there are no 2-second mana ticks, so classic
 - **See what your cast costs.** While you cast, the end of the fill turns darker by the spell's mana cost: you see where your mana will be when the cast lands, also in combat. A bar faded at full mana shows at once when you start such a cast.
 
 ![While you cast, the end of the bar turns darker by the spell's cost](https://raw.githubusercontent.com/KesaObscura/FullManaForever/main/docs/images/see-what-your-cast-costs.gif)
-- **Works with unit frame addons.** *Only markers* hides the bar's fill, background and border: lay the potion markers and the five-second strip over the mana bar of your unit frame (see the FAQ for the four steps).
+- **Works with unit frame addons.** *Markers only* hides the bar's fill, background and border: lay the potion markers and the five-second strip over the mana bar of your unit frame (see the FAQ for the four steps).
 - **Five-second rule.** After a spell that costs mana, a gold strip and the seconds next to the mana bar count down the 5 seconds of reduced regen (wands, potions and food do not start it) — in whole seconds (5, 4, 3 ...) or with tenths, or just the strip without the number. The strip runs down smoothly.
 ### Know when to drink: live mana regen and time to full mana
 
@@ -61,8 +61,8 @@ Forever's mana regen is continuous: there are no 2-second mana ticks, so classic
 
 - **Settings on four tabs:** *Consumables*, *Bar & texts*, *Layout* and *Show & warn*, in a narrower window with one column; the window and the item list can be 100 to 150 % large.
 - **Settings that explain themselves.** Hover any option for a short explanation. *Reset position* and *Reset size* undo your experiments in one click.
-- **Items and spells.** See every supported item with icon, restore value and whether you carry it. Turn single items off (for example to save expensive potions) or add your own item to any category. Your class's mana spells are listed too, each with its own threshold, and if you do not have one yet, the list says why: the level, a talent or the trainer.
-- **Profiles per character.** All characters share one set of settings, or a character gets its own (a copy of the shared ones to start with). Copy the settings of another character in one click, reset a profile or delete the settings of characters you no longer play; one undo if you clicked the wrong one. Language and your own items stay the same for all.
+- **Items and spells.** See every supported item with icon, restore value and whether you carry it. Turn single items off (for example to save expensive potions) or add a custom item to any category. Your class's mana spells are listed too, each with its own threshold, and if you do not have one yet, the list says why: the level, a talent or the trainer.
+- **Profiles per character.** All characters share one set of settings, or a character gets its own (a copy of the shared ones to start with). Copy the settings of another character in one click, reset a profile or delete the settings of characters you no longer play; one undo if you clicked the wrong one. Language and your custom items stay the same for all.
 - **Sound when your potion is ready again** (optional): a short sound when the mana potion cooldown is over, also in combat; three sounds of the addon's own to choose from.
 - **Show only where you need it.** Solo, in a party, in a raid — any combination, and optionally only in combat.
 - **Fades out of combat if you like.** The bar and its texts fade to the opacity you choose, at full mana (spend mana and the bar is back at once), also in combat if you like, or after every fight. *Out of combat: Without icons* hides the icons between pulls and keeps the bar; *Show icons* off leaves just the bar.
@@ -109,10 +109,10 @@ The settings are also in *Options → AddOns → Full Mana Forever* and in the a
 - **When should a warlock Life Tap?** Set Life Tap's own threshold in `/fmf items` (for example 50 %): it lights up only when its mana fits and your mana is at or below that.
 - **Does it drink for me?** No. The icon tells you when; you press your potion button.
 - **Does it work in WoW Classic Era, Hardcore or retail?** No. It is made for World of Warcraft: Forever (client 1.60.1 and the 1.60.2 test server) and its addon rules.
-- **Why does the icon not light up at 90 % mana?** *No waste*: it waits until the whole potion fits into your missing mana. Want to drink earlier? Switch *When to light up* to *More per fight*.
+- **Why does the icon not light up at 90 % mana?** *No waste*: it waits until the whole potion fits into your missing mana. Want to drink earlier? Switch *When to light up* to *Earlier, more often*.
 - **Different settings for my healer and my mage?** Yes: each character can have its own profile, or copy another character's settings.
 - **How do I save my expensive potions?** Switch single items off in `/fmf items`, or hold potions for one fight with `/fmf hold`.
-- **Does it work with my unit frames?** Yes, in four steps: set *Style* to *Only markers* (*Bar & texts*), unlock the frame and tick *Move the bar separately* (*Layout*), drag the bar onto your unit frame's mana bar and type its exact length and thickness, then tick *Above other frames* (*Layout*).
+- **Does it work with my unit frames?** Yes, in four steps: set *Style* to *Markers only* (*Bar & texts*), unlock the frame and tick *Bar in its own place* (*Layout*), drag the bar onto your unit frame's mana bar and type its exact length and thickness, then tick *Above other addons* (*Layout*).
 - **Does a healing potion block my mana potion?** Yes, in Forever they share the 2-minute cooldown; the icon then shows the wait.
 - **How long do I have to drink?** Out of combat the regen shows "full in ~N s": the time until your mana is full at the current rate.
 
@@ -124,7 +124,7 @@ The settings are also in *Options → AddOns → Full Mana Forever* and in the a
 - Profiles across several characters, `/fmf hold`, the icon order, the item list as priest, mage and druid.
 - "Low mana!" and "Out of mana!" in the party chat: sent on trash, held back on seven dungeon bosses, where the game locks the chat for addons.
 - The 1.60.2 test server (PTR): loads, the bar and regen work, the self-test runs without errors in and out of combat.
-- The bar over the mana bar of the game's own player frame (only markers, moved separately, above other frames).
+- The bar over the mana bar of the game's own player frame (markers only, bar in its own place, above other addons).
 - Items, restore values and the shared potion cooldown checked against the game's own item data.
 - Dark Rune with its health check, in and out of combat. Mana potions and runes checked against raid logs: their mana never crits, a rune's damage sometimes does.
 - Raids: a player reports it works as a paladin healer in a 10-player raid.

@@ -63,13 +63,15 @@ local function RowOnEnter(self)
 end
 
 -- a tooltip whose text follows the row (a pooled row shows an item or a spell)
+-- fn returns the title, the text and the extra lines (see TipExtra in Options.lua)
 local function RowTip(frame, fn)
   if frame.SetMotionScriptsWhileDisabled then frame:SetMotionScriptsWhileDisabled(true) end
   frame:SetScript("OnEnter", function(self)
-    local title, text = fn()
+    local title, text, info = fn()
     ns.PlaceTip(self)
     GameTooltip:SetText(title, 1, 1, 1)
-    GameTooltip:AddLine(text, 0.82, 0.82, 0.82, true)
+    GameTooltip:AddLine(ns.FillNames(text), 0.82, 0.82, 0.82, true)
+    ui.TipExtra(info)
     GameTooltip:Show()
   end)
   frame:SetScript("OnLeave", function() GameTooltip:Hide() end)
@@ -98,9 +100,14 @@ local function NewRow()
   end)
   r.cb:SetPoint("LEFT", 0, 0)
   r.cb.label:Hide()
+  -- the switch's default: on, except items that wait for a tick (defaultOff, from Almanac)
+  local cbInfo = { default = function()
+    if row.sp then return L.valOn end
+    return (row.it and (row.it.defaultOff or row.it.almanac)) and L.valOff or L.valOn
+  end }
   RowTip(r.cb, function()
     local name = r.name:GetText() or ""
-    return name, row.sp and L.tipSpellCb or L.tipItemCb
+    return name, row.sp and L.tipSpellCb or L.tipItemCb, cbInfo
   end)
 
   r.icon = row:CreateTexture(nil, "ARTWORK")
@@ -128,6 +135,15 @@ local function NewRow()
   r.amountTip = amountTip
   amountTip:SetPoint("TOPLEFT", r.amount, "TOPLEFT")
   amountTip:EnableMouse(true)
+  -- a spell's own threshold, as the row shows it
+  local thrInfo = { default = function()
+    local sp = row.sp
+    if not sp then return nil end
+    local v = sp.thr or (sp.fit and 1) or 0.5
+    if sp.fit and v >= 1 then return L.libSpellFit end
+    return L.libSpellThr:format(math.floor(v * 100 + 0.5))
+  end }
+  r.thrInfo = thrInfo
   amountTip:SetScript("OnEnter", function(self)
     if not row.sp then return RowOnEnter(row) end
     ns.PlaceTip(self)
@@ -138,6 +154,7 @@ local function NewRow()
       GameTooltip:SetText(L.optSpellThr, 1, 1, 1)
       GameTooltip:AddLine(L.tipSpellThr, 0.82, 0.82, 0.82, true)
     end
+    ui.TipExtra(thrInfo)
     GameTooltip:Show()
   end)
   amountTip:SetScript("OnLeave", RowOnLeave)
@@ -162,8 +179,8 @@ local function NewRow()
   r.plus = ui.ArrowButton(row, 1, 18)
   r.plus:SetPoint("LEFT", r.minus, "RIGHT", 2, 0)
   r.plus:SetScript("OnClick", function() Step(SPELL_STEP) end)
-  ui.Tip(r.minus, L.optSpellThr, L.tipSpellThr)
-  ui.Tip(r.plus, L.optSpellThr, L.tipSpellThr)
+  ui.Tip(r.minus, L.optSpellThr, L.tipSpellThr, thrInfo)
+  ui.Tip(r.plus, L.optSpellThr, L.tipSpellThr, thrInfo)
   -- the buttons sit inside the amount column: above its tooltip area, or part of each
   -- button would not take a click
   r.minus:SetFrameLevel(amountTip:GetFrameLevel() + 2)

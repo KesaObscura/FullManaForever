@@ -1122,3 +1122,175 @@ test("1.1.0: secret sizes of the frame on the screen: language change, unlock, d
   local all = table.concat(M.printed, "\n")
   ok(all:find("No errors", 1, true) or all:find("Keine Fehler", 1, true), "selftest errors: " .. all)
 end)
+
+-- 1.1.2: "Default: X" and, on a greyed row, "Needs: ..." in the tooltips of the settings ---------
+local function settingFrames()
+  local win, out = _G.FullManaForeverOptions, {}
+  for _, f in ipairs(M.all) do
+    if f.scripts.OnEnter and f.tipInfo then
+      local p, inWin = f.parent, false
+      while p do if p == win then inWin = true end p = p.parent end
+      if inWin then out[#out + 1] = f end
+    end
+  end
+  return out
+end
+local function hover(f)
+  GameTooltip.lines, GameTooltip.text = nil, nil
+  f.scripts.OnEnter(f)
+  return GameTooltip.lines or {}
+end
+local function lineWith(lines, prefix)
+  for _, l in ipairs(lines) do
+    if l:sub(1, #prefix) == prefix then return l:sub(#prefix + 1) end
+  end
+end
+local function needsPrefix(ns) return (ns.L.tipNeeds:gsub("%%s", "")) end
+local function defaultPrefix(ns) return (ns.L.tipDefault:gsub("%%s", "")) end
+
+test("1.1.2: every greyed row of the settings says what it needs; a usable row says nothing of it", function()
+  local ns = M.load({ showIcons = false, showBar = false, regenText = false, fsr = false, manaTextOn = false,
+    onlyCombat = true, oomChat = "off", potionSound = false, drinkHint = false, fullTimer = false,
+    enabled = { potion = false, rune = false, gem = false, herb = false, gear = false, spell = false } })
+  ns.ToggleOptions(true)
+  local np, greyed = needsPrefix(ns), 0
+  for _, tab in ipairs({ 1, 2, 3, 4 }) do
+    ns.ShowOptionsTab(tab)
+    for _, f in ipairs(settingFrames()) do
+      local info = f.tipInfo
+      local lines = hover(f)
+      local n = lineWith(lines, np)
+      if info.active and not info.active() then
+        greyed = greyed + 1
+        ok(n and n ~= "", "greyed row without a Needs line: " .. tostring(GameTooltip.text))
+      else
+        ok(not n, "Needs line on a usable row: " .. tostring(GameTooltip.text))
+      end
+    end
+  end
+  ok(greyed > 40, "too few greyed controls: " .. greyed)
+  -- every control that is greyed in this state carries its needs (none greyed without them)
+  for _, w in ipairs(M.upvalue(ns.RefreshOptions, "widgets")) do
+    local off = (w.IsEnabled and not w:IsEnabled()) or (w.minus and w.label.color and w.label.color[1] == 0.6)
+    if off and not w.noDefault then
+      ok(w.tipInfo and w.tipInfo.active and not w.tipInfo.active(), "greyed without Needs: " ..
+        tostring(w.text or (w.label and w.label.text)))
+    end
+  end
+  -- the names as labelled, only the missing ones
+  local L = ns.L
+  local function needsOf(text)
+    for _, w in ipairs(M.upvalue(ns.RefreshOptions, "widgets")) do
+      if (w.label and (w.label.text == text or w.label.text == text .. ":")) then return w.tipInfo.needs() end
+    end
+  end
+  eq(needsOf(L.optCdShow), L.optShowIcons)
+  eq(needsOf(L.optFullTimerCombat), L.optRegen .. ", " .. L.optFullTimer)
+  eq(needsOf(L.optDrinkAt), L.optRegen .. ", " .. L.optDrinkHint)
+  eq(needsOf(L.optBarFree), L.optUnlock .. ", " .. L.optBar)
+  ns.db.regenText = true; ns.RefreshOptions()
+  eq(needsOf(L.optFullTimerCombat), L.optFullTimer, "a met condition still named")
+end)
+
+test("1.1.2: every setting's tooltip names its default as the control shows it; buttons have none", function()
+  local ns = M.load(nil)
+  ns.ToggleOptions(true)
+  local L, dp = ns.L, defaultPrefix(ns)
+  local n = 0
+  local function shown(w)
+    if w.getText then return w.text end
+    if w.fmt then return w.value.text end
+    if w.get then return w:GetChecked() and L.valOn or L.valOff end
+  end
+  -- fresh settings are the defaults: each Default line is what its control shows now
+  local widgets = M.upvalue(ns.RefreshOptions, "widgets")
+  for _, w in ipairs(widgets) do
+    if w.tipInfo and w.tipInfo.default then
+      n = n + 1
+      eq(w.tipInfo.default(), shown(w), "default of " .. tostring(w.title or w.text or (w.label and w.label.text)))
+    end
+  end
+  ok(n > 40, "too few defaults: " .. n)
+  -- the three text sizes: 100 %, 130 %, 100 %
+  local sizes = {}
+  for _, w in ipairs(widgets) do if w.title == L.optTextSize then sizes[#sizes + 1] = w.tipInfo.default() end end
+  eq(table.concat(sizes, " "), "100% 130% 100%")
+  -- changed settings: the Default line stays the default, on every part of the control
+  for _, w in ipairs(widgets) do
+    if w.minus and w.label.text == L.optCdShow .. ":" then
+      ns.db.cdShow = 30; ns.RefreshOptions()
+      eq(w.value.text, "30 s")
+      for _, f in ipairs({ w.minus, w.plus, w.valueBtn }) do eq(lineWith(hover(f), dp), "5 s") end
+    end
+  end
+  ns.db.showIcons = false; ns.db.barStyle = "markers"; ns.db.vertical = true; ns.RefreshOptions()
+  for _, f in ipairs(settingFrames()) do
+    local t = GameTooltip.text
+    local d = lineWith(hover(f), dp)
+    if f.tipInfo.default then ok(d, "no Default line: " .. tostring(GameTooltip.text)) end
+  end
+  -- the defaults of each row, in the profile's defaults table
+  local D = ns.DEFAULTS
+  eq(D.cdShow, 5); eq(D.fsrScale, 1.3); eq(D.manaScale, 1); eq(D.regenScale, 1)
+  -- buttons: no Default line
+  for _, f in ipairs(M.all) do
+    if f.kind == "Button" and f.text == L.optReset and f.scripts.OnEnter then
+      ok(not lineWith(hover(f), dp), "a button has a default")
+    end
+  end
+end)
+
+test("1.1.2: 'Show icons early' is greyed while 'Show icons' is off", function()
+  local ns = M.load({ showIcons = false })
+  ns.ToggleOptions(true)
+  local cd
+  for _, w in ipairs(M.upvalue(ns.RefreshOptions, "widgets")) do
+    if w.minus and w.label.text == ns.L.optCdShow .. ":" then cd = w end
+  end
+  ok(cd, "stepper not found")
+  ok(not cd.plus:IsEnabled() and not cd.minus:IsEnabled(), "usable while Show icons is off")
+  eq(cd.label.color[1], 0.6, "label not grey")
+  ns.db.showIcons = true; ns.RefreshOptions()
+  ok(cd.plus:IsEnabled(), "still greyed with Show icons on")
+end)
+
+test("1.1.2: tooltips fill item and spell names from the game when they open", function()
+  local ns = M.load(nil, { class = "WARLOCK" })
+  local asked = {}
+  C_Item.RequestLoadItemDataByID = function(id) asked[id] = true end
+  ns.ToggleOptions(true)
+  ok(asked[275688] and asked[12662], "item names not asked for when the settings open")
+  local margin
+  for _, w in ipairs(M.upvalue(ns.RefreshOptions, "widgets")) do
+    if w.minus and w.label.text == ns.L.optMargin .. ":" then margin = w end
+  end
+  local text = table.concat(hover(margin.minus), "\n")
+  ok(text:find("Item275688", 1, true), "item name not from the game: " .. text)
+  ok(text:find("Life Tap", 1, true), "English fallback missing: " .. text)
+  -- the game knows the spell later: the next opening of the tooltip has it
+  _G.C_Spell = { GetSpellName = function(id) if id == 1454 then return "Aderlass" end end }
+  text = table.concat(hover(margin.minus), "\n")
+  ok(text:find("Aderlass", 1, true) and not text:find("{", 1, true), "name not filled at opening: " .. text)
+  _G.C_Spell = nil
+end)
+
+test("1.1.2: the item list names the defaults: a switch off for items that wait for a tick, a spell's own threshold", function()
+  local ns = M.load(nil, { class = "MAGE" })
+  _G.C_Spell = { GetSpellName = function(id) return "Spell" .. id end }
+  ns.ToggleLibrary(true)
+  local rows = M.upvalue(ns.RebuildLibrary, "rows") or M.upvalue(M.upvalue(ns.RebuildLibrary, "BuildContent"), "rows")
+  local dp = defaultPrefix(ns)
+  local seenOff, seenOn, seenSpell = false, false, false
+  for _, r in ipairs(rows) do
+    if r.frame.shown and r.it then
+      local d = lineWith(hover(r.cb), dp)
+      if r.it.defaultOff then eq(d, ns.L.valOff, "defaultOff item"); seenOff = true
+      else eq(d, ns.L.valOn); seenOn = true end
+    elseif r.frame.shown and r.sp and r.sp.key == "evocation" then
+      eq(lineWith(hover(r.minus), dp), ns.L.libSpellThr:format(35))
+      seenSpell = true
+    end
+  end
+  _G.C_Spell = nil
+  ok(seenOff and seenOn and seenSpell, "rows not found")
+end)

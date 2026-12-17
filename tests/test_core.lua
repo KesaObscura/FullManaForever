@@ -1099,9 +1099,12 @@ test("perf: little garbage per tick with percent and number text", function()
   ok(kb < 1.5, ("%.2f KB garbage per tick"):format(kb))
 end)
 
-test("ptBR names Life Tap correctly", function()
+test("1.1.2: the health tooltip names Life Tap as the game does, in every language", function()
   local ns = M.load(nil, { locale = "ptBR" })
-  ok(ns.L.tipMargin:find("Tributo de Vida", 1, true), "wrong spell name in ptBR")
+  ok(ns.L.tipMargin:find("{lifetap}", 1, true), "ptBR tipMargin without the Life Tap name")
+  _G.C_Spell = { GetSpellName = function(id) if id == 1454 then return "Tributo de Vida" end end }
+  ok(ns.FillNames(ns.L.tipMargin):find("Tributo de Vida", 1, true), "the game's name not used")
+  _G.C_Spell = nil
 end)
 
 test("the spell marker follows the spell the icon shows", function()
@@ -3064,6 +3067,31 @@ test("0.9.5: 'Also in combat' fades the bar at full mana in a fight too, back wh
   ns.db.fadeCombat, ns.db.fadeFull = true, false; at(104)
   eq(b.alpha, 1, "faded in combat with mana missing allowed")
   M.state.combat, M.state.time = false, nil
+end)
+
+test("1.1.2: with 'Out of combat: Nothing' the bar never fades, also in combat with 'In combat too'", function()
+  local ns = M.load({ fadeAlpha = 0, fadeCombat = true, onlyCombat = true }, { bags = POT })
+  M.state.manaPct = 1
+  local b = bar(ns)
+  local function at(t) M.state.time = t; M.tick() end
+  M.state.combat = true
+  at(100); at(103); at(106)
+  eq(b.alpha, 1, "bar faded in combat although the fade is greyed")
+  -- the same values without "Nothing": the fade works as before
+  ns.db.onlyCombat = false; at(110); at(113); at(116)
+  ok(b.alpha < 1, "fade in combat no longer works")
+  M.state.combat, M.state.time = false, nil
+end)
+
+test("1.1.2: the self-test runs 'Out of combat: Nothing' with fading to 0 % in combat", function()
+  local ns = M.load(nil)
+  local found = false
+  for _, step in ipairs(M.upvalue(ns.SelfTestKeys, "SelfTestSteps")()) do
+    local t = {}
+    for _, p in ipairs(step) do t[p[1]] = p[2] end
+    if t.onlyCombat == true and t.fadeAlpha == 0 and t.fadeCombat == true then found = true end
+  end
+  ok(found, "no self-test step for onlyCombat with fadeAlpha 0 and fadeCombat")
 end)
 
 test("0.9.5: settings: one list for out of combat and one for when it fades, on the same saved keys", function()
