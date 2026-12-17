@@ -1988,6 +1988,11 @@ test("class items: Scroll of Minor Evocation for mages, Veildust Medicine Bag fo
   ok(listed(ns, "gear", 15866), "Veildust Medicine Bag missing for a druid")
 end)
 
+test("1.1.1: the TOC names the live client first and the 1.60.2 test server", function()
+  local toc = io.open("FullManaForever.toc"):read("*a")
+  eq(toc:match("^## Interface: ([^\r\n]*)"), "16001, 16002", "interface line")
+end)
+
 test("the TOC icon is the addon's own icon.tga (64x64, 32 bit) and is packaged", function()
   local toc = io.open("FullManaForever.toc"):read("*a")
   ok(toc:find("## IconTexture: Interface\\AddOns\\FullManaForever\\icon", 1, true), "IconTexture not the own icon")

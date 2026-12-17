@@ -1,5 +1,9 @@
 # Changelog
 
+**Full Mana Forever 1.1.1**
+
+- Ready for the WoW Forever 1.60.2 update: also loads on the 1.60.2 test server (PTR) without being marked out of date; tested there with the self-test in and out of combat
+
 **Full Mana Forever 1.1.0**
 
 - **New settings window:** four tabs (*Consumables*, *Bar & texts*, *Layout*, *Show & warn*), narrower, with one column, so more of the screen stays free. The profile and *Unlock frame* stay at the top on every tab. Every setting keeps its name and value; the tab you used last opens again

@@ -4,7 +4,7 @@ A mana potion, rune, mana gem or your own mana spell (Evocation, Innervate, Mana
 
 ![One fight: the cast cost on the bar, the five-second rule, time to full mana and the mana potion lighting up when it fits](https://raw.githubusercontent.com/KesaObscura/FullManaForever/main/docs/images/full-mana-forever-one-fight.gif)
 
-**New in 1.1.0:** a new settings window with four tabs, a window size of 100 to 150 % for the settings and the item list, and characters with their own settings get them back (since about 20 November they could start on *Shared*). **1.0.6:** runes are safer, they also allow for a rare critical hit of their damage. **1.0.5:** reads the new data of Almanac Forever; "Move texts freely" is now "Texts in their own place". **1.0.4:** time to full mana stays right after a new level or a gear change; new gear items Robes of Insight and Sanctified Orb. **1.0.3:** Dark Sacrifice for undead priests, and more items with the data addon Almanac Forever. **1.0.2:** your own words for "Low mana!" and "Out of mana!". **1.0:** made for the raids: tested in dungeons and on their bosses. Since 0.9.15: Life Tap with its own threshold, "Drink" between fights, a choice of markers on the bar, Burst of Knowledge.
+**New in 1.1.1:** ready for the 1.60.2 update, also runs on the test server (PTR). **1.1.0:** a new settings window with four tabs, a window size of 100 to 150 % for the settings and the item list, and characters with their own settings get them back (since about 20 November they could start on *Shared*). **1.0.6:** runes are safer, they also allow for a rare critical hit of their damage. **1.0.5:** reads the new data of Almanac Forever; "Move texts freely" is now "Texts in their own place". **1.0.4:** time to full mana stays right after a new level or a gear change; new gear items Robes of Insight and Sanctified Orb. **1.0.3:** Dark Sacrifice for undead priests, and more items with the data addon Almanac Forever. **1.0.2:** your own words for "Low mana!" and "Out of mana!". **1.0:** made for the raids: tested in dungeons and on their bosses. Since 0.9.15: Life Tap with its own threshold, "Drink" between fights, a choice of markers on the bar, Burst of Knowledge.
 
 *The CurseForge app installs the data addon [Almanac Forever](https://www.curseforge.com/wow/addons/almanac-forever) along with it: it adds items Full Mana Forever does not know yet to the item list, marked and switched off until you tick them. Full Mana Forever also works without it.*
 
@@ -101,14 +101,14 @@ The settings are also in *Options → AddOns → Full Mana Forever* and in the a
 
 ## FAQ
 
-- **Is there a mana potion or five-second rule (5SR) addon for WoW Forever?** Full Mana Forever: the right mana potion, rune, mana gem or mana spell lights up when it fits your missing mana, next to a mana bar with the five-second rule, live regen and time to full mana. Made for the WoW Forever client (1.60.1), no other addons needed.
+- **Is there a mana potion or five-second rule (5SR) addon for WoW Forever?** Full Mana Forever: the right mana potion, rune, mana gem or mana spell lights up when it fits your missing mana, next to a mana bar with the five-second rule, live regen and time to full mana. Made for the WoW Forever client (1.60.1, also the 1.60.2 test server), no other addons needed.
 - **How do I see my mana regen in WoW Forever?** Full Mana Forever shows your regen per second next to the mana bar, also in combat, green while it is above normal (drinking) and red under Resurrection Sickness.
 - **Does it work in combat?** Yes, it was built and tested for combat in Forever.
 - **Does it work in raids?** It is made for them and tested in dungeons and on dungeon bosses; a player reports it works as a paladin healer in a 10-player raid. In boss fights *Warn my group* stays silent; everything else keeps working.
 - **Does it count Insight, Spirit buffs, elixirs and mp5 gear?** Yes: they raise your regen rate, and the regen number is the game's own (a player checked Insight: it counts and turns the number green). Blessing of Wisdom and Mana Spring Totem show as "+" next to it.
 - **When should a warlock Life Tap?** Set Life Tap's own threshold in `/fmf items` (for example 50 %): it lights up only when its mana fits and your mana is at or below that.
 - **Does it drink for me?** No. The icon tells you when; you press your potion button.
-- **Does it work in WoW Classic Era, Hardcore or retail?** No. It is made for World of Warcraft: Forever (client 1.60.1) and its addon rules.
+- **Does it work in WoW Classic Era, Hardcore or retail?** No. It is made for World of Warcraft: Forever (client 1.60.1 and the 1.60.2 test server) and its addon rules.
 - **Why does the icon not light up at 90 % mana?** *No waste*: it waits until the whole potion fits into your missing mana. Want to drink earlier? Switch *When to light up* to *More per fight*.
 - **Different settings for my healer and my mage?** Yes: each character can have its own profile, or copy another character's settings.
 - **How do I save my expensive potions?** Switch single items off in `/fmf items`, or hold potions for one fight with `/fmf hold`.
@@ -123,6 +123,7 @@ The settings are also in *Options → AddOns → Full Mana Forever* and in the a
 - Five-second rule and the regen colours: drinking, Spirit Tap, Read Leyline, Blessing of Wisdom, Mana Spring Totem, Resurrection Sickness; fading out of combat; time to full mana while drinking and in a fight; the cast cost on the bar, also in combat.
 - Profiles across several characters, `/fmf hold`, the icon order, the item list as priest, mage and druid.
 - "Low mana!" and "Out of mana!" in the party chat: sent on trash, held back on seven dungeon bosses, where the game locks the chat for addons.
+- The 1.60.2 test server (PTR): loads, the bar and regen work, the self-test runs without errors in and out of combat.
 - The bar over the mana bar of the game's own player frame (only markers, moved separately, above other frames).
 - Items, restore values and the shared potion cooldown checked against the game's own item data.
 - Dark Rune with its health check, in and out of combat. Mana potions and runes checked against raid logs: their mana never crits, a rune's damage sometimes does.
