@@ -1418,15 +1418,12 @@ OnSettingsShown = function()
   UpdateShade()
 end
 
--- a window that opens over the settings: above them (own strata), centred on them, with a
--- shadow so it stands out (its frame is the metal one of every window, 0.9.11). Without the settings it is a normal window.
+-- a window that opens over the settings: above them (own strata), centred on them; the dimmed
+-- settings make it stand out, its frame is the metal one of every window (1.1.2: no dark box
+-- around it any more). Without the settings it is a normal window.
 function ns.RegisterPopup(f, key)
   popups[key] = f
   f:SetFrameStrata("FULLSCREEN")
-  local shadow = f:CreateTexture(nil, "BACKGROUND", nil, -8)
-  shadow:SetPoint("TOPLEFT", -10, 10)
-  shadow:SetPoint("BOTTOMRIGHT", 10, -10)
-  shadow:SetColorTexture(0, 0, 0, 0.55)
   f:HookScript("OnShow", function()
     CloseList()
     if key == "items" then f:SetScale(math.min(ns.WinScale(), Fit(f:GetHeight()))) end

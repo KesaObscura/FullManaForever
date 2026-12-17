@@ -274,6 +274,28 @@ test("1.1.0: the window is as high on every tab, in every language and class, un
   end
 end)
 
+test("1.1.2: no dark box sticks out around the item list and the profiles window", function()
+  local ns = M.load(nil)
+  ns.ToggleOptions(true)
+  ns.ToggleLibrary(true)
+  ns.ToggleProfiles(true)
+  for _, name in ipairs({ "FullManaForeverOptions", "FullManaForeverItems", "FullManaForeverProfiles" }) do
+    local win = _G[name]
+    ok(win, name .. " missing")
+    for _, o in ipairs(M.all) do
+      if o.kind == "Texture" and o.parent == win and o ~= win.skinPortrait then
+        for _, p in ipairs(o.points) do
+          local x, y = p[#p - 1], p[#p]
+          local out = type(x) == "number" and type(y) == "number" and (p[2] == nil or type(p[2]) == "number")
+            and ((p[1] == "TOPLEFT" and (x < -6 or y > 6)) or (p[1] == "BOTTOMRIGHT" and (x > 6 or y < -6)))
+          ok(not out,
+            name .. ": a texture reaches out of the window at " .. tostring(p[1]))
+        end
+      end
+    end
+  end
+end)
+
 test("1.1.0: window size 100-150 % for the settings and the item list, kept for all characters", function()
   local ns = M.load(nil)
   ns.ToggleOptions(true)
