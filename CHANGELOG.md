@@ -1,5 +1,16 @@
 # Changelog
 
+**Full Mana Forever 1.1.2**
+
+- **All texts reworked in all 9 languages**, reviewed language by language: clearer names and tooltips, one word for one thing
+- A setting's tooltip shows its default; a greyed setting says what it needs, e.g. *Needs: Show icons*
+- Item and spell names in the tooltips now come in your game's language
+- Renamed settings, among others: *Show icons early* (was *Show icons before ready*), *Earlier, more often* (was *More per fight*), *Bar in its own place* (was *Move the bar separately*), *Above other addons* (was *Above other frames*), *Show mana bar* (was *Mana bar with markers*), *Unlock frame* (was *Unlock frame (test mode)*), *Show what's new* (was *Show what's new after an update*), *Channel* (was *Write to*), *Arrange* (was *Layout*), *Markers only* (was *Only markers*), *Blessing/totem as "+"* (was *Blessing and totem as "+" in combat*), *Your mana spells* (was *Own mana spells*), *Light up at or below* (was *Light up at mana <=*), *"Drink" at or below* (was *Drink at mana <=*); in the item list *Add custom item* and *Icon group*. Every setting keeps its value
+- The self-test messages come in the addon's language
+- *Show icons early* is greyed while *Show icons* is off
+- With *Out of combat: Nothing*, *Fade the bar to* and *When it fades* can now be set (they were greyed): with *At full mana, in combat too* the bar fades in combat
+- Fixed: a dark box stuck out around the item list and the profiles window when they opened over the settings
+
 **Full Mana Forever 1.1.1**
 
 - Also loads on the WoW Forever 1.60.2 test server (PTR) without being marked out of date; tested there with the self-test in and out of combat
