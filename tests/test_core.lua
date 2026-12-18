@@ -1099,9 +1099,12 @@ test("perf: little garbage per tick with percent and number text", function()
   ok(kb < 1.5, ("%.2f KB garbage per tick"):format(kb))
 end)
 
-test("ptBR names Life Tap correctly", function()
+test("1.1.2: the health tooltip names Life Tap as the game does, in every language", function()
   local ns = M.load(nil, { locale = "ptBR" })
-  ok(ns.L.tipMargin:find("Tributo de Vida", 1, true), "wrong spell name in ptBR")
+  ok(ns.L.tipMargin:find("{lifetap}", 1, true), "ptBR tipMargin without the Life Tap name")
+  _G.C_Spell = { GetSpellName = function(id) if id == 1454 then return "Tributo de Vida" end end }
+  ok(ns.FillNames(ns.L.tipMargin):find("Tributo de Vida", 1, true), "the game's name not used")
+  _G.C_Spell = nil
 end)
 
 test("the spell marker follows the spell the icon shows", function()
@@ -1648,7 +1651,7 @@ test("HOLD follows a language change", function()
   eq(ht.text, "HOLD")
   ns.acct.language = "deDE"; ns.SetLanguage("deDE")
   M.tick()
-  eq(ht.text, "HALT", "HOLD still in the old language")
+  eq(ht.text, "PAUSE", "HOLD still in the old language")
 end)
 
 -- 0.8.7: spells in the item list, one icon per ready spell, a threshold per spell
@@ -1881,7 +1884,7 @@ test("1.1.0: 'Show icons before ready' ends before its value's left arrow in eve
     ns.ToggleOptions(true)
     local found
     for _, w in ipairs(M.upvalue(ns.RefreshOptions, "widgets")) do
-      if w.minus and w.label and w.label.text == ns.L.optCdShow .. ":" then
+      if w.minus and w.label and w.label.text == ns.L.optCdShow .. ns.L.colon then
         found = true
         -- label from x = 20, arrow at x = label + minus offset; 6 px a letter (the game: about 5.3)
         ok(w.label:GetStringWidth() + 8 <= w.minus.points[1][4], loc .. ": label runs into the arrow")
@@ -2985,7 +2988,7 @@ test("0.9.4: out of combat the bar and its texts fade at full mana, come back wh
   M.state.maxMana, M.state.time = 1000, nil
 end)
 
-test("0.9.4: settings: fading sits under 'Out of combat', no fade to 0 %, greyed out with 'Nothing'", function()
+test("0.9.4: settings: fading sits under 'Out of combat', no fade to 0 %, usable with 'Nothing' (1.1.2)", function()
   local ns = M.load(nil)
   ns.ToggleOptions(true)
   local fade, when, combat
@@ -3003,8 +3006,9 @@ test("0.9.4: settings: fading sits under 'Out of combat', no fade to 0 %, greyed
   ok(when:IsEnabled(), "'When it fades' grey while fading is on")
   for _ = 1, 12 do fade.minus.scripts.OnClick(fade.minus) end
   eq(ns.db.fadeAlpha, 0, "not down to 0 %")
+  -- "Nothing" hides the bar out of combat; "In combat too" still fades it in a fight (1.1.2)
   combat.Select("none")
-  ok(not fade.plus:IsEnabled() and not when:IsEnabled(), "fading usable with 'Nothing' out of combat")
+  ok(fade.plus:IsEnabled() and when:IsEnabled(), "fading greyed with 'Nothing' out of combat")
 end)
 
 test("0.9.4: a failing fade shows the bar fully and fades again once it works", function()
@@ -3064,6 +3068,39 @@ test("0.9.5: 'Also in combat' fades the bar at full mana in a fight too, back wh
   ns.db.fadeCombat, ns.db.fadeFull = true, false; at(104)
   eq(b.alpha, 1, "faded in combat with mana missing allowed")
   M.state.combat, M.state.time = false, nil
+end)
+
+test("1.1.2: with 'Out of combat: Nothing' and 'In combat too' the bar fades in combat at full mana, as in 1.1.1", function()
+  local ns = M.load({ fadeAlpha = 0, fadeCombat = true, onlyCombat = true }, { bags = POT })
+  M.state.manaPct = 1
+  local b = bar(ns)
+  local function at(t) M.state.time = t; M.tick() end
+  M.state.combat = true
+  at(100); at(103); at(106)
+  eq(b.alpha, 0, "bar not faded in combat at full mana")
+  -- mana spent: back at once
+  M.state.manaPct = 0.8; at(107)
+  eq(b.alpha, 1, "bar not back after mana was spent")
+  -- the settings: fading not greyed by "Nothing"
+  ns.ToggleOptions(true)
+  for _, w in ipairs(M.upvalue(ns.RefreshOptions, "widgets")) do
+    if w.minus and w.label.text == ns.L.optFade .. ":" then
+      ok(w.plus:IsEnabled() and w.valueBtn:IsEnabled(), "fade greyed with 'Nothing'")
+      ok(not (w.tipInfo.active and not w.tipInfo.active()), "fade has a Needs line")
+    end
+  end
+  M.state.combat, M.state.time, M.state.manaPct = false, nil, 1
+end)
+
+test("1.1.2: the self-test runs 'Out of combat: Nothing' with fading to 0 % in combat", function()
+  local ns = M.load(nil)
+  local found = false
+  for _, step in ipairs(M.upvalue(ns.SelfTestKeys, "SelfTestSteps")()) do
+    local t = {}
+    for _, p in ipairs(step) do t[p[1]] = p[2] end
+    if t.onlyCombat == true and t.fadeAlpha == 0 and t.fadeCombat == true then found = true end
+  end
+  ok(found, "no self-test step for onlyCombat with fadeAlpha 0 and fadeCombat")
 end)
 
 test("0.9.5: settings: one list for out of combat and one for when it fades, on the same saved keys", function()
@@ -3551,7 +3588,7 @@ test("/fmf selftest walks the settings, reports errors and puts every setting ba
   M.printed = {}
   SlashCmdList.FULLMANAFOREVER("selftest")
   local all = table.concat(M.printed, "\n")
-  ok(all:find("self-test done", 1, true), "no end line: " .. all)
+  ok(all:find("Self-test done", 1, true), "no end line: " .. all)
   ok(all:find("No errors", 1, true), "errors in a clean run: " .. all)
   for k, v in pairs(before) do eq(ns.db[k], v, "setting not put back: " .. k) end
   eq(ns.db.selftestBackup, nil, "backup left in the settings")

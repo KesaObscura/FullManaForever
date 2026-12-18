@@ -18,7 +18,7 @@ shows the **five-second rule (5SR)**, your **live mana regen per second, also in
 
 *Also for WoW Forever: [Last Breath Forever](https://www.curseforge.com/wow/addons/last-breath-forever) — time to die (TTD): about how many seconds your target, your focus and every enemy have left, live in combat, also beside their nameplates.*
 
-| Right potion for the missing mana | Live regen and five-second rule | Own mana spells |
+| Right potion for the missing mana | Live regen and five-second rule | Your mana spells |
 |---|---|---|
 | ![Several potions: the strongest one that will not overflow lights up](docs/images/right-mana-potion-for-missing-mana.png) | ![Regen colours: blue normal, green while drinking, red under Resurrection Sickness](docs/images/live-mana-regen-five-second-rule.png) | ![Evocation, Innervate, Eureka! and other mana spells](docs/images/own-mana-spells-evocation-innervate.png) |
 
@@ -41,11 +41,11 @@ when the icon lights up.
 - **Right potion for the deficit**: with several potions in your bags the icon shows the
   strongest one that will not overflow.
 - **When to light up** setting: *No waste* (default) waits until the whole potion fits;
-  *More per fight* uses the average restore (earlier, sometimes a small overflow);
+  *Earlier, more often* uses the average restore (earlier, sometimes a small overflow);
   *Strongest only*.
 - **Runes are safe**: shown only if you keep a set share of health after the rune
   (30 % by default) and enough to survive a rare critical hit of it.
-- **Own mana spells**: Evocation, Innervate, Mana Tide Totem, Inner Focus, Life Tap and the
+- **Your mana spells**: Evocation, Innervate, Mana Tide Totem, Inner Focus, Life Tap and the
   racials Eureka! (gnome), Read Leyline (Skyborne) and Dark Sacrifice (undead priest): every ready spell gets its own icon
   when your mana is at or below its own threshold (sensible defaults per spell, set in the list
   below); Life Tap and Dark Sacrifice when their mana fits, and if you like only at or below a
@@ -60,9 +60,9 @@ when the icon lights up.
   (to the left: they start at the bar's far end), bar on any side; color, thickness, length, icon size
   and spacing are adjustable (click a number to type it). For unit frame addons: *Only
   markers* (no fill, background or border: lay the markers and the five-second strip over your
-  unit frame's mana bar), *Move the bar separately* (its own place, apart from the icons) and
-  *Above other frames*. On a unit frame: *Style: Only markers*, unlock, *Move the bar separately*, drag the
-  bar onto the unit frame's mana bar, match length and thickness, *Above other frames*.
+  unit frame's mana bar), *Bar in its own place* (apart from the icons) and
+  *Above other addons*. On a unit frame: *Style: Markers only*, unlock, *Bar in its own place*, drag the
+  bar onto the unit frame's mana bar, match length and thickness, *Above other addons*.
 - **Five-second rule and mana regen** on the bar: a gold strip (and the seconds, can be switched off) after a spell
   that costs mana, and the regen running right now ("14.8/s"), also in combat. The regen turns
   green when it is above your normal rate, red while Resurrection Sickness holds it down. Out of
@@ -76,7 +76,7 @@ when the icon lights up.
 - **See it coming**: icons already show in the last seconds of their cooldown (5 s by default,
   up to 120), grey and counting down like the action bar; at 0 only when ready.
 - **Sound when your potion is ready again** (optional, off by default): three sounds of the addon's own.
-- **Items and spells** (`/fmf items`): every supported item, on/off per item, add your own;
+- **Items and spells** (`/fmf items`): every supported item, on/off per item, add custom items;
   your class's mana spells with their threshold and, if you lack one, why (level, talent,
   trainer).
 - **Settings** on four tabs (*Consumables*, *Bar & texts*, *Layout*, *Show & warn*); the settings
@@ -105,7 +105,7 @@ and the regen running right now, per second, in and out of combat.
 - **Does it work in WoW Classic Era, Hardcore or retail?** No. It is made for World of
   Warcraft: Forever (client 1.60.1 and the 1.60.2 test server) and its addon rules.
 - **Why does the icon not light up at 90 % mana?** *No waste*: it waits until the whole potion
-  fits into your missing mana. Switch *When to light up* to *More per fight* to drink earlier.
+  fits into your missing mana. Switch *When to light up* to *Earlier, more often* to drink earlier.
 - **Different settings per character?** Yes: Shared or an own profile per character, and copy
   another character's settings.
 - **Missing a feature?** Ask in the CurseForge comments or open an issue here: requests are
@@ -131,8 +131,8 @@ otherwise the game does not load it.
 | `/fmf hold` | hold mana potions until the end of the next fight (grey "HOLD" icon); again releases them. Tip: put it in a macro |
 | `/fmf unlock` / `/fmf lock` | move the icons |
 | `/fmf test` | same as `/fmf unlock`: show everything that is switched on, to place the frame |
-| `/fmf item <id> <amount> [potion\|rune\|gem\|herb\|gear]` | add your own item |
-| `/fmf item clear` | remove all own items |
+| `/fmf item <item ID> <max restore> [potion\|rune\|gem\|herb\|gear]` | add a custom item |
+| `/fmf item clear` | remove all custom items |
 | `/fmf probe` | print a status report for bug reports (also kept in the settings file, the last 3 runs) |
 | `/fmf log on` / `/fmf log off` | record what the game reports (casts, regen, in a group also the group's casts) for a bug report; `/fmf log clear` empties it |
 | `/fmf probe 5sr` | 30 seconds of casts and regen in the chat, for bug reports |

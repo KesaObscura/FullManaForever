@@ -9,7 +9,7 @@
 
 local ADDON, ns = ...
 local L = ns.L
-ns.VERSION = "1.1.1"
+ns.VERSION = "1.1.2"
 -- the commit a zip was built from: git fills it in when it packs the zip (export-subst)
 local build = "$Format:%h$"
 ns.BUILD = build:find("^%$") == nil and build ~= "" and build or nil
@@ -2830,6 +2830,7 @@ local function SelfTestSteps()
   steps[#steps + 1] = { { "regenText", true }, { "fullTimer", true }, { "fullTimerCombat", true },
     { "regenPlus", false } }
   steps[#steps + 1] = { { "fadeAlpha", 0 }, { "fadeFull", false }, { "fadeCombat", true } }
+  steps[#steps + 1] = { { "onlyCombat", true }, { "fadeAlpha", 0 }, { "fadeCombat", true } }
   return steps
 end
 local function SelfTestRestore(backup)
@@ -2859,9 +2860,9 @@ local function SelfTestFinish(stopped)
   wipe(warned)
   local n = 0
   for _ in pairs(t.seen) do n = n + 1 end
-  Print(("self-test %s: %d of %d settings in %.0f s (%s), your settings are back. %s"):format(
-    stopped and "stopped" or "done", t.i, #t.steps, GetTime() - t.start, t.fight and "in combat" or "out of combat",
-    n == 0 and "|cff44ff44No errors.|r" or ("|cffff4444" .. n .. " error(s):|r")))
+  Print((stopped and L.selfStopped or L.selfDone):format(t.i, #t.steps, math.floor(GetTime() - t.start + 0.5),
+    t.fight and L.selfInCombat or L.selfOutCombat)
+    .. " " .. (n == 0 and ("|cff44ff44" .. L.selfNoErrors .. "|r") or ("|cffff4444" .. L.selfErrors:format(n) .. "|r")))
   for _, e in ipairs(t.list) do Print("|cffff4444" .. e .. "|r") end
   if n > 0 then BugLink() end
 end
@@ -2880,7 +2881,7 @@ local function SelfTestNext()
   if not ok then t.Note(tostring(err)) end
   ok, err = pcall(Update)
   if not ok then t.Note(tostring(err)) end
-  if t.i % 10 == 0 then Print(("self-test: %d of %d"):format(t.i, #t.steps)) end
+  if t.i % 10 == 0 then Print(L.selfProgress:format(t.i, #t.steps)) end
   C_Timer.After(SELFTEST_WAIT, SelfTestNext)
 end
 -- for the tests: every setting the steps touch
@@ -2911,7 +2912,7 @@ function ns.SelfTest(arg)
   local t = { steps = steps, i = 0, backup = backup, list = {}, seen = {}, start = GetTime(),
     fight = InCombatLockdown() }
   function t.Note(msg)
-    local line = t.label .. ": " .. tostring(msg)
+    local line = t.label .. (L.colon or ":") .. " " .. tostring(msg)
     if not t.seen[line] then t.seen[line] = true; t.list[#t.list + 1] = line end
   end
   selfTest = t
@@ -2927,8 +2928,7 @@ function ns.SelfTest(arg)
     end
     pcall(seterrorhandler, t.ourHandler)
   end
-  Print(("self-test: %d settings, about %.0f s. Your settings come back at the end. /fmf selftest stop ends it."):format(
-    #steps, #steps * SELFTEST_WAIT))
+  Print(L.selfStart:format(#steps, math.floor(#steps * SELFTEST_WAIT + 0.5), "/fmf selftest stop"))
   SelfTestNext()
 end
 -- a self-test cut off by a /reload or logout: the settings it changed come back
@@ -2936,7 +2936,7 @@ function ns.SelfTestRecover()
   local backup = db and db.selftestBackup
   if type(backup) ~= "table" then return end
   SelfTestRestore(backup)
-  Print("self-test was cut off: your settings are back.")
+  Print(L.selfCutOff)
 end
 end
 
