@@ -4065,6 +4065,8 @@ local function introLines(ns)
   return out
 end
 local function tag(ns) return bar(ns).tag end
+-- line 1 in the font's gold, line 2 white
+local function tagText(ns, line2) return ns.L.anchor .. "  ·  /fmf\n|cffebebeb" .. line2 .. "|r" end
 -- n ticks of dt seconds each
 local function run(n, dt)
   for _ = 1, n do M.state.time = (M.state.time or 100) + (dt or 0.5); M.tick() end
@@ -4142,24 +4144,48 @@ test("intro: no mana gets its own line once, the real line waits for a mana char
   eq(#lines, 1); eq(lines[1], INTRO .. ns.L.firstRun)
 end)
 
+test("intro: the real line uses up the no-mana line too", function()
+  local ns = M.load(nil)
+  M.Fire("PLAYER_ENTERING_WORLD")
+  eq(#introLines(ns), 1)
+  eq(ns.acct.intro.noMana, nil, "no-mana line still pending")
+  ns = M.load(ns.acct, { class = "WARRIOR", name = "Second" })
+  M.state.maxMana = 0
+  M.Fire("PLAYER_ENTERING_WORLD")
+  eq(#introLines(ns), 0, "a warrior after a priest got the no-mana line")
+end)
+
+test("intro: the note's text is chosen at most once a second, and again when it appears", function()
+  local ns = M.load(nil); M.tick()
+  eq(tag(ns).text, tagText(ns, ns.L.introTagNone))
+  M.state.bags[3385] = 2
+  M.tick()
+  eq(tag(ns).text, tagText(ns, ns.L.introTagNone), "text chosen again within the second")
+  M.state.time = (M.state.time or 100) + 1; M.tick()
+  eq(tag(ns).text, tagText(ns, ns.L.introTag), "text not chosen again after a second")
+  M.state.bags[3385] = nil
+  ns.db.showBar = false; M.tick(); ns.db.showBar = true; M.tick()
+  eq(tag(ns).text, tagText(ns, ns.L.introTagNone), "text not chosen when it appears again")
+end)
+
 test("intro: the note says 'carry a potion' only when nothing is carried or known", function()
   local ns = M.load(nil)
   M.tick()
   ok(tag(ns).shown, "no note on a fresh install")
-  eq(tag(ns).text, ns.L.anchor .. "  ·  /fmf\n" .. ns.L.introTagNone)
+  eq(tag(ns).text, tagText(ns, ns.L.introTagNone))
   ns = M.load(nil, { bags = POT }); M.tick()
-  eq(tag(ns).text, ns.L.anchor .. "  ·  /fmf\n" .. ns.L.introTag, "a carried potion")
+  eq(tag(ns).text, tagText(ns, ns.L.introTag), "a carried potion")
   -- a potion above the character's level
   ns = M.load(nil, { level = 10, minLevel = { [3827] = 22 }, bags = { [3827] = 2 } }); M.tick()
-  eq(tag(ns).text, ns.L.anchor .. "  ·  /fmf\n" .. ns.L.introTag, "a potion for later")
+  eq(tag(ns).text, tagText(ns, ns.L.introTag), "a potion for later")
   -- a potion of a switched-off group does not count
   ns = M.load(nil, { bags = POT }); ns.db.enabled.potion = false; M.tick()
-  eq(tag(ns).text, ns.L.anchor .. "  ·  /fmf\n" .. ns.L.introTagNone, "a switched-off group")
+  eq(tag(ns).text, tagText(ns, ns.L.introTagNone), "a switched-off group")
   -- an own mana spell
   ns = M.load(nil, { class = "WARLOCK" })
   spellApis({ 1454 })
   ns.Spells.Rebuild(); M.tick()
-  eq(tag(ns).text, ns.L.anchor .. "  ·  /fmf\n" .. ns.L.introTag, "a known spell")
+  eq(tag(ns).text, tagText(ns, ns.L.introTag), "a known spell")
   noSpellApis()
 end)
 
@@ -4167,7 +4193,7 @@ test("intro: the note shows only in the default kind of layout, locked, out of c
   local cases = {
     { "locked", false }, { "showBar", false }, { "barStyle", "markers" }, { "barPosition", "above" },
     { "vertical", true }, { "barFree", true }, { "manaTextOn", false }, { "showIcons", false },
-    { "iconsCombat", true }, { "onlyCombat", true },
+    { "iconsCombat", true }, { "onlyCombat", true }, { "fadeAlpha", 0.5 }, { "fadeAlpha", 0 },
   }
   for _, c in ipairs(cases) do
     local ns = M.load(nil); M.tick()

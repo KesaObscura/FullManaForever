@@ -1731,6 +1731,7 @@ do
 local INTRO_PREFIX = "|cff4fa3ffFull Mana Forever|r: "
 local TAG_SECS, TAG_FIGHTS = 600, 3
 local tagRun, tagLast, tagInFight = 0, nil, false -- unsaved seconds, last tick, shown at fight start
+local tagTextAt = 0 -- when the text was last chosen (at most once a second)
 
 function ns.IntroFresh()
   return { line = true, noMana = true, tagSecs = 0, tagFights = 0, page = true }
@@ -1748,6 +1749,7 @@ local function TagFits()
   if not db.showBar or db.barStyle ~= "full" then return false end
   if db.barPosition ~= "below" or db.vertical or db.barFree then return false end
   if not db.manaTextOn or TextFree("mana") then return false end
+  if (tonumber(db.fadeAlpha) or 1) < 1 then return false end -- a fading bar would take it along
   return db.showIcons ~= false and not db.iconsCombat and not db.onlyCombat
 end
 ns.TagFits = TagFits
@@ -1757,10 +1759,11 @@ local function TagText()
   local carried = ns.Spells.FirstKnown() ~= nil
   for i, g in ipairs(ns.GROUPS) do
     if not carried and not g.spells and db.enabled[g.key] and ns.ForMyClass(g) then
-      carried = ns.GetStatus(i) ~= nil or ns.BlockedLevel(i) ~= nil
+      carried = OwnedItem(i) ~= nil or ns.BlockedLevel(i) ~= nil
     end
   end
-  return L.anchor .. "  ·  /fmf\n" .. (carried and L.introTag or L.introTagNone)
+  -- line 1 gold (the font's colour), line 2 white
+  return L.anchor .. "  ·  /fmf\n|cffebebeb" .. (carried and L.introTag or L.introTagNone) .. "|r"
 end
 
 function ns.PlaceTag()
@@ -1787,8 +1790,10 @@ function ns.UpdateTag()
     if intro.tagSecs + tagRun >= TAG_SECS then EndTag() return end
     if tagRun >= 10 then intro.tagSecs, tagRun = intro.tagSecs + tagRun, 0 end -- saved every 10 s
   end
+  local appearing = show and not tagLast
   tagLast = show and now or nil
-  if show then
+  if show and (appearing or now - tagTextAt >= 1) then
+    tagTextAt = now
     local text = TagText()
     if bar.tag:GetText() ~= text then bar.tag:SetText(text) end
   end
@@ -1803,7 +1808,7 @@ local function IntroLine()
   if max == 0 then
     if intro.noMana then intro.noMana = nil; print(INTRO_PREFIX .. L.introNoMana) end
   elseif intro.line then
-    intro.line = nil
+    intro.line, intro.noMana = nil, nil -- a later character without mana gets nothing
     print(INTRO_PREFIX .. L.firstRun)
   end
 end
