@@ -536,7 +536,7 @@ end
 -- /fmf intro (for testing): the introduction of a fresh install comes again
 function ns.IntroCommand()
   ns.acct.intro = ns.IntroFresh()
-  ns.Print("introduction reset: the note under the bar shows now, the chat line after the next loading screen (zone change, /reload or login)")
+  ns.Print("introduction reset: the note under the bar shows now, the chat line about 10 s after the next /reload or login")
 end
 
 -- the log keeps running across /reload and logins until it is switched off
