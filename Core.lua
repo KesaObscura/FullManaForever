@@ -9,7 +9,7 @@
 
 local ADDON, ns = ...
 local L = ns.L
-ns.VERSION = "1.1.2"
+ns.VERSION = "1.1.3"
 -- the commit a zip was built from: git fills it in when it packs the zip (export-subst)
 local build = "$Format:%h$"
 ns.BUILD = build:find("^%$") == nil and build ~= "" and build or nil
@@ -270,14 +270,19 @@ local function GroupAllowed()
   return db.showSolo
 end
 
-local bgTick, bgValue -- asked once per update tick
+local bgTick, bgKind -- asked once per update tick
 local candTick = 0
 local function InBattleground()
-  if bgTick == candTick then return bgValue end
-  local kind
-  if IsInInstance then kind = select(2, IsInInstance()) end
-  bgTick, bgValue = candTick, kind == "pvp"
-  return bgValue
+  if bgTick == candTick then return bgKind == "pvp" end
+  bgKind = nil
+  if IsInInstance then bgKind = select(2, IsInInstance()) end
+  bgTick = candTick
+  return bgKind == "pvp"
+end
+-- inside any instance (the answer of this tick's battleground check)
+function ns.InInstance()
+  InBattleground()
+  return bgKind ~= nil and bgKind ~= "none"
 end
 
 ------------------------------------------------------------------------
@@ -1295,6 +1300,11 @@ local function CreateBar()
   bar.regenBox = CreateTextBox("regen", 60)
   bar.text = bar.manaBox:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
   OutlineFont(bar.text, "GameFontHighlightSmall")
+  -- the first-day note: two gold lines under the mana numbers, on the bar (its alpha)
+  bar.tag = bar:CreateFontString(nil, "OVERLAY", "GameFontNormalSmall")
+  bar.tag:SetPoint("TOP", bar.text, "BOTTOM", 0, -3)
+  bar.tag:SetJustifyH("CENTER")
+  bar.tag:Hide()
   -- seconds left of the rule, small and gold at the end of the bar
   bar.fsrText = bar.fsrBox:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
   OutlineFont(bar.fsrText, "GameFontHighlightSmall")
@@ -1553,6 +1563,7 @@ function ns.Layout(force)
     local thick = db.barThickness or 14
     if vertical then bar:SetSize(thick, len) else bar:SetSize(len, thick) end
     ns.PositionBar()
+    ns.PlaceTag()
   end
 end
 
@@ -1693,6 +1704,7 @@ end
 
 function ns.ApplyLock()
   local unlocked = not db.locked
+  if unlocked then ns.EndTag() end -- unlocking (also /fmf test) ends the first-day note
   anchor:EnableMouse(unlocked)
   anchor.bg:SetShown(unlocked)
   for _, e in ipairs(anchor.edge or {}) do e:SetShown(unlocked) end
@@ -1709,6 +1721,121 @@ function ns.ApplyLock()
     bar.dragBg:SetShown(unlocked and db.barFree and true or false)
   end
   if ns.OptionsLockChanged then ns.OptionsLockChanged() end
+end
+
+------------------------------------------------------------------------
+-- first acquaintance (fresh install only): a chat line after the login and a note under the
+-- bar. acct.intro = { line, noMana, tagSecs, tagFights, page }; each field is cleared once done
+------------------------------------------------------------------------
+do
+local INTRO_PREFIX = "|cff4fa3ffFull Mana Forever|r: "
+local TAG_SECS, TAG_FIGHTS = 600, 3
+local tagRun, tagLast, tagInFight = 0, nil, false -- unsaved seconds, last tick, shown at fight start
+
+function ns.IntroFresh()
+  return { line = true, noMana = true, tagSecs = 0, tagFights = 0, page = true }
+end
+
+local function Intro() return acct and type(acct.intro) == "table" and acct.intro or nil end
+
+-- the tag shows only in the default kind of layout, locked, out of combat and outside instances
+local function TagFits()
+  if not (db and bar and db.locked) or InCombatLockdown() then return false end
+  local okI, inInst = pcall(ns.InInstance)
+  if not okI or inInst then return false end
+  local max = ns.Plain(UnitPowerMax("player", MANA))
+  if not max or max <= 0 then return false end
+  if not db.showBar or db.barStyle ~= "full" then return false end
+  if db.barPosition ~= "below" or db.vertical or db.barFree then return false end
+  if not db.manaTextOn or TextFree("mana") then return false end
+  return db.showIcons ~= false and not db.iconsCombat and not db.onlyCombat
+end
+ns.TagFits = TagFits
+
+-- nothing carried (also nothing waiting for a level) and no own spell: the "carry one" text
+local function TagText()
+  local carried = ns.Spells.FirstKnown() ~= nil
+  for i, g in ipairs(ns.GROUPS) do
+    if not carried and not g.spells and db.enabled[g.key] and ns.ForMyClass(g) then
+      carried = ns.GetStatus(i) ~= nil or ns.BlockedLevel(i) ~= nil
+    end
+  end
+  return L.anchor .. "  ·  /fmf\n" .. (carried and L.introTag or L.introTagNone)
+end
+
+function ns.PlaceTag()
+  if not bar then return end
+  local w = ns.Plain(bar:GetWidth())
+  bar.tag:SetWidth(w and math.max(w + 40, 340) or 340)
+end
+
+local function EndTag()
+  local intro = Intro()
+  if intro then intro.tagSecs, intro.tagFights = nil, nil end
+  tagRun, tagLast, tagInFight = 0, nil, false
+  if bar then bar.tag:Hide() end
+end
+ns.EndTag = EndTag
+
+function ns.UpdateTag()
+  local intro = Intro()
+  local show = intro and intro.tagSecs and TagFits() and bar:IsShown() or false
+  local now = GetTime()
+  if show and tagLast then
+    local dt = now - tagLast
+    if dt > 0 and dt < 1 then tagRun = tagRun + dt end
+    if intro.tagSecs + tagRun >= TAG_SECS then EndTag() return end
+    if tagRun >= 10 then intro.tagSecs, tagRun = intro.tagSecs + tagRun, 0 end -- saved every 10 s
+  end
+  tagLast = show and now or nil
+  if show then
+    local text = TagText()
+    if bar.tag:GetText() ~= text then bar.tag:SetText(text) end
+  end
+  bar.tag:SetShown(show)
+end
+
+-- the chat line: once per account, the no-mana one once on its own
+local function IntroLine()
+  local intro = Intro()
+  if not intro or not (intro.line or intro.noMana) then return end
+  local max = ns.Plain(UnitPowerMax("player", MANA))
+  if max == 0 then
+    if intro.noMana then intro.noMana = nil; print(INTRO_PREFIX .. L.introNoMana) end
+  elseif intro.line then
+    intro.line = nil
+    print(INTRO_PREFIX .. L.firstRun)
+  end
+end
+
+local introStarted, introWaiting = false, false
+local function IntroTimerDone()
+  if InCombatLockdown() then introWaiting = true return end
+  IntroLine()
+end
+local introFrame = CreateFrame("Frame")
+introFrame:RegisterEvent("PLAYER_ENTERING_WORLD")
+introFrame:RegisterEvent("PLAYER_REGEN_DISABLED")
+introFrame:RegisterEvent("PLAYER_REGEN_ENABLED")
+introFrame:SetScript("OnEvent", function(_, event)
+  if event == "PLAYER_ENTERING_WORLD" then
+    -- 10 s after the first loading screen, after the other addons' lines
+    if introStarted or not Intro() then return end
+    introStarted = true
+    C_Timer.After(10, IntroTimerDone)
+  elseif event == "PLAYER_REGEN_DISABLED" then
+    tagInFight = bar and bar.tag:IsShown() or false
+    if bar then bar.tag:Hide() end
+  else
+    if introWaiting then introWaiting = false; IntroLine() end
+    local intro = Intro()
+    if tagInFight and intro and intro.tagFights then
+      intro.tagFights = intro.tagFights + 1
+      if intro.tagFights >= TAG_FIGHTS then EndTag() end
+    end
+    tagInFight = false
+  end
+end)
 end
 
 function ns.OnLanguageChanged()
@@ -2762,6 +2889,10 @@ local function SafeUpdate()
     if bar then bar:Hide() end
     WarnOnce("update", L.warnUpdate:format(tostring(err)))
   end
+  if bar then
+    local okT, errT = pcall(ns.UpdateTag)
+    if not okT then bar.tag:Hide(); Debug("tag", tostring(errT)) end
+  end
 end
 
 function ns.InvalidateCurves()
@@ -3111,6 +3242,8 @@ SlashCmdList.FULLMANAFOREVER = function(msg)
     if ns.Probe5SR then ns.Probe5SR() end
   elseif cmd == "log" then
     if ns.LogCommand then ns.LogCommand(args[2]) end
+  elseif cmd == "intro" then
+    if ns.IntroCommand then ns.IntroCommand() end
   elseif cmd == "probe" then
     Probe()
     BugLink()
@@ -3227,7 +3360,7 @@ local function InitDB()
   -- a new install has nothing to migrate
   if FullManaForeverDB ~= nil and type(FullManaForeverDB) ~= "table" then FullManaForeverDB = nil end
   freshInstall = FullManaForeverDB == nil
-  FullManaForeverDB = FullManaForeverDB or { dbVersion = DB_VERSION }
+  FullManaForeverDB = FullManaForeverDB or { dbVersion = DB_VERSION, intro = ns.IntroFresh() }
   acct = FullManaForeverDB
   ns.acct = acct
   CopyDefaults(ACCOUNT_DEFAULTS, acct)
@@ -3326,11 +3459,9 @@ boot:SetScript("OnEvent", function(self, event, arg1)
     C_Timer.NewTicker(0.1, SafeUpdate)
     ns.SelfTestRecover()
     self:RegisterEvent("PLAYER_ENTERING_WORLD")
-    -- a short tip on the very first login, afterwards one line only when the version changes
-    -- (settings from before 0.8.3 have no seenVersion: those players get the version line)
-    if freshInstall then
-      Print(L.firstRun)
-    elseif acct.seenVersion ~= ns.VERSION or (ns.BUILD and acct.seenBuild ~= ns.BUILD) then
+    -- one line only when the version changes (a fresh install gets the introduction instead;
+    -- settings from before 0.8.3 have no seenVersion: those players get the version line)
+    if not freshInstall and (acct.seenVersion ~= ns.VERSION or (ns.BUILD and acct.seenBuild ~= ns.BUILD)) then
       -- also after a new test build of the same version
       Print(L.loaded, ns.VersionText())
       -- a new version (not a new build of the same one) may bring a short "what's new" window

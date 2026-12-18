@@ -1,5 +1,9 @@
 # Changelog
 
+**Full Mana Forever 1.1.3**
+
+- New players: a short note under the mana bar says what it is, at first (until you open the settings, for 10 minutes or a few fights)
+
 **Full Mana Forever 1.1.2**
 
 - **All texts reworked in all 9 languages**, reviewed language by language: clearer names and tooltips, one word for one thing

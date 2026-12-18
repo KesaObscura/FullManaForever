@@ -138,6 +138,7 @@ otherwise the game does not load it.
 | `/fmf probe 5sr` | 30 seconds of casts and regen in the chat, for bug reports |
 | `/fmf selftest` | tries every setting for a moment and lists any error (about 20 s; your settings come back at the end), for bug reports |
 | `/fmf news` | show the "what's new" window of this version again |
+| `/fmf intro` | for testing: show the introduction again |
 | `/fmf log chat` | test whether the addon may send addon messages to your group (an invisible addon message and one visible line "[Full Mana Forever] chat test" in the party or raid chat, also in combat); the answer goes into the log |
 | `/fmf debug` | debug messages on/off |
 | `/fmf scale` | switch an internal scale (only if icons never react, for bug reports) |

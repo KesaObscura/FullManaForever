@@ -16,7 +16,7 @@ P.SHARED = SHARED
 P.ACCOUNT = {
   dbVersion = true, seenVersion = true, seenBuild = true, language = true, custom = true, debug = true,
   scale100 = true, profiles = true, chars = true, optPoint = true, probe = true, newsPending = true,
-  optTab = true, optScale = true,
+  optTab = true, optScale = true, intro = true,
 }
 
 local root  -- FullManaForeverDB

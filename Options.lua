@@ -1492,6 +1492,7 @@ function ns.OptionsLockChanged()
 end
 
 function ns.ToggleOptions(forceShow)
+  if ns.EndTag then ns.EndTag() end -- the settings opened: the first-day note has done its job
   if not win then Build() end
   if forceShow or not win:IsShown() then
     EscListed(win, "FullManaForeverOptions")
@@ -1794,6 +1795,7 @@ end
 -- every version has its news (/fmf news shows them); popup = the window opens on its own after
 -- the update (only releases we call important)
 ns.NEWS = {
+  ["1.1.3"] = { "news113a" },
   ["1.1.2"] = { "news112a" },
   ["1.1.1"] = { "news111a" },
   ["1.1.0"] = { "news110a", "news110b", "news110c", popup = true },

@@ -60,6 +60,7 @@ Forever's mana regen is continuous: there are no 2-second mana ticks, so classic
 ### Settings, item list and profiles
 
 - **Settings on four tabs:** *Consumables*, *Bar & texts*, *Layout* and *Show & warn*, in a narrower window with one column; the window and the item list can be 100 to 150 % large.
+- **A short introduction for new players.** After the first login one chat line says what the addon does, and a short note under the mana bar explains it at first (until you open the settings, for 10 minutes or a few fights).
 - **Settings that explain themselves.** Hover any option for a short explanation. *Reset position* and *Reset size* undo your experiments in one click.
 - **Items and spells.** See every supported item with icon, restore value and whether you carry it. Turn single items off (for example to save expensive potions) or add a custom item to any category. Your class's mana spells are listed too, each with its own threshold, and if you do not have one yet, the list says why: the level, a talent or the trainer.
 - **Profiles per character.** All characters share one set of settings, or a character gets its own (a copy of the shared ones to start with). Copy the settings of another character in one click, reset a profile or delete the settings of characters you no longer play; one undo if you clicked the wrong one. Language and your custom items stay the same for all.
@@ -95,6 +96,7 @@ Works in combat and follows Forever's addon rules: the right icon lights up at t
 | `/fmf probe` | print a status report for bug reports (also kept in the settings file) |
 | `/fmf selftest` | tries every setting for a moment and lists any error (about 20 s; your settings come back at the end) |
 | `/fmf news` | show the "what's new" window of this version again |
+| `/fmf intro` | for testing: show the introduction again |
 | `/fmf log on` / `/fmf log off` | record casts and regen for a bug report |
 
 The settings are also in *Options → AddOns → Full Mana Forever* and in the addon menu at the minimap (left-click: settings, right-click: items and spells).
