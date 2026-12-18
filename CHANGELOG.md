@@ -2,7 +2,8 @@
 
 **Full Mana Forever 1.1.3**
 
-- New players: a short note under the mana bar says what it is, at first (until you open the settings, for 10 minutes or a few fights)
+- For new players: at first, a short note under the mana bar says what it is. It goes away when you open the settings, after 10 minutes or after a few fights.
+- The welcome line after installing now comes a few seconds after login and names spells too.
 
 **Full Mana Forever 1.1.2**
 
