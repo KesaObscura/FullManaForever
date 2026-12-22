@@ -1703,7 +1703,6 @@ end
 
 function ns.ApplyLock()
   local unlocked = not db.locked
-  if unlocked then ns.EndTag() end -- unlocking (also /fmf test) ends the first-day note
   anchor:EnableMouse(unlocked)
   anchor.bg:SetShown(unlocked)
   for _, e in ipairs(anchor.edge or {}) do e:SetShown(unlocked) end
@@ -1740,7 +1739,7 @@ local function Intro() return acct and type(acct.intro) == "table" and acct.intr
 
 -- the tag shows only in the default kind of layout, locked, out of combat and outside instances
 local function TagFits()
-  if not (db and bar and db.locked) or InCombatLockdown() then return false end
+  if not (db and bar and db.locked and bar:IsShown()) or InCombatLockdown() then return false end
   local okI, inInst = pcall(ns.InInstance)
   if not okI or inInst then return false end
   local max = ns.Plain(UnitPowerMax("player", MANA))
@@ -1777,14 +1776,14 @@ local function EndTag()
   tagRun, tagLast, tagInFight = 0, nil, false
   if bar then bar.tag:Hide() end
 end
--- the settings opened or the frame unlocked; a character without mana leaves the note to the others
+-- the player opened the settings or typed /fmf unlock or test; a character without mana leaves the note to the others
 function ns.EndTag()
   if ns.Plain(UnitPowerMax("player", MANA)) ~= 0 then EndTag() end
 end
 
 function ns.UpdateTag()
   local intro = Intro()
-  local show = intro and intro.tagSecs and TagFits() and bar:IsShown() or false
+  local show = intro and intro.tagSecs and TagFits() or false
   local now = GetTime()
   if show and tagLast then
     local dt = now - tagLast
@@ -3232,12 +3231,12 @@ SlashCmdList.FULLMANAFOREVER = function(msg)
     Print(held and L.holdOn or L.holdOff)
     if ns.RefreshOptions then ns.RefreshOptions() end
   elseif cmd == "unlock" then
-    db.locked = false; ns.ApplyLock(); Print(L.unlocked)
+    db.locked = false; ns.EndTag(); ns.ApplyLock(); Print(L.unlocked)
   elseif cmd == "lock" then
     db.locked = true; ns.ApplyLock(); Print(L.locked)
   elseif cmd == "test" then
     -- test mode and the unlocked frame are one thing now: the same as /fmf unlock
-    db.locked = false; ns.ApplyLock(); Print(L.unlocked)
+    db.locked = false; ns.EndTag(); ns.ApplyLock(); Print(L.unlocked)
   elseif cmd == "item" and args[2] == "clear" then
     wipe(acct.custom); ns.RebuildLists(); RefreshLibrary(); Print(L.itemClear)
   elseif cmd == "item" then
