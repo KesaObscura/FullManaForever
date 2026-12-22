@@ -89,7 +89,6 @@ local DEFAULTS = {
 local ACCOUNT_DEFAULTS = {
   language   = "auto",
   debug      = false,
-  scale100   = false,
   custom     = {},    -- { {id=, max=, group=}, ... } own items, highest priority in their group
 }
 
@@ -592,7 +591,7 @@ end
 ------------------------------------------------------------------------
 -- curves (the engine compares, we never see the value)
 ------------------------------------------------------------------------
-local function Scale() return acct.scale100 and 100 or 1 end
+local function Scale() return ns.scale100 and 100 or 1 end -- /fmf scale: until the next loading only
 local EPS = 0.0001
 
 -- alpha 1 while lo < mana% <= hi (lo = nil: from 0), 0 elsewhere
@@ -1778,7 +1777,10 @@ local function EndTag()
   tagRun, tagLast, tagInFight = 0, nil, false
   if bar then bar.tag:Hide() end
 end
-ns.EndTag = EndTag
+-- the settings opened or the frame unlocked; a character without mana leaves the note to the others
+function ns.EndTag()
+  if ns.Plain(UnitPowerMax("player", MANA)) ~= 0 then EndTag() end
+end
 
 function ns.UpdateTag()
   local intro = Intro()
@@ -2834,6 +2836,8 @@ end
 
 local function Update()
   candTick = candTick + 1
+  -- unlocked or switched to an unlocked profile during the fight
+  if not db.locked and InCombatLockdown() then ns.AutoLock() end
   -- the frame rect may not be known yet at login: convert old positions on the first tick
   if anchor and not IsPinned(db.point) then PinTopLeft() end
   local maxMana = UnitPowerMax("player", MANA)
@@ -3164,7 +3168,7 @@ local function Probe()
     local okO, line = pcall(ns.OomProbe)
     P("%s", okO and line or "warnings: error")
   end
-  P("scale100=%s locked=%s onlyCombat=%s iconsCombat=%s showIcons=%s custom=%d", tostring(acct.scale100),
+  P("scale100=%s locked=%s onlyCombat=%s iconsCombat=%s showIcons=%s custom=%d", tostring(ns.scale100 or false),
     tostring(db.locked), tostring(db.onlyCombat), tostring(db.iconsCombat), tostring(db.showIcons ~= false),
     #acct.custom)
   P("almanac=%s added=%s", tostring(ns.almanac and ns.almanac.built or (_G.AlmanacForever and "present" or "no")),
@@ -3255,9 +3259,10 @@ SlashCmdList.FULLMANAFOREVER = function(msg)
   elseif cmd == "debug" then
     acct.debug = not acct.debug; wipe(warned); Print(acct.debug and L.debugOn or L.debugOff)
   elseif cmd == "scale" then
-    acct.scale100 = not acct.scale100
+    ns.scale100 = not ns.scale100
     ns.InvalidateCurves()
-    Print("scale100 = %s", tostring(acct.scale100))
+    Print(ns.scale100 and "scale test ON: icons may light up at the wrong mana. /fmf scale or /reload ends it"
+      or "scale test off")
   elseif cmd == "reset" and args[2] == "size" then
     ns.ResetSize(); Print(L.resetSize)
   elseif cmd == "reset" then
@@ -3369,6 +3374,7 @@ local function InitDB()
   acct = FullManaForeverDB
   ns.acct = acct
   CopyDefaults(ACCOUNT_DEFAULTS, acct)
+  acct.scale100 = nil -- saved until 1.1.2: it lit every icon at any mana
   CleanCustom(acct.custom)
   -- migrations up to 8 work on the flat settings of before 0.8.3
   db = acct

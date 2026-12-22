@@ -403,54 +403,54 @@ end)
 -- seen in game, 16 Dec: GetRealmName() answers "" (since about 20 Nov); characters must keep
 -- their record and own profile instead of starting again under the realm "?"
 test("1.1.0: an empty realm name: a known character keeps its record and own profile", function()
-  local R = "CAMWOWEU5Realm8PvP"
+  local R = "TESTREALM1PvP"
   local saved = { dbVersion = 10,
-    profiles = { Shared = { iconSize = 48 }, ["Hurma Turman-" .. R] = { iconSize = 70 },
-      ["Kesa Obscura-" .. R] = { iconSize = 88 }, ["Kesa Obscura-?"] = { iconSize = 60 } },
+    profiles = { Shared = { iconSize = 48 }, ["Alda Brook-" .. R] = { iconSize = 70 },
+      ["Mira Moss-" .. R] = { iconSize = 88 }, ["Mira Moss-?"] = { iconSize = 60 } },
     chars = {
-      ["Hurma Turman-" .. R] = { profile = "Hurma Turman-" .. R, name = "Hurma Turman", realm = R, class = "MAGE", level = 9 },
-      ["Hurma Turman-?"] = { profile = "Shared", name = "Hurma Turman", realm = "?", class = "MAGE", level = 10 },
-      ["Kesa Obscura-" .. R] = { profile = "Shared", name = "Kesa Obscura", realm = R, class = "PRIEST" },
-      ["Kesa Obscura-?"] = { profile = "Shared", name = "Kesa Obscura", realm = "?", class = "PRIEST" },
+      ["Alda Brook-" .. R] = { profile = "Alda Brook-" .. R, name = "Alda Brook", realm = R, class = "MAGE", level = 9 },
+      ["Alda Brook-?"] = { profile = "Shared", name = "Alda Brook", realm = "?", class = "MAGE", level = 10 },
+      ["Mira Moss-" .. R] = { profile = "Shared", name = "Mira Moss", realm = R, class = "PRIEST" },
+      ["Mira Moss-?"] = { profile = "Shared", name = "Mira Moss", realm = "?", class = "PRIEST" },
     } }
-  -- Hurma: back on the own profile, the record made meanwhile is merged, the level is current
-  local ns = M.load(saved, { name = "Hurma", surname = "Turman", realm = "", class = "MAGE", level = 11 })
+  -- Alda: back on the own profile, the record made meanwhile is merged, the level is current
+  local ns = M.load(saved, { name = "Alda", surname = "Brook", realm = "", class = "MAGE", level = 11 })
   local P = ns.Profiles
-  eq(P.Me(), "Hurma Turman-" .. R, "old record not adopted")
+  eq(P.Me(), "Alda Brook-" .. R, "old record not adopted")
   eq(P.IsOwn(), true, "own profile not back")
   eq(ns.db.iconSize, 70, "own settings not back")
-  eq(saved.chars["Hurma Turman-?"], nil, "record of the unknown realm left behind")
-  eq(saved.chars["Hurma Turman-" .. R].level, 11)
+  eq(saved.chars["Alda Brook-?"], nil, "record of the unknown realm left behind")
+  eq(saved.chars["Alda Brook-" .. R].level, 11)
   eq(P.MyRealm(), R)
-  -- Kesa: stays on Shared, both own tables are kept
-  ns = M.load(saved, { name = "Kesa", surname = "Obscura", realm = "", class = "PRIEST" })
+  -- Mira: stays on Shared, both own tables are kept
+  ns = M.load(saved, { name = "Mira", surname = "Moss", realm = "", class = "PRIEST" })
   P = ns.Profiles
-  eq(P.Me(), "Kesa Obscura-" .. R); eq(P.IsOwn(), false)
-  eq(saved.chars["Kesa Obscura-?"], nil)
-  ok(saved.profiles["Kesa Obscura-" .. R] and saved.profiles["Kesa Obscura-?old"], "a profile was deleted")
-  eq(saved.profiles["Kesa Obscura-?"], nil, "a table left where another Kesa Obscura would find it")
-  saved.profiles["Kesa Obscura-?"], saved.profiles["Kesa Obscura-?old"] = saved.profiles["Kesa Obscura-?old"], nil
+  eq(P.Me(), "Mira Moss-" .. R); eq(P.IsOwn(), false)
+  eq(saved.chars["Mira Moss-?"], nil)
+  ok(saved.profiles["Mira Moss-" .. R] and saved.profiles["Mira Moss-?old"], "a profile was deleted")
+  eq(saved.profiles["Mira Moss-?"], nil, "a table left where another Mira Moss would find it")
+  saved.profiles["Mira Moss-?"], saved.profiles["Mira Moss-?old"] = saved.profiles["Mira Moss-?old"], nil
   -- an own profile chosen meanwhile, while the old record was on Shared, is kept
-  saved.chars["Kesa Obscura-?"] = { profile = "Kesa Obscura-?", name = "Kesa Obscura", realm = "?", class = "PRIEST" }
-  ns = M.load(saved, { name = "Kesa", surname = "Obscura", realm = "", class = "PRIEST" })
+  saved.chars["Mira Moss-?"] = { profile = "Mira Moss-?", name = "Mira Moss", realm = "?", class = "PRIEST" }
+  ns = M.load(saved, { name = "Mira", surname = "Moss", realm = "", class = "PRIEST" })
   eq(ns.Profiles.IsOwn(), true, "the choice made meanwhile is lost")
   eq(ns.db.iconSize, 60, "the settings made meanwhile are lost")
-  eq(saved.profiles["Kesa Obscura-?old"].iconSize, 88, "the older own settings are not kept")
+  eq(saved.profiles["Mira Moss-?old"].iconSize, 88, "the older own settings are not kept")
   -- both records on their own profile: the one used meanwhile stays, the older one is kept
-  saved.chars["Kesa Obscura-?"] = { profile = "Kesa Obscura-?", name = "Kesa Obscura", realm = "?", class = "PRIEST" }
-  saved.profiles["Kesa Obscura-?"] = { iconSize = 64 }
-  ns = M.load(saved, { name = "Kesa", surname = "Obscura", realm = "", class = "PRIEST" })
+  saved.chars["Mira Moss-?"] = { profile = "Mira Moss-?", name = "Mira Moss", realm = "?", class = "PRIEST" }
+  saved.profiles["Mira Moss-?"] = { iconSize = 64 }
+  ns = M.load(saved, { name = "Mira", surname = "Moss", realm = "", class = "PRIEST" })
   eq(ns.db.iconSize, 64, "the settings of the last weeks are lost")
-  eq(saved.profiles["Kesa Obscura-?old+"].iconSize, 60, "the older own settings are not kept")
+  eq(saved.profiles["Mira Moss-?old+"].iconSize, 60, "the older own settings are not kept")
   -- a new character, or another class with the same name: a record of its own under "?"
-  ns = M.load(saved, { name = "Hurma", surname = "Turman", realm = "", class = "WARRIOR" })
-  eq(ns.Profiles.Me(), "Hurma Turman-?", "a warrior took the mage's record")
+  ns = M.load(saved, { name = "Alda", surname = "Brook", realm = "", class = "WARRIOR" })
+  eq(ns.Profiles.Me(), "Alda Brook-?", "a warrior took the mage's record")
   ns.Profiles.Use("own"); ns.db.iconSize = 77
   -- the mage again: the warrior's record and own profile stay untouched
-  ns = M.load(saved, { name = "Hurma", surname = "Turman", realm = "", class = "MAGE" })
-  eq(ns.Profiles.Me(), "Hurma Turman-" .. R); eq(ns.db.iconSize, 70, "the mage got the warrior's settings")
-  eq(saved.chars["Hurma Turman-?"].class, "WARRIOR", "the warrior's record was merged into the mage")
-  eq(saved.profiles["Hurma Turman-?"].iconSize, 77, "the warrior's own settings are lost")
+  ns = M.load(saved, { name = "Alda", surname = "Brook", realm = "", class = "MAGE" })
+  eq(ns.Profiles.Me(), "Alda Brook-" .. R); eq(ns.db.iconSize, 70, "the mage got the warrior's settings")
+  eq(saved.chars["Alda Brook-?"].class, "WARRIOR", "the warrior's record was merged into the mage")
+  eq(saved.profiles["Alda Brook-?"].iconSize, 77, "the warrior's own settings are lost")
   ns = M.load(saved, { name = "Nova", surname = "Lark", realm = "" })
   eq(ns.Profiles.Me(), "Nova Lark-?")
   -- two known records with that name on different realms: unclear, nothing is merged

@@ -375,12 +375,18 @@ end
 
 -- load the addon files in TOC order into a fresh namespace and log in
 M.ROOT = (arg and arg[0] and arg[0]:match("^(.*)tests/")) or "./"
+-- compiled once per run; each call of a chunk starts with fresh locals
+local chunks = {}
+local function chunkOf(path)
+  chunks[path] = chunks[path] or assert(loadfile(path))
+  return chunks[path]
+end
 function M.load(saved, opts)
   M.reset(opts)
   local ns = {}
   for line in io.lines(M.ROOT .. "FullManaForever.toc") do
     if line:match("%.lua%s*$") then
-      local chunk = assert(loadfile(M.ROOT .. line:gsub("%s+$", "")))
+      local chunk = chunkOf(M.ROOT .. line:gsub("%s+$", ""))
       chunk("FullManaForever", ns)
     end
   end

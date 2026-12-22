@@ -7,10 +7,14 @@ local function buttons(ns) return M.upvalue(ns.Layout, "buttons") end
 local function slotVisible(ns, i)
   local b = buttons(ns)[i]
   if not b.outer.shown then return false end
+  local lit
   for _, l in ipairs(b.layers) do
-    if l.shown and l.alpha == 1 and b.hp.alpha == 1 then return true, l end
+    if l.shown and l.alpha == 1 and b.hp.alpha == 1 then
+      if lit then error("two icons lit in slot " .. i, 2) end
+      lit = l
+    end
   end
-  return false
+  return lit ~= nil, lit
 end
 local POT = { [3385] = 2 } -- Lesser Mana Potion, restores up to 360 (max)
 
