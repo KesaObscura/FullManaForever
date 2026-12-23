@@ -15,8 +15,8 @@ import gallery as g
 
 W, H, FPS = 960, 540, 10
 # the areas where the addon draws are taken from every picture, the water around them only from every
-# REST-th one (smaller file); colour changes up to CALM are left out
-REST, CALM = 5, 20
+# REST-th one (smaller file); colour changes up to CALM are left out in the addon areas
+REST, CALM = 10, 8
 
 # file, clip, start in s, crop (x, y, w, h), first and last picture, seconds the last one stays,
 # title, line below, captions [(from picture, text)],
@@ -24,23 +24,23 @@ REST, CALM = 5, 20
 CLIPS = {
     "one-fight": ("full-mana-forever-one-fight", "one-fight.mp4", 2.4, (360, 250, 1300, 380), 7, 133, 1.0,
                   "Never waste a mana potion", "It lights up when it fits your missing mana.",
-                  [(7, "Five-second rule: 5 to 1 after a spell"), (22, "Casting: the darker part is the cost"),
-                   (47, "Slightly down: a small potion fits"), (87, "Lower: a strong one fits"),
-                   (115, "And your own mana spells")],
+                  [(7, "Five-second rule: it counts down after a spell"), (21, "Casting: the darker part is the cost"),
+                   (45, "Slightly down: a small potion fits"), (85, "Lower: a strong one fits"),
+                   (116, "And your own mana spells")],
                   [(510, 0, 1010, 165), (0, 170, 1010, 218), (1010, 175, 1100, 210), (1135, 175, 1300, 210),
                    (395, 212, 640, 245), (235, 280, 795, 360)]),
     "see-it-coming": ("see-it-coming-mana-potion", "see-it-coming-mana-potion.gif", 0, (0, 0, 425, 133), 5, 108, 1.0,
                       "See it coming", "Grey with a countdown, then it lights up.",
-                      [(5, "Still on cooldown"), (15, "Ready in a few seconds"), (64, "Ready")],
+                      [(5, "Potion still on cooldown"), (15, "Ready in a few seconds"), (64, "Ready")],
                       [(222, 0, 296, 70), (10, 68, 296, 94), (296, 72, 332, 90), (346, 72, 412, 90), (108, 92, 210, 104)]),
-    "five-second-rule": ("five-second-rule-live-regen", "five-second-rule-live-regen.gif", 0, (0, 0, 425, 133), 0, 99, 0.5,
+    "five-second-rule": ("five-second-rule-live-regen", "five-second-rule-live-regen.gif", 0, (0, 0, 425, 133), 0, 99, 1.0,
                          "Five-second rule at a glance", "Gold strip and seconds after every spell, then your regen runs again.",
                          [(0, "Before the spell"), (15, "Right after a spell: lower regen"),
                           (64, "5 s later: your regen runs again"), (77, "Next spell: it starts over")],
                          [(222, 0, 296, 70), (10, 68, 296, 94), (296, 72, 332, 90), (346, 72, 412, 90), (108, 92, 210, 104)]),
     "cast-cost": ("see-what-your-cast-costs", "see-what-your-cast-costs.gif", 0, (0, 0, 468, 133), 13, 99, 0.8,
                   "See what your cast costs", "The darker end of the bar is what this spell takes.",
-                  [(13, "First cast"), (40, "Mana is down by the darker part. Second cast"),
+                  [(13, "First cast"), (39, "Second cast"),
                    (63, "Third cast"), (93, "Fourth cast")],
                   [(286, 0, 426, 70), (10, 68, 426, 94), (426, 72, 464, 90), (174, 92, 280, 104),
                    (110, 116, 340, 133)]),
@@ -63,9 +63,9 @@ def make(key):
     x, y = (W - pw) // 2, 138
     base = g.background(W, H, W // 2, y + ph // 2)
     d = ImageDraw.Draw(base)
-    d.text((64, 32), title, font=g.font(g.TITLE, 46), fill=g.WHITE)
-    d.text((66, 91), line, font=g.font(g.MED, 21), fill=g.SUB)
-    g.footer(base)
+    d.text((48, 32), title, font=g.font(g.TITLE, 46), fill=g.WHITE)
+    d.text((50, 91), line, font=g.font(g.MED, 21), fill=g.SUB)
+    g.footer(base, 48)
     os.makedirs(g.BASE + "out", exist_ok=True)
     path = g.BASE + "out/" + out + ".gif"
     vf = ("tpad=stop_mode=clone:stop_duration=%s,split[a][b];[a]palettegen=stats_mode=full[p];"
@@ -82,16 +82,17 @@ def make(key):
         if kept is None:
             kept = pic.copy()
         else:
-            moved = np.abs(pic - kept).max(axis=2) > CALM
-            if (n - first) % REST:
-                moved &= live
+            diff = np.abs(pic - kept).max(axis=2)
+            moved = live & (diff > CALM)
+            if (n - first) % REST == 0:
+                moved |= ~live
             kept[moved] = pic[moved]
         text = [t for at, t in captions if at <= n][-1]
         im = Image.fromarray(kept.astype(np.uint8)).resize((pw, ph), Image.LANCZOS)
         if text not in scenes:
             bg = base.copy()
             g.panel(bg, im, x, y, 14)
-            ImageDraw.Draw(bg).text((W // 2, y + ph + 26), text, font=g.font(g.SEMI, 26), fill=g.GOLD, anchor="mt")
+            ImageDraw.Draw(bg).text((W // 2, y + ph + 14), text, font=g.font(g.SEMI, 26), fill=g.GOLD, anchor="ma")
             scenes[text] = bg
         bg = scenes[text].copy()
         mask = Image.new("L", im.size, 0)
