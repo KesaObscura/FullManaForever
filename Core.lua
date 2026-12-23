@@ -1248,9 +1248,9 @@ local function CreateBar()
     if db.barFree then ns.dragged = self; self:StartMoving() else anchor:GetScript("OnDragStart")(anchor) end
   end)
   bar:SetScript("OnDragStop", function(self)
+    self:StopMovingOrSizing() -- also when the bar went back to the icons in mid-drag
     if not db.barFree then anchor:GetScript("OnDragStop")(anchor) return end
     ns.dragged = nil
-    self:StopMovingOrSizing()
     local l, t = ns.Plain(self:GetLeft()), ns.Plain(self:GetTop())
     if l and t then db.barPoint = { l, t } end
     ns.PositionBar()
@@ -1703,11 +1703,18 @@ function ns.FreeBar(on)
   ns.ApplyLock()
 end
 
+-- lets go of what is being dragged right now, where it is: a frame that loses the mouse in
+-- mid-drag would stick to the cursor
+function ns.Drop()
+  local d = ns.dragged
+  if not d then return end
+  d:StopMovingOrSizing()
+  d:GetScript("OnDragStop")(d)
+end
+
 function ns.ApplyLock()
   local unlocked = not db.locked
-  -- what is being dragged right now is dropped here: without the mouse it would stick to the cursor
-  local d = ns.dragged
-  if d and not unlocked then d:GetScript("OnDragStop")(d) end
+  ns.Drop()
   anchor:EnableMouse(unlocked)
   anchor.bg:SetShown(unlocked)
   for _, e in ipairs(anchor.edge or {}) do e:SetShown(unlocked) end
@@ -1989,6 +1996,7 @@ end
 -- another profile is in use (switch, copy, reset, undo): every part reads it again
 local RefreshLibrary -- set with the slash commands below
 function ns.ApplyProfile()
+  ns.Drop() -- its place belongs to the profile in use until now
   -- a running self-test puts its settings back into the profile it started in first
   if ns.SelfTest then ns.SelfTest("stop") end
   ns.profileGen = (ns.profileGen or 0) + 1 -- open text fields drop what was typed before

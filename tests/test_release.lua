@@ -166,6 +166,32 @@ test("a frame, bar or text being dragged when the fight or /fmf lock locks it is
   end
 end)
 
+test("a profile switch or a bar put back in mid-drag lets go too, the place stays in the old profile", function()
+  local ns = M.load({ profiles = { Shared = { textFree = true } } })
+  ns.Profiles.Use("own"); ns.db.textFree = false; ns.Profiles.Use("shared")
+  slash("unlock"); M.tick()
+  local f, moving = bar(ns).manaBox, false
+  f.StartMoving = function() moving = true end
+  f.StopMovingOrSizing = function() moving = false end
+  f.GetCenter = function() return 321, 123 end
+  f.scripts.OnDragStart(f)
+  ns.Profiles.Use("own")
+  eq(moving, false, "sticks after a profile switch"); eq(ns.dragged, nil)
+  eq(next(ns.db.textPoints or {}), nil, "place saved in the new profile")
+  eq(FullManaForeverDB.profiles.Shared.textPoints.mana[1], 321)
+  for _, how in ipairs({ "lock", "release" }) do
+    ns = M.load({ profiles = { Shared = { barFree = true } } })
+    slash("unlock"); M.tick()
+    local b = bar(ns)
+    b.StartMoving = function() moving = true end
+    b.StopMovingOrSizing = function() moving = false end
+    b.scripts.OnDragStart(b)
+    ns.db.barFree = false
+    if how == "lock" then slash("lock") else b.scripts.OnDragStop(b) end
+    eq(moving, false, "bar sticks, " .. how); eq(ns.dragged, nil)
+  end
+end)
+
 test("/fmf scale ends with the next loading, also one saved by an older version", function()
   local ns = M.load({ scale100 = true }, { bags = { [3385] = 2 } })
   eq(ns.acct.scale100, nil, "old value kept")
