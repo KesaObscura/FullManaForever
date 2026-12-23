@@ -190,6 +190,16 @@ test("a profile switch or a bar put back in mid-drag lets go too, the place stay
     if how == "lock" then slash("lock") else b.scripts.OnDragStop(b) end
     eq(moving, false, "bar sticks, " .. how); eq(ns.dragged, nil)
   end
+  -- the other way: the whole frame dragged by its bar, then the bar gets its own place
+  ns = M.load(nil)
+  slash("unlock"); M.tick()
+  FullManaForeverAnchor.StartMoving = function() moving = true end
+  FullManaForeverAnchor.StopMovingOrSizing = function() moving = false end
+  local b = bar(ns)
+  b.scripts.OnDragStart(b); ok(moving)
+  ns.db.barFree = true
+  b.scripts.OnDragStop(b)
+  eq(moving, false, "frame sticks"); eq(ns.dragged, nil); eq(ns.db.barPoint, nil)
 end)
 
 test("/fmf scale ends with the next loading, also one saved by an older version", function()

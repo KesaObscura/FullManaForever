@@ -1249,7 +1249,7 @@ local function CreateBar()
   end)
   bar:SetScript("OnDragStop", function(self)
     self:StopMovingOrSizing() -- also when the bar went back to the icons in mid-drag
-    if not db.barFree then anchor:GetScript("OnDragStop")(anchor) return end
+    if ns.dragged == anchor or not db.barFree then anchor:GetScript("OnDragStop")(anchor) return end
     ns.dragged = nil
     local l, t = ns.Plain(self:GetLeft()), ns.Plain(self:GetTop())
     if l and t then db.barPoint = { l, t } end
