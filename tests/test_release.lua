@@ -11,8 +11,8 @@ local function read(path)
 end
 local function litLayers(b)
   local lit = {}
-  if b.outer.shown and b.hp.alpha == 1 then
-    for _, l in ipairs(b.layers) do if l.shown and l.alpha == 1 then lit[#lit + 1] = l end end
+  if b.outer.shown then
+    for _, l in ipairs(b.layers) do if l.shown and l.alpha == 1 and l.gate.alpha == 1 then lit[#lit + 1] = l end end
   end
   return lit
 end
@@ -53,10 +53,10 @@ test("release: no health answer keeps the rune dark", function()
   local ns = M.load(nil, { bags = { [20520] = 1 } })
   M.state.maxHP, M.state.maxMana, M.state.manaPct = 5000, 4000, 0.1
   M.tick()
-  eq(buttons(ns)[2].hp.alpha, 1)
+  eq(buttons(ns)[2].layers[1].gate.alpha, 1)
   _G.UnitHealthPercent = function() error("API changed") end
   M.tick()
-  eq(buttons(ns)[2].hp.alpha, 0, "rune lit without a health check")
+  eq(buttons(ns)[2].layers[1].gate.alpha, 0, "rune lit without a health check")
 end)
 
 test("release: only the strongest potion that fits is lit, never two (random bags, 2-100 % mana)", function()

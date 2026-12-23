@@ -17,7 +17,7 @@ ns.BUILD = build:find("^%$") == nil and build ~= "" and build or nil
 function ns.VersionText() return ns.BUILD and (ns.VERSION .. " (" .. ns.BUILD .. ")") or ns.VERSION end
 local PREFIX = "|cff4fa3ffFMF|r: "
 local MANA = 0 -- Enum.PowerType.Mana
-local MAX_LAYERS = 4 -- items stacked in one slot (one per distinct restore value)
+local MAX_LAYERS = 6 -- items stacked in one slot (one per distinct restore value)
 local MAX_RESTORE = 99999 -- sanity limit for own items
 
 local DEFAULTS = {
@@ -337,37 +337,7 @@ local function IsEquipped(id)
 end
 ns.IsEquipped = IsEquipped
 
-local function OwnedItem(i)
-  if ns.GROUPS[i].equipped then
-    local fallback
-    for _, it in ipairs(lists[i]) do
-      if IsEquipped(it.id) then
-        if CooldownState(it.id) then return it, 1 end
-        fallback = fallback or it
-      end
-    end
-    if fallback then return fallback, 1 end
-    return nil
-  end
-  local bg = InBattleground()
-  local preferReady, fallback, fallbackN = ns.GROUPS[i].preferReady
-  -- the count first: the level check asks the game about the item, which is wasted (and may
-  -- go to the server) for the many items not in the bags (0.9.2)
-  for _, it in ipairs(lists[i]) do
-    local n = C_Item.GetItemCount(it.id)
-    if IsSecret(n) then
-      -- never seen in Forever; assume the item is there rather than hide the group
-      if Usable(it, bg) then
-        Debug("countsecret", "item count is secret")
-        return it, 1
-      end
-    elseif n and n > 0 and Usable(it, bg) then
-      if not preferReady or CooldownState(it.id) then return it, n end
-      if not fallback then fallback, fallbackN = it, n end
-    end
-  end
-  return fallback, fallbackN
-end
+local OwnedItem -- the group's one item (below: it needs the amounts)
 
 -- returns ready, secondsLeft
 -- seconds; anything this short is the cooldown a wand shot puts on every item (and spell), not
@@ -496,9 +466,9 @@ local function Threshold(item, maxMana)
   return t
 end
 
--- groups whose items share one cooldown can stack several items in one slot ("bands")
+-- the items of a group stack in its slot by the mana they restore ("bands")
 local function CanBand(group)
-  return not group.equipped and not group.preferReady and not group.spells
+  return not group.spells
 end
 
 -- strongest first; equal restore: never the sleep potion, then list order (own items first)
@@ -508,7 +478,49 @@ local function ByRestore(a, b)
   return a.idx < b.idx
 end
 
--- ready items of a shared-cooldown group, strongest first, one per distinct restore.
+-- carried (or worn) and usable: how many, else nil
+function ns.Carried(it, equipped, bg)
+  if equipped then return IsEquipped(it.id) and 1 or nil end
+  -- the count first: the level check asks the game about the item, which is wasted (and may
+  -- go to the server) for the many items not in the bags (0.9.2)
+  local n = C_Item.GetItemCount(it.id)
+  if IsSecret(n) then
+    -- never seen in Forever; assume the item is there rather than hide the group
+    if not Usable(it, bg) then return nil end
+    Debug("countsecret", "item count is secret")
+    return 1
+  end
+  return n and n > 0 and Usable(it, bg) and n or nil
+end
+
+-- costs more health than the character can ever have to spare: it never lights up
+function ns.NeverLights(it)
+  if not it.hpCost and not it.hpCostPct then return false end
+  local t = HpThreshold(it, UnitHealthMax("player"))
+  return t and t >= 1 or false
+end
+
+-- the item of a group when only one counts ("Strongest only", preview, status): ready before
+-- cooling, never the sleep potion while there is another, one that can light up at all, then
+-- the most mana; equal: list order (own items first)
+OwnedItem = function(i)
+  local group, bg = ns.GROUPS[i], InBattleground()
+  local best, bestN, bestRank, bestR
+  for _, it in ipairs(lists[i]) do
+    local n = ns.Carried(it, group.equipped, bg)
+    if n then
+      local rank = (ns.NeverLights(it) and 0 or 4) + (CooldownState(it.id) and 2 or 0) + (it.sleep and 0 or 1)
+      local r = Restore(it)
+      if not best or rank > bestRank or (rank == bestRank and r > bestR) then
+        best, bestN, bestRank, bestR = it, n, rank, r
+      end
+    end
+  end
+  return best, bestN
+end
+
+-- the items a slot can show, strongest first, one per distinct restore: the ready ones; while
+-- none is ready those that are nearly so.
 -- Called several times per tick (icons, bar, options), so the result is computed once
 -- per tick and all tables are reused: nothing is allocated in steady state.
 local candRes, candAll, candPool, seen = {}, {}, {}, {}
@@ -523,11 +535,12 @@ local function BandCandidates(i)
   local pool = candPool[i] or {}
   candPool[i] = pool
   wipe(res); wipe(all); wipe(seen)
-  local bg = InBattleground()
+  local bg, equipped, ready = InBattleground(), ns.GROUPS[i].equipped, false
   for idx, it in ipairs(lists[i]) do
-    local n = C_Item.GetItemCount(it.id)
-    if not IsSecret(n) and n and n > 0 and Usable(it, bg) then
+    local n = ns.Carried(it, equipped, bg)
+    if n and not ns.NeverLights(it) then
       local show, left = Soon(it.id)
+      if show and left <= 0 then ready = true end
       if show then
         local e = pool[#all + 1] or {}
         pool[#all + 1] = e
@@ -538,7 +551,7 @@ local function BandCandidates(i)
   end
   table.sort(all, ByRestore)
   for _, c in ipairs(all) do
-    if not seen[c.r] and #res < MAX_LAYERS then seen[c.r] = true; res[#res + 1] = c end
+    if not (ready and c.left > 0) and not seen[c.r] and #res < MAX_LAYERS then seen[c.r] = true; res[#res + 1] = c end
   end
   candStamp[i] = candTick
   return res
@@ -554,7 +567,7 @@ local function FirstThreshold(i, maxMana)
     return nil
   end
   local item = OwnedItem(i)
-  return item and Threshold(item, maxMana)
+  return item and not ns.NeverLights(item) and Threshold(item, maxMana) or nil
 end
 
 -- the lowest level that unlocks an item of this group you carry (nil: none waits for a level)
@@ -568,6 +581,19 @@ function ns.BlockedLevel(i)
     end
   end
   return need
+end
+
+-- why nothing of a group counts although something is carried: "off" (switched off in the item
+-- list), "pvp" (only in battlegrounds), nil: nothing carried
+function ns.CarriedAside(i)
+  local equipped, why = ns.GROUPS[i].equipped, nil
+  for _, it in ipairs(ns.FullList(i)) do
+    if ns.Carried(it, equipped, true) then
+      if ns.IsItemEnabled(it) then return "pvp" end
+      why = "off"
+    end
+  end
+  return why
 end
 
 -- status for the options window
@@ -676,7 +702,7 @@ end
 -- into SetAlpha (seen in game, 17 Nov: steps right, in the first call form). A colour curve
 -- answers with a new colour object on every call (about 1.3 KB each, many per second), so the
 -- numeric form is used while it works; the colour form stays as the fallback.
-local numericOK = true
+local numericAt = 0 -- not used before this time: a few seconds after a failed reading
 local function NumCurve(...)
   local c = C_CurveUtil.CreateCurve()
   c:SetType(Enum.LuaCurveType.Step)
@@ -686,11 +712,11 @@ local function NumCurve(...)
 end
 -- alpha of frame from a numeric curve over the mana; false when that form does not work here
 local function NumAlpha(frame, ncurve)
-  if not numericOK or not ncurve then return false end
+  if not ncurve or GetTime() < numericAt then return false end
   local ok, a = TryPower(1, ncurve)
   if ok and (type(a) == "number" or IsSecret(a)) and pcall(frame.SetAlpha, frame, a) then return true end
-  numericOK = false
-  Debug("numeric", "numeric curves do not work: colour curves are used")
+  numericAt = GetTime() + 5
+  Debug("numeric", "numeric curves do not work: colour curves are used, next try in 5 s")
   return false
 end
 -- the numeric twin of BandCurve (alpha 1 while lo < mana% <= hi)
@@ -815,7 +841,7 @@ local function CreateLayer(parent)
   -- together with the icon; its own frame, so the sweep cannot cover it
   local holdTop = CreateFrame("Frame", nil, l)
   holdTop:SetAllPoints()
-  holdTop:SetFrameLevel((l:GetFrameLevel() or 1) + 3)
+  holdTop:SetFrameLevel((l:GetFrameLevel() or 1) + 2)
   l.holdText = holdTop:CreateFontString(nil, "OVERLAY", "GameFontNormal")
   OutlineFont(l.holdText, "GameFontNormal", true)
   l.holdText:SetTextColor(1, 1, 1) -- white: gold already means the five-second rule (0.9.1)
@@ -875,13 +901,19 @@ local function CreateLayer(parent)
   return l
 end
 
-local function CreateButton()
+local function CreateButton(layers)
   local b = {}
   b.outer = CreateFrame("Frame", nil, anchor)   -- gate 1: ready (Show/Hide)
-  b.hp = CreateFrame("Frame", nil, b.outer)      -- gate 2: enough HP (runes)
-  b.hp:SetAllPoints()
   b.layers = {}
-  for k = 1, MAX_LAYERS do b.layers[k] = CreateLayer(b.hp) end  -- gate 3: mana band per item
+  for k = 1, layers do
+    -- gate 2: enough health for this item. The stronger item (first) lies on top: it covers a weaker
+    -- one that stays lit under it in case the health does not allow the stronger one
+    local gate = CreateFrame("Frame", nil, b.outer)
+    gate:SetAllPoints()
+    gate:SetFrameLevel((b.outer:GetFrameLevel() or 1) + 1 + math.max(0, 4 - k))
+    b.layers[k] = CreateLayer(gate) -- gate 3: mana band per item
+    b.layers[k].gate = gate
+  end
   b.outer:Hide()
   return b
 end
@@ -1764,12 +1796,12 @@ local function TagFits()
 end
 ns.TagFits = TagFits
 
--- nothing carried (also nothing waiting for a level) and no own spell: the "carry one" text
+-- nothing carried (also nothing waiting for a level or switched off) and no own spell: the "carry one" text
 local function TagText()
   local carried = ns.Spells.FirstKnown() ~= nil
   for i, g in ipairs(ns.GROUPS) do
     if not carried and not g.spells and db.enabled[g.key] and ns.ForMyClass(g) then
-      carried = OwnedItem(i) ~= nil or ns.BlockedLevel(i) ~= nil
+      carried = OwnedItem(i) ~= nil or ns.BlockedLevel(i) ~= nil or ns.CarriedAside(i) ~= nil
     end
   end
   -- line 1 gold (the font's colour), line 2 white
@@ -1984,7 +2016,11 @@ local function CreateAnchor()
 
   -- one button per group, then the spell group's extra icons (it is the last group, so they
   -- follow it in the row)
-  for i = 1, #ns.GROUPS + ns.SPELL_ICONS - 1 do buttons[i] = CreateButton(); buttons[i].idx = i end
+  for i = 1, #ns.GROUPS + ns.SPELL_ICONS - 1 do
+    local g = ns.GROUPS[i]
+    buttons[i] = CreateButton(g and not g.spells and MAX_LAYERS or 1) -- a spell has its icon alone
+    buttons[i].idx = i
+  end
   CreateBar()
   ns.PositionBar()
   ns.Layout(true)
@@ -2095,7 +2131,7 @@ local function MarkSoon(l, soon, hold)
 end
 
 local function HideLayers(b, from)
-  for k = from, MAX_LAYERS do
+  for k = from, #b.layers do
     local l = b.layers[k]
     l:Hide()
     l.hi = nil
@@ -2144,21 +2180,21 @@ local function ShowPreview(i, b, item, n)
   l.hi = nil
   l:Show()
   HideLayers(b, 2)
-  b.hp:SetAlpha(1)
+  l.gate:SetAlpha(1)
   b.outer:Show()
 end
 
 -- t: health% needed (HpThreshold); nil: no health cost; false: unknown
-local function ApplyHpGate(b, t)
-  if t == nil then b.hp:SetAlpha(1) return end
+local function ApplyHpGate(gate, t)
+  if t == nil then gate:SetAlpha(1) return end
   -- max HP unknown: no HP check is possible -> never risk it
   if not t then
     Debug("hpmax", "max health unreadable - rune hidden")
-    b.hp:SetAlpha(0)
+    gate:SetAlpha(0)
     return
   end
-  if b.hpT ~= t then b.hpCurve, b.hpT = HealthCurve(t), t end
-  ApplyAlpha(b.hp, HealthColor(b.hpCurve), 0) -- no HP check -> never risk it
+  if gate.hpT ~= t then gate.hpCurve, gate.hpT = HealthCurve(t), t end
+  ApplyAlpha(gate, HealthColor(gate.hpCurve), 0) -- no HP check -> never risk it
 end
 
 -- curves are rebuilt only when a threshold changes (lo = nil: band starts at 0%)
@@ -2214,10 +2250,10 @@ local function UpdateSpellButtons(b, maxMana, maxHP, on)
         if cs then CountdownAt(l, cs, cd) else SweepAt(l, SpellLock()) end
         ApplyBand(l, nil, S.Threshold(sp, maxMana))
         local hc = S.HpCost(sp)
-        ApplyHpGate(bk, hc and HpThreshold({ hpCost = hc }, maxHP))
+        ApplyHpGate(l.gate, hc and HpThreshold({ hpCost = hc }, maxHP))
       else
         l:SetAlpha(1); l.hi = nil
-        bk.hp:SetAlpha(1)
+        l.gate:SetAlpha(1)
       end
       l:Show()
       HideLayers(bk, 2)
@@ -2254,7 +2290,7 @@ local function UpdateButton(i, b, maxMana, maxHP)
   else
     local item, n = OwnedItem(i)
     local show, left = false, 0
-    if item then show, left = Soon(item.id) end
+    if item and not ns.NeverLights(item) then show, left = Soon(item.id) end
     if show then
       local single = b.single or { {} }
       b.single = single
@@ -2266,7 +2302,6 @@ local function UpdateButton(i, b, maxMana, maxHP)
   end
   if #cands == 0 then b.outer:Hide() return end
 
-  local hpT -- highest health% any candidate needs (false: unknown)
   -- on hold: the potion is shown grey with "HOLD" exactly where it would light up
   -- (not on the unlocked frame: that one shows every icon as it looks when lit)
   local hold = held and group.key == "potion" and db.locked
@@ -2279,18 +2314,21 @@ local function UpdateButton(i, b, maxMana, maxHP)
     ShowHeld(b, l, hold)
     SetGlow(l, not hold and not cooling)
     if cooling then CountdownAt(l, OwnCooldown(c.it.id)) else ApplySweep(l, c.it.id) end
-    -- strongest first: band (threshold of the stronger item, own threshold]
-    local lo = k > 1 and Threshold(cands[k - 1].it, maxMana) or nil
+    -- strongest first: band (threshold of the stronger item, own threshold]. A stronger item that
+    -- costs health does not end the band of one that needs less: too little health hides it
+    local t, lo = HpThreshold(c.it, maxHP), nil
+    for j = k - 1, 1, -1 do
+      local tj = HpThreshold(cands[j].it, maxHP)
+      if tj == nil or tj == t then lo = Threshold(cands[j].it, maxMana) break end
+    end
     ApplyBand(l, lo, Threshold(c.it, maxMana))
     l:Show()
-    local t = HpThreshold(c.it, maxHP)
-    if t == false then hpT = false
-    elseif t and hpT ~= false then hpT = math.max(hpT or 0, t) end
+    ApplyHpGate(l.gate, t)
   end
   HideLayers(b, #cands + 1)
   -- the weakest item (last) lights up first: its threshold places the slot (ns.Layout)
-  b.sortThr, b.hpGated = Threshold(cands[#cands].it, maxMana), hpT ~= nil
-  ApplyHpGate(b, hpT)
+  local first = cands[#cands].it
+  b.sortThr, b.hpGated = Threshold(first, maxMana), HpThreshold(first, maxHP) ~= nil
   b.outer:Show()
 end
 
@@ -2377,6 +2415,11 @@ local regenNext, regenInRule = 0, nil
 local function UpdateRegenText(visible)
   local box = bar.regenBox
   if not visible or not db.regenText or not ns.RegenText then
+    -- hidden out of combat: the rates are still read twice a second, for the estimate in a fight
+    if db.regenText and db.fullTimerCombat and ns.RegenSample and not InCombatLockdown() and GetTime() >= regenNext then
+      regenNext = GetTime() + 0.5
+      ns.RegenSample()
+    end
     ShowBox(box, false)
     return
   end
@@ -2416,8 +2459,8 @@ end
 -- of combat, so no arithmetic on it: a NUMERIC curve maps the mana share x (0..1) to the seconds left, and the
 -- engine returns that number (secret) through UnitPowerPercent; it is only formatted into the
 -- text. Regen and max mana are readable out of combat. The curve is piecewise linear: during
--- the five-second rule the casting rate runs first (0 without talents), then the normal rate.
--- Drinking: its higher rate runs until the drink aura ends, then the normal rate (Regen.lua).
+-- the five-second rule the casting rate runs first (0 without talents), then the normal rate. A
+-- drink, Spirit Tap, Evocation, Innervate or Read Leyline: the higher rate until it ends, then the normal one.
 -- At full mana the text is hidden by a step curve (alpha), like the fading.
 local timerCurve, timerKey, timerFull, timerFullNum, timerFullMax, timerFullScale
 local function UpdateFullTimer(visible)
@@ -2439,54 +2482,47 @@ local function UpdateFullTimer(visible)
     if fs:IsShown() then fs:Hide() end
     return
   end
-  local left = ns.FsrLeft and ns.FsrLeft() or 0
-  local c = casting > 0 and casting or 0
-  -- drinking: its rate runs until the drink ends, then the normal rate (0.9.7: drink auras found
-  -- in game). A spell breaks the drink, so drink and rule never run together.
-  local dleft, normal
-  if left <= 0 and ns.DrinkLeft then dleft, normal = ns.DrinkLeft() end
-  -- the curve's points (x = share of max mana, y = seconds): two or three, kept in upvalues so
-  -- no table is made per update; the curve is built again only when one of its inputs changed
-  local x2, y1, y2, n = 1, 0, 0, 2
-  -- the rate of the curve's last part (the one that ends at full mana), for hiding "~0 s" (1.0.1)
-  local rLast = (left > 0 and c > 0) and c or base
-  if dleft and type(normal) == "number" and normal > 0 and normal < base then
-    local m1 = dleft * base                                 -- mana still coming from the drink
-    if m1 >= max then
-      y1 = max / base
-    else
-      y1, x2, y2, n = dleft + (max - m1) / normal, 1 - m1 / max, dleft, 3
-    end
-    left = -dleft -- part of the curve's inputs (changes while drinking)
-  elseif left > 0 and c > 0 and left * c >= max then
-    y1 = max / c                                           -- all of it within the rule
-  elseif left > 0 and c > 0 then
-    local m1 = left * c                                    -- mana gained in the rest of the rule
-    y1, x2, y2, n = left + (max - m1) / base, 1 - m1 / max, left, 3
-  elseif left > 0 then
-    y1, y2 = left + max / base, left                       -- nothing during the rule
-  else
-    y1 = max / base
-  end
-  -- inputs rounded as far as they show: regen to 0.01, the rule or drink to 0.1 s
+  -- the curve's points (x = share of max mana, y = seconds), from full mana (x = 1) down: each part
+  -- of the regen (Regen.lua) adds one. Built again only when a part changed: rates count to
+  -- 0.01, seconds in half-second steps (the text shows whole seconds)
+  local parts, n = ns.RegenParts(base, casting)
   local scale = Scale()
-  -- in a fight the rule runs almost all the time: its seconds count in half-second steps there,
-  -- so the curve is not built anew on every update
-  -- half-second steps (the text shows whole seconds): the curve is not built anew on every update
-  local kl = math.floor(left * 2 + 0.5) * 5
-  local kb, kc = math.floor(base * 100 + 0.5), math.floor(c * 100 + 0.5)
-  local kn = type(normal) == "number" and math.floor(normal * 100 + 0.5) or 0
-  local tk = timerKey
-  if not tk or tk[1] ~= kb or tk[2] ~= kc or tk[3] ~= kl or tk[4] ~= kn or tk[5] ~= max or tk[6] ~= scale then
+  local tk = timerKey or {}
+  timerKey = tk
+  local same = tk.n == n and tk.max == max and tk.scale == scale
+  for i = 1, 2 * n do
+    local v = parts[i]
+    v = v and math.floor(v * (i % 2 == 1 and 100 or 2) + 0.5) or false
+    if tk[i] ~= v then tk[i], same = v, false end
+  end
+  tk.n, tk.max, tk.scale = n, max, scale
+  -- the rate of the part that ends at full mana, for hiding "~0 s" (1.0.1)
+  local rLast = parts[1] > 0 and parts[1] or parts[3] or base
+  if not same then
+    local pts, k = {}, 1
+    local x, secs, got = 1, 0, 0 -- the point reached, the seconds and the mana gained until there
+    for i = 1, n do
+      local rate, len = parts[2 * i - 1], parts[2 * i]
+      if rate <= 0 then
+        secs = secs + (len or 0) -- nothing comes in: a step up at the same mana
+        if got > 0 then
+          pts[k] = { x, secs - (len or 0) }
+          k, x = k + 1, x - 0.00001
+        end
+      elseif not len or got + rate * len >= max then
+        pts[k], pts[k + 1] = { x, secs }, { 0, secs + (max - got) / rate }
+        break
+      else
+        pts[k] = { x, secs }
+        k = k + 1
+        got, secs = got + rate * len, secs + len
+        x = 1 - got / max
+      end
+    end
     local cv = C_CurveUtil.CreateCurve()
     if Enum and Enum.LuaCurveType and Enum.LuaCurveType.Linear then cv:SetType(Enum.LuaCurveType.Linear) end
-    cv:AddPoint(0, y1)
-    if n == 3 then cv:AddPoint(x2 * scale, y2) end
-    cv:AddPoint(scale, n == 3 and 0 or y2)
+    for i = #pts, 1, -1 do cv:AddPoint(math.max(pts[i][1], 0) * scale, pts[i][2]) end
     timerCurve = cv
-    tk = tk or {}
-    tk[1], tk[2], tk[3], tk[4], tk[5], tk[6] = kb, kc, kl, kn, max, scale
-    timerKey = tk
   end
   local ok, secs = TryPower(powerVariant or 1, timerCurve)
   local okF, text = false, nil
@@ -2501,7 +2537,7 @@ local function UpdateFullTimer(visible)
   local hideMissing = math.max(0.5, math.floor(rLast * 0.5 * 10 + 0.5) / 10)
   if max ~= timerFullMax or scale ~= timerFullScale or hideMissing ~= fs.hideMissing then  -- on the frame: the chunk is at its limit of 200 locals
     local at = math.max(0, 1 - hideMissing / max)
-    timerFullNum = numericOK and NumCurve(0, 1, at * scale, 0) or nil
+    timerFullNum = NumCurve(0, 1, at * scale, 0)
     timerFull, timerFullMax, timerFullScale, fs.hideMissing = nil, max, scale, hideMissing
   end
   if not NumAlpha(fs, timerFullNum) then
@@ -2537,7 +2573,7 @@ local function UpdateDrinkHint(visible)
   local at = type(db.drinkAt) == "number" and math.max(0.1, math.min(0.9, db.drinkAt)) or 0.5
   local key = at * 1000 + Scale()
   if key ~= drinkKey then
-    drinkNum = numericOK and C_CurveUtil and C_CurveUtil.CreateCurve and Enum and Enum.LuaCurveType
+    drinkNum = C_CurveUtil and C_CurveUtil.CreateCurve and Enum and Enum.LuaCurveType
       and NumCurve(0, 1, (at + EPS) * Scale(), 0) or nil
     drinkKey = key
   end
@@ -2647,8 +2683,9 @@ local function UpdateFade()
   local key = max .. ":" .. Scale()
   if key ~= fadeCurveKey then wipe(fadeCurves); wipe(fadeNum); fadeCurveKey = key end
   bar.fadeA = nil -- the alpha comes from the engine (secret): set on every update
-  local n = numericOK and fadeNum[v]
-  if numericOK and not n then
+  local numeric = GetTime() >= numericAt and C_CurveUtil.CreateCurve ~= nil
+  local n = numeric and fadeNum[v]
+  if numeric and not n then
     n = NumCurve(0, 1, (1 - 0.5 / max) * Scale(), v)
     fadeNum[v] = n
   end
@@ -2659,7 +2696,7 @@ local function UpdateFade()
       for _, field in pairs(TEXT_KEYS) do bar[field]:SetAlpha(a) end
       return p < 1
     end
-    numericOK = false
+    numericAt = GetTime() + 5
   end
   local c = fadeCurves[v]
   if not c then
@@ -2913,14 +2950,16 @@ local function SafeUpdate()
   end
   if bar then
     local okT, errT = pcall(ns.UpdateTag)
-    if not okT then bar.tag:Hide(); Debug("tag", tostring(errT)) end
+    if not okT then
+      bar.tag:Hide(); Debug("tag", tostring(errT))
+      if ns.selfTestNote then ns.selfTestNote(tostring(errT)) end
+    end
   end
 end
 
 function ns.InvalidateCurves()
   for _, b in ipairs(buttons) do
-    b.hpT = nil
-    for _, l in ipairs(b.layers) do l.hi = nil end
+    for _, l in ipairs(b.layers) do l.hi, l.gate.hpT = nil, nil end
   end
 end
 
@@ -2944,6 +2983,10 @@ ns.SELFTEST_SKIP = {
   optTab = "the settings window's tab", optScale = "size of the settings window, not of the HUD",
 }
 ns.DEFAULTS = DEFAULTS
+-- every step starts from these: with the bar or the texts switched off, or hidden out of combat,
+-- most of the others would test nothing
+local SELFTEST_BASE = { showBar = true, showIcons = true, regenText = true, manaTextOn = true, fsr = true,
+  fullTimer = true, onlyCombat = false, iconsCombat = false, showSolo = true, showParty = true, showRaid = true }
 local function SelfTestSteps()
   local steps = {}
   local function add(key, ...)
@@ -2953,7 +2996,7 @@ local function SelfTestSteps()
     "fsr", "regenText", "fullTimer", "fullTimerCombat", "regenPlus", "fsrNum", "fsrWhole", "textFree",
     "manaTextOn", "vertical", "barBorder", "barFree", "onTop", "showSolo", "showParty", "showRaid",
     "drinkHint", "showNews" }) do
-    add(k, not db[k])
+    if SELFTEST_BASE[k] ~= nil then add(k, not SELFTEST_BASE[k]) else add(k, not db[k]) end
   end
   add("pickMode", "fit", "strongest")
   add("thresholdMode", "max", "avg")
@@ -2986,13 +3029,23 @@ local function SelfTestSteps()
   steps[#steps + 1] = { { "onlyCombat", true }, { "fadeAlpha", 0 }, { "fadeCombat", true } }
   return steps
 end
-local function SelfTestRestore(backup)
+-- a living character with mana: without one nothing is shown and nothing would be tested
+local function SelfTestPossible()
+  local max = ns.Plain(UnitPowerMax("player", MANA))
+  local okD, dead = pcall(UnitIsDeadOrGhost, "player")
+  return type(max) == "number" and max > 0 and not (okD and not IsSecret(dead) and dead)
+end
+local function SelfTestRestore(backup, note)
   for k, v in pairs(backup) do
     if v == "__nil" then db[k] = nil else db[k] = v end
   end
   db.selftestBackup = nil
-  pcall(ns.Layout, true)
-  if ns.RefreshOptions then pcall(ns.RefreshOptions) end
+  local ok, err = pcall(ns.Layout, true)
+  if not ok and note then note(tostring(err)) end
+  if ns.RefreshOptions then
+    ok, err = pcall(ns.RefreshOptions)
+    if not ok and note then note(tostring(err)) end
+  end
 end
 local function SelfTestLabel(step)
   local parts = {}
@@ -3009,7 +3062,7 @@ local function SelfTestFinish(stopped)
     local okC, cur = pcall(geterrorhandler)
     if okC and cur == t.ourHandler then pcall(seterrorhandler, t.oldHandler) end
   end
-  SelfTestRestore(t.backup)
+  SelfTestRestore(t.backup, t.Note)
   wipe(warned)
   local n = 0
   for _ in pairs(t.seen) do n = n + 1 end
@@ -3023,12 +3076,14 @@ local function SelfTestNext()
   local t = selfTest
   if not t then return end
   if t.i >= #t.steps then SelfTestFinish(false) return end
+  if not SelfTestPossible() then SelfTestFinish(true) Print(L.selfNoMana) return end -- died meanwhile
   t.i = t.i + 1
   local step = t.steps[t.i]
   t.label = SelfTestLabel(step)
   for k, v in pairs(t.backup) do
     if v == "__nil" then db[k] = nil else db[k] = v end
   end
+  for k, v in pairs(SELFTEST_BASE) do db[k] = v end
   for _, p in ipairs(step) do db[p[1]] = p[2] end
   local ok, err = pcall(ns.Layout, true)
   if not ok then t.Note(tostring(err)) end
@@ -3051,6 +3106,8 @@ function ns.SelfTest(arg)
     return
   end
   if selfTest or not bar then return end
+  if not SelfTestPossible() then Print(L.selfNoMana) return end
+  if ns.HideOptions then ns.HideOptions() end -- a setting changed there now would be put back at the end
   local steps = SelfTestSteps()
   local backup = {}
   for _, step in ipairs(steps) do
@@ -3202,6 +3259,8 @@ SlashCmdList.FULLMANAFOREVER = function(msg)
   local args = {}
   for w in (msg or ""):gmatch("%S+") do args[#args + 1] = w:lower() end
   local cmd = args[1]
+  -- a running self-test would put back what these change
+  if cmd == "unlock" or cmd == "lock" or cmd == "test" or cmd == "reset" then ns.SelfTest("stop") end
 
   if not cmd or cmd == "config" or cmd == "options" then
     if ns.ToggleOptions then ns.ToggleOptions() else Print(L.help) end
@@ -3244,6 +3303,8 @@ SlashCmdList.FULLMANAFOREVER = function(msg)
     ns.SetHold(not held)
     Print(held and L.holdOn or L.holdOff)
     if ns.RefreshOptions then ns.RefreshOptions() end
+  elseif cmd == "reset" and args[2] and args[2] ~= "size" then
+    Print(L.help) -- a word it does not know: nothing is reset
   elseif cmd == "unlock" then
     db.locked = false; ns.EndTag(); ns.ApplyLock(); Print(L.unlocked)
   elseif cmd == "lock" then

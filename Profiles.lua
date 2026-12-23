@@ -184,6 +184,11 @@ local function Snapshot(key, charKey)
     char = charKey and DeepCopy(root.chars[charKey]) }
 end
 
+-- a running self-test puts its settings back before a profile is copied, reset or left
+local function EndSelfTest()
+  if ns.SelfTest then ns.SelfTest("stop") end
+end
+
 local function Changed()
   if ns.ApplyProfile then ns.ApplyProfile() end
 end
@@ -191,6 +196,7 @@ end
 -- "shared" or "own". Own is created as a copy of Shared the first time.
 function P.Use(which)
   if not me then return false end
+  EndSelfTest()
   local c = root.chars[me]
   if which == "own" then
     if not root.profiles[me] then root.profiles[me] = DeepCopy(root.profiles[SHARED]) end
@@ -205,6 +211,7 @@ end
 -- this character gets its own profile as a copy of another one (a character key or Shared)
 function P.CopyFrom(name)
   if not me or not root.profiles[name] or name == me then return false end
+  EndSelfTest()
   Snapshot(me, me)
   root.profiles[me] = DeepCopy(root.profiles[name])
   root.chars[me].profile = me
@@ -214,6 +221,7 @@ end
 
 -- the profile in use back to the defaults (language and own items are not in it)
 function P.Reset()
+  EndSelfTest()
   Snapshot(P.ActiveName())
   root.profiles[P.ActiveName()] = {}
   Changed()
@@ -233,6 +241,7 @@ function P.CanUndo() return undo ~= nil end
 
 function P.Undo()
   if not undo then return false end
+  EndSelfTest()
   root.profiles[undo.key] = undo.profile
   local ck = undo.charKey
   if ck == me and root.chars[me] and undo.char then

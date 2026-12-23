@@ -9,7 +9,7 @@ local function slotVisible(ns, i)
   if not b.outer.shown then return false end
   local lit
   for _, l in ipairs(b.layers) do
-    if l.shown and l.alpha == 1 and b.hp.alpha == 1 then
+    if l.shown and l.alpha == 1 and l.gate.alpha == 1 then
       if lit then error("two icons lit in slot " .. i, 2) end
       lit = l
     end
@@ -118,7 +118,7 @@ end)
 
 test("an error in one group does not blank the others", function()
   local ns = M.load(nil, { bags = { [3385] = 1, [12662] = 1 } })
-  M.state.manaPct = 0.1; M.state.maxMana = 5000
+  M.state.manaPct = 0.1; M.state.maxMana, M.state.maxHP = 5000, 5000
   local real = C_Container.GetItemCooldown
   C_Container.GetItemCooldown = function(id) if id == 3385 then error("boom") end return real(id) end
   M.tick()
@@ -3003,7 +3003,7 @@ test("0.9.4: settings: fading sits under 'Out of combat', no fade to 0 %, usable
   end
   ok(fade and when and combat, "settings not found")
   ok(fade.label.points[1][5] < combat.points[1][5], "not under 'Out of combat'")
-  eq(fade.value.text, ns.L.fadeOff, "default not 'no fade'")
+  eq(fade.value.text, ns.L.cdShowOff, "default not 'Off'")
   ok(not when:IsEnabled(), "'When it fades' usable while fading is off")
   fade.minus.scripts.OnClick(fade.minus)
   eq(ns.db.fadeAlpha, 0.9); eq(fade.value.text, "90%")
@@ -3299,7 +3299,7 @@ test("0.9.14: the buffs are read for a drink only after they changed, not on eve
   local first = reads
   for _ = 1, 50 do M.state.time = M.state.time + 0.1; M.tick() end
   eq(reads, first, "the buffs read on every update")
-  M.Fire("UNIT_AURA", "player"); M.tick()
+  M.Fire("UNIT_AURA", "player"); M.state.time = M.state.time + 0.5; M.tick()
   ok(reads > first and reads <= first + 3, "the buffs not read again after they changed")
   _G.C_UnitAuras = nil
   M.state.maxMana, M.state.manaPct, M.state.time = 1000, 1, nil
@@ -4357,5 +4357,264 @@ test("intro: every language has the texts", function()
       ok(type(L[k]) == "string" and L[k] ~= "", loc .. " lacks " .. k)
     end
     if loc == "deDE" or loc == "ruRU" then ok(L.introTag ~= en.introTag, loc .. " in English") end
+  end
+end)
+
+-- 1.1.4 ------------------------------------------------------------------------------------
+
+test("1.1.4: thousands separators in a spell's text: the whole amount counts, in every language's form", function()
+  for _, num in ipairs({ "1,600", "1.600", "1 600", "1\194\160600", "1\226\128\175600", "1600" }) do
+    local ns = M.load(nil, { class = "WARLOCK" })
+    spellApis({ 1454 }, { desc = { [1454] = "Converts " .. num .. " Health into " .. num .. " Mana. 12 other" } })
+    M.state.maxMana, M.state.maxHP, M.state.manaPct = 4000, 9000, 0.7
+    M.Fire("SPELLS_CHANGED"); M.state.time = 102; M.tick()
+    ok(not spellSlot(ns), "lit with 1200 missing: " .. num)
+    M.state.manaPct = 0.59; M.tick()
+    ok(spellSlot(ns), "not lit with 1640 missing: " .. num)
+    _G.C_SpellBook, _G.C_Spell = nil, nil
+  end
+end)
+
+-- time to full with a raise that ends; buffs: list of { id, end }
+local function timerCase(opts)
+  local ns = M.load({ fadeAlpha = 1 }, { bags = POT })
+  M.state.maxMana, M.state.manaPct, M.state.time = 2000, 0.5, 100
+  local base, casting = 10, opts.normalCasting or 0
+  _G.GetPowerRegen = function() return base, casting end
+  _G.C_Spell = { GetSpellPowerCost = function(id) return id == 2050 and { { type = 0, cost = 60 } } or {} end }
+  local auras = {}
+  _G.C_UnitAuras = { GetAuraDataByIndex = function(_, i) return auras[i] end }
+  if not opts.unknown then M.tick() end -- the normal rate: 10/s
+  base, casting, M.state.time = opts.base, opts.casting or 0, 101
+  for i, a in ipairs(opts.auras or {}) do auras[i] = { spellId = a[1], name = "Buff", expirationTime = 101 + a[2] } end
+  M.Fire("UNIT_AURA", "player")
+  if opts.cast then M.Fire("UNIT_SPELLCAST_SUCCEEDED", "player", "g", opts.cast) end
+  if opts.ruleAgo then
+    M.state.time = 101 - opts.ruleAgo; M.Fire("UNIT_SPELLCAST_SUCCEEDED", "player", "g", 2050); M.state.time = 101
+  end
+  M.tick()
+  local text = bar(ns).fullIn.text
+  _G.C_UnitAuras, _G.GetPowerRegen, _G.C_Spell = nil, nil, nil
+  M.state.maxMana, M.state.manaPct, M.state.time = 1000, 1, nil
+  return text, ns
+end
+
+test("1.1.4: time to full: Spirit Tap, Innervate, Evocation and Read Leyline end, then the normal regen", function()
+  local function is(opts, secs, what)
+    local text, ns = timerCase(opts)
+    eq(text, ns.L.fullIn:format(secs), what)
+  end
+  is({ base = 20, auras = { { 15271, 15 } } }, 15 + (1000 - 300) / 10, "Spirit Tap")
+  is({ base = 40, auras = { { 29166, 20 } } }, 20 + (1000 - 800) / 10, "Innervate")
+  is({ base = 20, auras = { { 1259705, 30 } } }, 30 + (1000 - 600) / 10, "Read Leyline")
+  is({ base = 100, cast = 12051 }, 8 + (1000 - 800) / 10, "Evocation by its known time")
+  is({ base = 100, auras = { { 12051, 6 } }, cast = 12051 }, 6 + (1000 - 600) / 10, "Evocation by its buff")
+  is({ base = 100, auras = { { 15271, 15 } } }, 10, "full before the raise ends")
+  is({ base = 20, auras = { { 15271, 15 } }, unknown = true }, 50, "normal rate unknown: as before")
+end)
+
+test("1.1.4: time to full: a drink or raise and the five-second rule together", function()
+  local function is(opts, secs, what)
+    local text, ns = timerCase(opts)
+    eq(text, ns.L.fullIn:format(secs), what)
+  end
+  -- 4 s of the rule left, a drink of 12 s: 4 s at nothing, 8 s at 50/s, the rest at 10/s
+  is({ base = 50, auras = { { 430, 12 } }, ruleAgo = 1 }, 12 + (1000 - 400) / 10, "drink longer than the rule")
+  is({ base = 50, casting = 5, auras = { { 430, 12 } }, ruleAgo = 1 }, 12 + (1000 - 420) / 10, "with a casting rate")
+  -- the raise ends 2 s into the rule: then the casting rate from before it (4/s)
+  is({ base = 20, casting = 10, normalCasting = 4, auras = { { 15271, 2 } }, ruleAgo = 1 }, 4 + (1000 - 28) / 10, "raise shorter than the rule")
+  is({ base = 20, casting = 10, normalCasting = 0, auras = { { 15271, 2 } }, ruleAgo = 1 }, 4 + (1000 - 20) / 10, "nothing in the rest of the rule")
+  is({ base = 20, casting = 20, auras = {}, ruleAgo = 1 }, 50, "no raise: as before")
+end)
+
+test("1.1.4: Innervate is not learned as the normal regen", function()
+  local text, ns = timerCase({ base = 40, auras = { { 29166, 20 } }, unknown = true })
+  eq(text, ns.L.fullIn:format(25))
+end)
+
+test("1.1.4: 'In combat too' also works while everything is hidden out of combat", function()
+  for _, set in ipairs({ { onlyCombat = true }, { showSolo = false } }) do
+    local saved = { fullTimerCombat = true, fadeAlpha = 1 }
+    for k, v in pairs(set) do saved[k] = v end
+    local ns = M.load(saved, { bags = POT })
+    M.state.maxMana, M.state.manaPct, M.state.time = 2000, 0.5, 100
+    regenApis(20, 0)
+    M.tick()
+    ok(not bar(ns).fullIn.shown, "shown out of combat")
+    M.state.combat, M.state.group, M.state.time = true, true, 110
+    _G.GetPowerRegen = function() return M.secret(20), M.secret(0) end
+    M.Fire("PLAYER_REGEN_DISABLED"); M.tick()
+    ok(bar(ns).fullIn.shown, "no estimate in the fight")
+    eq(bar(ns).fullIn.text, ns.L.fullIn:format(50))
+    M.state.maxMana, M.state.manaPct, M.state.time = 1000, 1, nil
+    noRegenApis()
+  end
+end)
+
+test("1.1.4: two worn items: the strongest ready one that fits lights up", function()
+  local ns = M.load()
+  local worn = { [18371] = true, [11819] = true }
+  C_Item.IsEquippedItem = function(id) return worn[id] or false end
+  local gear
+  for i, g in ipairs(ns.GROUPS) do if g.key == "gear" then gear = i end end
+  local small
+  for _, it in ipairs(ns.FullList(gear)) do if it.id == 11819 then small = it.max end end
+  M.state.maxMana = 5000
+  M.state.manaPct = 1 - (small + 50) / 5000; M.tick()
+  local vis, l = slotVisible(ns, gear)
+  ok(vis, "nothing lit although the smaller one fits"); eq(l.itemID, 11819)
+  M.state.manaPct = 0.5; M.tick()
+  vis, l = slotVisible(ns, gear)
+  eq(vis and l.itemID, 18371)
+  -- the big one on cooldown, nearly ready: the ready one stays
+  M.state.cooldowns[18371] = { 0, 104 }; M.tick()
+  vis, l = slotVisible(ns, gear)
+  eq(vis and l.itemID, 11819, "a cooling item covers a ready one")
+end)
+
+test("1.1.4: other items: too little health for the stronger one leaves the weaker one lit", function()
+  local ns = M.load(nil, { bags = { [275688] = 1, [11952] = 1 } })
+  local herb
+  for i, g in ipairs(ns.GROUPS) do if g.key == "herb" then herb = i end end
+  M.state.maxMana, M.state.maxHP, M.state.manaPct, M.state.healthPct = 5000, 4000, 0.5, 0.1
+  M.tick()
+  local vis, l = slotVisible(ns, herb)
+  eq(vis and l.itemID, 11952, "the herb hidden by the recycler's health check")
+  M.state.healthPct = 1; M.tick()
+  local b = buttons(ns)[herb]
+  eq(b.layers[1].itemID, 275688)
+  ok(b.layers[1].alpha == 1 and b.layers[1].gate.alpha == 1, "the stronger one not lit")
+  ok((b.layers[1].gate.level or 0) > (b.layers[2].gate.level or 0), "the stronger one not on top")
+  M.state.healthPct = 1
+end)
+
+test("1.1.4: a rune that can never light up takes no place and has no marker; the settings still name it", function()
+  local ns = M.load(nil, { bags = { [3385] = 1, [12662] = 1 } })
+  M.state.maxMana, M.state.maxHP, M.state.manaPct = 4000, 2000, 0.1
+  for _, mode in ipairs({ "fit", "strongest" }) do
+    ns.db.pickMode = mode; M.state.time = (M.state.time or 100) + 1; M.tick()
+    ok(not buttons(ns)[2].outer.shown, "slot kept: " .. mode)
+    ok(not bar(ns).ticks[2][1].front.shown, "marker kept: " .. mode)
+    local item, _, _, _, _, hp = ns.GetStatus(2)
+    eq(item and item.id, 12662); ok(hp >= 1)
+  end
+  M.state.maxHP = 5000; M.tick()
+  ok(buttons(ns)[2].outer.shown, "rune missing with enough health")
+end)
+
+test("1.1.4: five kinds of potions: the smallest one still lights up", function()
+  local ns = M.load(nil, { bags = { [13444] = 1, [13443] = 1, [6149] = 1, [3827] = 1, [3385] = 1 } })
+  M.state.maxMana, M.state.manaPct = 5000, 1 - 400 / 5000; M.tick()
+  local vis, l = slotVisible(ns, 1)
+  eq(vis and l.itemID, 3385)
+end)
+
+test("1.1.4: 'Strongest only' takes the item with the most mana that is ready, the sleep potion last", function()
+  local ns = M.load({ pickMode = "strongest", disabled = { [20002] = false } },
+    { bags = { [17351] = 1, [13443] = 1, [20002] = 1 } })
+  M.state.instance = "pvp"
+  M.state.maxMana, M.state.manaPct = 5000, 0.1; M.tick()
+  local vis, l = slotVisible(ns, 1)
+  eq(vis and l.itemID, 13443, "not the strongest")
+  M.state.cooldowns[13443] = { 90, 120 }; M.tick()
+  vis, l = slotVisible(ns, 1)
+  eq(vis and l.itemID, 17351, "a ready one hidden by a cooling one")
+  -- a small own item does not beat a bigger potion
+  M.state.cooldowns, M.state.time = {}, 300; ns.AddCustom(3385, 200, "potion"); M.state.bags[3385] = 1; M.tick()
+  vis, l = slotVisible(ns, 1)
+  eq(vis and l.itemID, 13443, "the small own item wins")
+  M.state.instance, M.state.time = "none", nil
+end)
+
+-- the status line of a group in the settings
+local function statusOf(ns, i)
+  local rows = M.upvalue(ns.RefreshOptions, "groupRows")
+  ns.ToggleOptions(true)
+  rows = M.upvalue(ns.RefreshOptions, "groupRows")
+  for _, r in ipairs(rows) do if r.i == i then return r.st.text end end
+end
+
+test("1.1.4: status: an item bigger than the whole mana, switched-off and battleground items", function()
+  local ns = M.load(nil, { bags = { [2455] = 3 } })
+  M.state.maxMana = 150; M.tick()
+  ok(statusOf(ns, 1):find(ns.L.stTooBig:format("Item2455", 3), 1, true), "too big: " .. statusOf(ns, 1))
+  M.state.maxMana = 1000; ns.RefreshOptions()
+  ok(statusOf(ns, 1):find("ff66ff66", 1, true), "fits: " .. statusOf(ns, 1))
+  ns.SetItemEnabled(2455, false); ns.RefreshOptions()
+  ok(statusOf(ns, 1):find(ns.L.stOff, 1, true), "switched off: " .. statusOf(ns, 1))
+  M.state.bags = { [17352] = 5 }; ns.RefreshOptions()
+  ok(statusOf(ns, 1):find(ns.L.stPvp, 1, true), "battlegrounds: " .. statusOf(ns, 1))
+  M.state.bags = {}; ns.RefreshOptions()
+  ok(statusOf(ns, 1):find(ns.L.stNone, 1, true), "nothing: " .. statusOf(ns, 1))
+end)
+
+test("1.1.4: \"Drink\" comes back a few seconds after one failed reading", function()
+  local ns = M.load({ drinkHint = true, fadeAlpha = 1 }, { bags = POT })
+  regenApis(10, 0)
+  M.state.time, M.state.manaPct = 100, 0.2; M.tick()
+  ok(bar(ns).drink.shown and bar(ns).drink.alpha == 1, "hint not shown")
+  M.state.powerFails = true; M.state.time = 101; M.tick()
+  ok(not bar(ns).drink.shown, "hint shown without a reading")
+  M.state.powerFails = false; M.state.time = 107; M.tick(); M.tick()
+  ok(bar(ns).drink.shown, "hint gone for good")
+  M.state.time, M.state.manaPct = nil, 1
+  noRegenApis()
+end)
+
+test("1.1.4: /fmf selftest: refuses without mana or while dead; every step has the bar, icons and texts on", function()
+  local ns = M.load({ showBar = false, onlyCombat = true, showSolo = false }, { bags = POT })
+  local function run() M.printed = {}; SlashCmdList.FULLMANAFOREVER("selftest"); return table.concat(M.printed, "\n") end
+  M.state.dead = true
+  local out = run()
+  ok(out:find(ns.L.selfNoMana, 1, true) and not out:find("Self-test done", 1, true), out)
+  M.state.dead = false; M.state.maxMana = 0
+  out = run()
+  ok(out:find(ns.L.selfNoMana, 1, true) and not out:find("Self-test done", 1, true), out)
+  M.state.maxMana = 1000
+  local b, seen = bar(ns), 0
+  local real = b.costDark.SetShown
+  b.costDark.SetShown = function(self, v) seen = seen + 1 return real(self, v) end
+  out = run()
+  ok(out:find("No errors", 1, true), out)
+  ok(seen > 50, "the bar was hidden in most steps: " .. seen)
+  eq(ns.db.showBar, false); eq(ns.db.onlyCombat, true); eq(ns.db.showSolo, false)
+end)
+
+test("1.1.4: /fmf selftest: the settings close; opened again, unlock or reset end it first", function()
+  local ns = M.load(nil, { bags = POT })
+  local realAfter, queue = C_Timer.After, nil
+  C_Timer.After = function(_, f) queue = f end
+  ns.ToggleOptions(true)
+  local win = M.upvalue(ns.RefreshOptions, "win")
+  for _, act in ipairs({ function() ns.ToggleOptions(true) end, function() SlashCmdList.FULLMANAFOREVER("reset size") end,
+    function() SlashCmdList.FULLMANAFOREVER("unlock"); ns.db.locked = true end }) do
+    SlashCmdList.FULLMANAFOREVER("selftest")
+    ok(ns.db.selftestBackup, "not running"); ok(not win:IsShown(), "settings still open")
+    act()
+    eq(ns.db.selftestBackup, nil, "still running")
+  end
+  -- an own profile made during the run holds no test values
+  SlashCmdList.FULLMANAFOREVER("selftest"); queue()
+  ns.Profiles.Use("own")
+  eq(ns.db.selftestBackup, nil, "the backup was copied")
+  eq(ns.db.onlyCombat, false, "a test value was copied")
+  C_Timer.After = realAfter
+end)
+
+test("1.1.4: /fmf reset with a word it does not know resets nothing", function()
+  local ns = M.load({ textPoints = { regen = { 5, 5 } } })
+  for _, w in ipairs({ "sizes", "profile", "help" }) do
+    M.printed = {}; SlashCmdList.FULLMANAFOREVER("reset " .. w)
+    ok(ns.db.textPoints.regen, "position reset by: " .. w)
+    ok(table.concat(M.printed, "\n"):find("/fmf", 1, true), "no help")
+  end
+  SlashCmdList.FULLMANAFOREVER("reset"); eq(ns.db.textPoints.regen, nil)
+end)
+
+test("1.1.4: the fade value fits its field in every language", function()
+  for _, loc in ipairs({ "enUS", "deDE", "ruRU", "esES", "frFR", "ptBR", "koKR", "zhCN", "zhTW" }) do
+    local ns = M.load(nil, { locale = loc })
+    local _, n = ns.L.cdShowOff:gsub("[%z\1-\127\194-\244][\128-\191]*", "")
+    ok(n <= 9, loc .. ": " .. ns.L.cdShowOff)
   end
 end)

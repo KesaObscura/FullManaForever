@@ -1,8 +1,7 @@
 local _, ns = ...
 
--- Each group is one icon slot. Groups with a shared cooldown (potions, runes, gems) can
--- stack several items in the slot: the strongest one that fits the missing mana is shown.
--- Other groups show the first item in this order that you carry (or have equipped and ready).
+-- Each group is one icon slot. Its items stack in the slot: the strongest ready one that fits
+-- the missing mana is shown.
 -- min/max = mana restored (threshold: deficit >= max, or >= average in "More per fight")
 -- pct    = share of the maximum mana instead of min/max (Forever items)
 -- hpCost = maximum health the item costs (runes); icon also needs enough HP
@@ -58,7 +57,6 @@ ns.GROUPS = {
   },
   {
     key = "herb", -- other consumables with mana; items have different cooldowns
-    preferReady = true,
     items = {
       { id = 11952, min = 394, max = 456 },   -- Night Dragon's Breath (394-456 mana + health)
       { id = 213564, min = 300, max = 300, class = "MAGE" }, -- Scroll of Minor Evocation (300 over 4 s, 8 min)
@@ -115,7 +113,7 @@ ns.SPELLS = {
   { key = "innerfocus", id = 14751,   class = "PRIEST",  cd = 180, thr = 0.75, talent = true, afterUse = true },
                                                   -- next spell free; its cooldown starts when the buff is used
   { key = "eureka",     id = 1259823, cd = 120, thr = 0.90, racial = true }, -- Gnome: 3 spells 10 % cheaper
-  { key = "lifetap",    id = 1454,    class = "WARLOCK", fit = true }, -- health to mana
+  { key = "lifetap",    id = 1454,    class = "WARLOCK", fit = true, minFit = 20 }, -- health to mana
   -- Undead priest (Forever): health into mana over 15 s, 10 min; like Life Tap, with the health check.
   -- A number under minFit in its text is not its mana (text unknown here): then no icon.
   { key = "darksacrifice", id = 1277324, class = "PRIEST", cd = 600, fit = true, racial = true, minFit = 100 },

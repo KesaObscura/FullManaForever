@@ -29,8 +29,10 @@ local buckets = {}            -- oldest first
 -- a new level or other gear: the next clean sample replaces the normal rate (until then the old one
 -- stays, so a drink or Spirit Tap running at the level-up is never taken as normal)
 local relearn = false
-local function Learn(total, base, now)
+local normalCasting -- the casting rate the game reported with the last clean sample
+local function Learn(total, base, now, casting)
   if relearn then wipe(buckets); relearn = false end
+  normalCasting = casting
   local k = math.floor(now / BUCKET)
   local last = buckets[#buckets]
   if last and last.k == k then
@@ -179,9 +181,10 @@ auraFrame:RegisterEvent("PLAYER_ENTERING_WORLD")
 auraFrame:RegisterEvent("PLAYER_REGEN_ENABLED")
 auraFrame:RegisterEvent("PLAYER_REGEN_DISABLED") -- the last look before a fight
 auraFrame:RegisterEvent("PLAYER_DEAD")           -- death takes the buffs
--- the drink and Spirit Tap found among the buffs (ns.DrinkLeft, learning the normal regen);
--- looked for again only after the buffs changed
-local drinkDirty, drinkExp, tapExp = true, nil, nil
+-- the drink and the short raises found among the buffs (ns.DrinkLeft, ns.RegenParts, learning the
+-- normal regen); looked for again only after the buffs changed
+local drinkDirty, drinkExp = true, nil
+local raised = {}             -- [spell ID of a short raise on the player] = its end time
 auraFrame:SetScript("OnEvent", function(_, event, unit)
   if event == "UNIT_AURA" and unit ~= "player" then return end
   drinkDirty = true
@@ -338,9 +341,11 @@ for _, id in ipairs({ 430, 431, 432, 833, 1133, 1135, 1137, 2639, 18140, 22734, 
 for id = 1249914, 1249925 do DRINK_IDS[id] = true end
 local DRINK_NAME_IDS = { 430, 1249914 }
 local drinkNames
-local SPIRIT_TAP = 15271      -- the buff of the priest talent: Spirit +100 % for 15 s
--- the end times of a drink and of Spirit Tap among the buffs (nil without one); false when the
--- buffs could not be read
+-- buffs that raise the regen for a while, the strongest first
+local EVOCATION, INNERVATE, SPIRIT_TAP, LEYLINE = 12051, 29166, 15271, 1259705
+local RAISES = { [EVOCATION] = true, [INNERVATE] = true, [SPIRIT_TAP] = true, [LEYLINE] = true }
+-- the end time of a drink among the buffs (nil without one), the other raises go into "raised";
+-- false when the buffs could not be read
 local function FindDrink(get, now)
   if (drinkNames == nil or next(drinkNames) == nil) and C_Spell and C_Spell.GetSpellName then
     drinkNames = {}
@@ -349,7 +354,8 @@ local function FindDrink(get, now)
       if ok and type(n) == "string" and not IsSecret(n) then drinkNames[n] = true end
     end
   end
-  local drink, tap
+  local drink
+  wipe(raised)
   for i = 1, 40 do
     local ok, a = pcall(get, "player", i, "HELPFUL")
     if not ok or IsSecret(a) then return false end
@@ -359,12 +365,12 @@ local function FindDrink(get, now)
     if type(exp) == "number" and exp > now then
       if not drink and (DRINK_IDS[id] or (drinkNames and type(name) == "string" and drinkNames[name])) then
         drink = exp
-      elseif id == SPIRIT_TAP then
-        tap = exp
+      elseif id and RAISES[id] then
+        raised[id] = exp
       end
     end
   end
-  return drink, tap
+  return drink
 end
 -- reads the buffs again if they changed (out of combat only); false when they are not known now
 local function ReadBuffs(now)
@@ -372,18 +378,22 @@ local function ReadBuffs(now)
   local get = C_UnitAuras and C_UnitAuras.GetAuraDataByIndex
   if not get then return false end
   if drinkDirty then
-    local exp, tap = FindDrink(get, now)
+    local exp = FindDrink(get, now)
     if exp == false then return false end -- not readable now: tried again next time
-    drinkExp, tapExp, drinkDirty = exp, tap, false
+    drinkExp, drinkDirty = exp, false
   end
   return true
 end
--- may the regen of now become the normal one? Not while a drink, Spirit Tap, own Evocation or
--- Read Leyline raise it for a short while
+-- may the regen of now become the normal one? Not while a drink, Spirit Tap, Innervate, own
+-- Evocation or Read Leyline raise it for a short while
 local function CleanSample(now)
   if now < boostUntil then return false end
   if ReadBuffs(now) then
-    if (drinkExp and drinkExp > now) or (tapExp and tapExp > now) then return false end
+    if drinkExp and drinkExp > now then return false end
+    for id, exp in pairs(raised) do
+      -- Read Leyline can last 15 minutes: then it is learned like any buff that is kept up
+      if id ~= LEYLINE and exp > now then return false end
+    end
   end
   return true
 end
@@ -393,9 +403,51 @@ function ns.DrinkLeft()
   local now = GetTime()
   if not ReadBuffs(now) then return nil end
   if not drinkExp or drinkExp <= now then return nil end
-  -- after the drink: the lowest regen the game reported lately, plus the mana buffs of now
+  return drinkExp - now
+end
+
+-- seconds the regen of now stays raised, out of combat (0: not raised, or no end known). Of
+-- several raises the strongest counts: once it is over, the rate is read anew anyway
+local function RaisedLeft(now)
+  if not ReadBuffs(now) then return math.max(boostUntil - now, 0) end
+  local exp = raised[EVOCATION] or raised[INNERVATE] or drinkExp or raised[SPIRIT_TAP] or raised[LEYLINE]
+  if not exp or exp <= now then exp = boostUntil end
+  return math.max(exp - now, 0)
+end
+
+-- the regen from now until the mana is full, as parts { rate, seconds } one after the other (the
+-- last one without an end): the five-second rule runs at the casting rate, a drink or another
+-- raise until it ends, then the normal rate. One reused table: r1, s1, r2, s2 ...; returns it and
+-- the number of parts. While the normal rate is not known, a raise counts as lasting.
+local parts, partN = {}, 0
+local function AddPart(rate, secs)
+  partN = partN + 1
+  parts[2 * partN - 1], parts[2 * partN] = rate, secs
+end
+function ns.RegenParts(base, casting)
+  local now = GetTime()
+  local rule, up = ns.FsrLeft(), 0
+  casting = math.max(casting or 0, 0)
   local normal = NormalBase()
-  return drinkExp - now, normal and normal + ns.BuffRegen() or nil
+  if normal and not (InCombatLockdown and InCombatLockdown()) then
+    normal = normal + ns.BuffRegen()
+    if normal > 0 and normal < base then up = RaisedLeft(now) end
+  end
+  partN = 0
+  if up <= 0 then
+    if rule > 0 then AddPart(casting, rule) end
+    AddPart(base, nil)
+  else
+    if rule > 0 then AddPart(casting, math.min(rule, up)) end
+    if up > rule then
+      AddPart(base, up - rule)
+    elseif rule > up then
+      -- the raise ends first: the rest of the rule at the casting rate known from before it
+      AddPart(math.min(casting, normalCasting and normalCasting + ns.BuffRegen() or casting), rule - up)
+    end
+    AddPart(normal, nil)
+  end
+  return parts, partN
 end
 
 -- base and casting rate as plain numbers (Blessing of Wisdom and Mana Spring included), nil while they are
@@ -421,6 +473,21 @@ function ns.CombatRates()
   if normal and normal > 0 and normal < base then base = normal end
   local extra = ns.BuffRegen()
   return base + extra, (lastCasting or 0) + extra
+end
+
+-- learns the normal regen from the rate of now (out of combat, outside the rule, nothing raising
+-- or lowering it)
+local function Sample(base, casting, extra, low)
+  if low or IsSecret(base) or type(base) ~= "number" or base <= 0 or ns.FsrLeft() > 0 then return end
+  local now = GetTime()
+  if IsSecret(casting) or type(casting) ~= "number" then casting = nil end
+  if CleanSample(now) then Learn(base + extra, base, now, casting) end
+end
+-- the same without a text to show (hidden out of combat): the estimate in a fight needs the rates
+-- from before it
+function ns.RegenSample()
+  if not ns.RegenRates() then return end
+  Sample(lastBase, lastCasting, ns.BuffRegen(), Lowered())
 end
 
 local patUnit, patPlain, patPlus
@@ -455,8 +522,7 @@ function ns.RegenText()
   local low = Lowered()
   if not inRule and not IsSecret(base) and type(base) == "number" and base > 0 then
     local total = base + extra
-    local now = GetTime()
-    if not low and CleanSample(now) then Learn(total, base, now) end
+    Sample(base, casting, extra, low)
     local normal = Normal()
     boosted = boosted or (normal ~= nil and total > normal * BOOST_RATIO + 0.05)
   end

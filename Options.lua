@@ -1175,7 +1175,7 @@ Build = function()
   -- greyed: with "Nothing" out of combat the bar is hidden there, "In combat too" still fades it
   local fade = Stepper(col, PAD + 4, L.optFade, function() return db.fadeAlpha or 1 end,
     function(v) db.fadeAlpha = v end, { step = 0.1, lo = 0, hi = 1, tip = L.tipFade, scale = 100,
-      fmt = function(v) return v >= 1 and L.fadeOff or ("%d%%"):format(math.floor(v * 100 + 0.5)) end })
+      fmt = function(v) return v >= 1 and L.cdShowOff or ("%d%%"):format(math.floor(v * 100 + 0.5)) end })
   c.Row(fade.label, PAD + 4, 30)
   -- one list instead of "Only at full mana" + "Also in combat" (0.9.5; keys fadeFull +
   -- fadeCombat stay)
@@ -1402,11 +1402,16 @@ local function StatusText(i, group)
     -- in the bags, but above your level: say so instead of "none in bags" (0.9.1)
     local need = not group.equipped and ns.BlockedLevel and ns.BlockedLevel(i)
     if need then return "|cff888888" .. L.libLevel:format(need) .. "|r" end
+    -- carried, but switched off or only for battlegrounds
+    local why = ns.CarriedAside(i)
+    if why then return "|cff888888" .. (why == "off" and L.stOff or L.stPvp) .. "|r" end
     return "|cff888888" .. (group.equipped and L.stNoneGear or L.stNone) .. "|r"
   end
   if not ready then
     return "|cffffaa33" .. L.stCooldown:format(ItemName(item.id), n, math.ceil(left)) .. "|r"
   end
+  -- more than the whole mana: it never fits
+  if thr and thr <= 0 then return "|cff888888" .. L.stTooBig:format(ItemName(item.id), n) .. "|r" end
   local text = "|cff66ff66" .. L.stReady:format(ItemName(item.id), n, math.floor(math.max(thr or 0, 0) * 100))
   if hpThr then
     if hpThr >= 1 then
@@ -1491,7 +1496,12 @@ function ns.OptionsLockChanged()
   ns.RefreshOptions()
 end
 
+function ns.HideOptions()
+  if win then win:Hide() end
+end
+
 function ns.ToggleOptions(forceShow)
+  if ns.SelfTest then ns.SelfTest("stop") end -- it would put back what is changed here
   if ns.EndTag then ns.EndTag() end -- the settings opened: the first-day note has done its job
   if not win then Build() end
   if forceShow or not win:IsShown() then
@@ -1795,6 +1805,7 @@ end
 -- every version has its news (/fmf news shows them); popup = the window opens on its own after
 -- the update (only releases we call important)
 ns.NEWS = {
+  ["1.1.4"] = { "news114a" },
   ["1.1.3"] = { "news113a" },
   ["1.1.2"] = { "news112a" },
   ["1.1.1"] = { "news111a" },
