@@ -10,8 +10,8 @@
 - A rune that can never light up with your maximum health no longer keeps an empty place and a marker
 - The status lines in the settings now say when an item gives more than your full mana, is switched off or works only in battlegrounds
 - *Fade the bar to*: the word for "off" no longer covers the arrows (German, French, Portuguese)
-- Life Tap and Dark Sacrifice: amounts of 1,000 and more are read right
-- *"Drink" between fights* no longer stays away until `/reload` after a hiccup
+- Life Tap and Dark Sacrifice also light up at the right time when they give 1,000 mana or more
+- *"Drink" between fights* no longer stays away until `/reload` after an error
 - `/fmf selftest` needs a living character with mana and tests every setting with the bar, icons and texts on; opening the settings ends it
 - `/fmf reset` with a word it does not know shows the help and resets nothing
 - Characters keep their own settings if the game's realm name changes from empty to a name
