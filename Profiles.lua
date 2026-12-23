@@ -107,6 +107,27 @@ local function AdoptKnownRealm(r, unknownKey, full)
   return found
 end
 
+-- the other way round: the game tells the realm again and this character is only known under the
+-- unknown one: its record and own profile move to the key with the realm. Returns the key to use.
+local function LeaveUnknownRealm(r, key, full)
+  local unknownKey = full .. "-?"
+  local rec = r.chars[unknownKey]
+  if not rec or r.chars[key] then return key end
+  local okC, _, myClass = pcall(UnitClass, "player")
+  if not okC or type(myClass) ~= "string" or IsSecret(myClass) then
+    -- the class is not known now: the record stays in use as it is, it moves at a later login
+    return unknownKey
+  end
+  if rec.class and rec.class ~= myClass then return key end -- another character of that name
+  r.chars[key], r.chars[unknownKey] = rec, nil
+  if r.profiles[unknownKey] then
+    if r.profiles[key] then r.profiles[key .. "+old"] = r.profiles[key] end
+    r.profiles[key], r.profiles[unknownKey] = r.profiles[unknownKey], nil
+  end
+  if rec.profile == unknownKey then rec.profile = key end
+  return key
+end
+
 function P.Init(r)
   root = r
   P.Migrate(r)
@@ -115,6 +136,10 @@ function P.Init(r)
   local adopted = me and realm == "?" and AdoptKnownRealm(r, me, full)
   if adopted then
     me, realm, oldKey = adopted, r.chars[adopted].realm or adopted:match("%-([^%-]*)$"), adopted
+  end
+  if me and realm ~= "?" and not adopted then
+    me = LeaveUnknownRealm(r, me, full)
+    if me == full .. "-?" then realm, oldKey = "?", me end
   end
   if me then
     -- 0.8.6: keys get the surname; the character's record and own profile move along

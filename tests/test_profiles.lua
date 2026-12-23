@@ -460,3 +460,43 @@ test("1.1.0: an empty realm name: a known character keeps its record and own pro
   eq(ns.Profiles.Me(), "Nova Lark-?", "picked one of two")
   ok(saved.chars["Nova Lark-A"] and saved.chars["Nova Lark-B"])
 end)
+
+test("1.1.4: the realm name comes back: the record and own profile of the unknown realm move along", function()
+  local function save()
+    return { dbVersion = 10,
+      profiles = { Shared = { iconSize = 48 }, ["Alda Brook-?"] = { iconSize = 77 } },
+      chars = { ["Alda Brook-?"] = { profile = "Alda Brook-?", name = "Alda Brook", realm = "?", class = "MAGE", level = 9 } } }
+  end
+  local saved = save()
+  local ns = M.load(saved, { name = "Alda", surname = "Brook", realm = "Thunder", class = "MAGE", level = 11 })
+  eq(ns.Profiles.Me(), "Alda Brook-Thunder"); eq(ns.Profiles.IsOwn(), true, "own profile out of use")
+  eq(ns.db.iconSize, 77); eq(ns.Profiles.MyRealm(), "Thunder")
+  eq(saved.chars["Alda Brook-?"], nil); eq(saved.profiles["Alda Brook-?"], nil)
+  eq(#ns.Profiles.Others(), 0, "listed as another character")
+  -- and back again
+  ns = M.load(saved, { name = "Alda", surname = "Brook", realm = "", class = "MAGE" })
+  eq(ns.db.iconSize, 77); eq(ns.Profiles.Me(), "Alda Brook-Thunder")
+  -- another class with that name leaves it alone
+  saved = save()
+  ns = M.load(saved, { name = "Alda", surname = "Brook", realm = "Thunder", class = "WARRIOR" })
+  eq(ns.db.iconSize, 48); eq(saved.profiles["Alda Brook-?"].iconSize, 77)
+  -- a character already known on this realm keeps its own record
+  saved = save()
+  saved.chars["Alda Brook-Thunder"] = { profile = "Shared", name = "Alda Brook", realm = "Thunder", class = "MAGE" }
+  ns = M.load(saved, { name = "Alda", surname = "Brook", realm = "Thunder", class = "MAGE" })
+  eq(ns.Profiles.IsOwn(), false); ok(saved.chars["Alda Brook-?"])
+  -- the class not known yet at the login: the settings are in use, nothing is made anew
+  saved = save()
+  local ns2 = {}
+  M.reset({ name = "Alda", surname = "Brook", realm = "Thunder", class = "MAGE" })
+  _G.UnitClass = function() return nil end
+  for line in io.lines(M.ROOT .. "FullManaForever.toc") do
+    if line:match("%.lua%s*$") then assert(loadfile(M.ROOT .. line:gsub("%s+$", "")))("FullManaForever", ns2) end
+  end
+  _G.FullManaForeverDB = saved
+  M.Fire("ADDON_LOADED", "FullManaForever"); M.Fire("PLAYER_LOGIN")
+  eq(ns2.db.iconSize, 77); eq(saved.chars["Alda Brook-Thunder"], nil, "an empty record")
+  eq(saved.chars["Alda Brook-?"].realm, "?")
+  ns = M.load(saved, { name = "Alda", surname = "Brook", realm = "Thunder", class = "MAGE" })
+  eq(ns.db.iconSize, 77); eq(ns.Profiles.Me(), "Alda Brook-Thunder")
+end)
