@@ -30,7 +30,7 @@ CLIPS = {
                    (116, "And your own mana spells")],
                   [(670, 0, 1010, 165, (45, 999)), (510, 0, 670, 165, (116, 999)), (0, 170, 1010, 218), (1010, 175, 1100, 210), (1135, 175, 1300, 210),
                    (395, 212, 640, 245),
-                   (235, 280, 795, 360, (21, 49), (60, 89), (91, 120))]),
+                   (235, 280, 795, 360, (21, 51), (60, 89), (91, 120))]),
     "see-it-coming": ("see-it-coming-mana-potion", "see-it-coming-mana-potion.gif", 0, (0, 0, 425, 133), 5, 108, 1.0,
                       "See it coming", "Grey with a countdown, then it lights up.",
                       [(5, "Potion still on cooldown"), (15, "Ready in a few seconds"), (64, "Ready")],
