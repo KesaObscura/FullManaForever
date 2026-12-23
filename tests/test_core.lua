@@ -4629,6 +4629,7 @@ end)
 test("1.1.4: a rune that can never light up does not stand in the way of an item that can", function()
   -- need exactly 100 %: 2375 of 2500 plus the 5 % reserve
   local ns = M.load({ pickMode = "strongest", runeMargin = 0 }, { bags = { [13443] = 1, [20520] = 1 } })
+  ns.db.runeMargin = 0
   ns.AddCustom(20520, 1800, "potion")
   M.state.maxMana, M.state.maxHP, M.state.manaPct = 5000, 2500, 0.1; M.tick()
   local vis, l = slotVisible(ns, 1)

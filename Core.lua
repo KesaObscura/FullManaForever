@@ -914,11 +914,12 @@ local function CreateLayer(parent)
   return l
 end
 
+-- [item or spell] = true: was shown counting down (MarkSoon); it may change its layer or button
+ns.soonShown = {}
 local function CreateButton(layers)
   local b = {}
   b.outer = CreateFrame("Frame", nil, anchor)   -- gate 1: ready (Show/Hide)
   b.layers = {}
-  local soon = {} -- [item] = true: was shown counting down (MarkSoon); an item may change its layer
   for k = 1, layers do
     -- gate 2: enough health for this item. The stronger item (first) lies on top: it covers a weaker
     -- one that stays lit under it in case the health does not allow the stronger one
@@ -927,7 +928,7 @@ local function CreateButton(layers)
     gate:SetFrameLevel((b.outer:GetFrameLevel() or 1) + 1 + 2 * (layers - k)) -- 2: the sweep of an icon
     b.layers[k] = CreateLayer(gate) -- gate 3: mana band per item
     b.layers[k].gate = gate
-    b.layers[k].soon = soon
+    b.layers[k].soon = ns.soonShown
   end
   b.outer:Hide()
   return b
