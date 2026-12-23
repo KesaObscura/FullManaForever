@@ -4526,6 +4526,66 @@ test("1.1.4: 'Strongest only' takes the item with the most mana that is ready, t
   M.state.instance, M.state.time = "none", nil
 end)
 
+test("1.1.4: equal amounts: the free item goes before the one that costs health", function()
+  local ns = M.load(nil, { bags = { [13443] = 1, [20520] = 1 } })
+  ns.AddCustom(20520, 1500, "potion")
+  M.state.maxMana, M.state.maxHP, M.state.manaPct, M.state.healthPct = 5000, 5000, 0.3, 0.2
+  for _, mode in ipairs({ "fit", "strongest" }) do
+    ns.db.pickMode = mode; M.state.time = (M.state.time or 100) + 1; M.tick()
+    local vis, l = slotVisible(ns, 1)
+    eq(vis and l.itemID, 13443, mode)
+  end
+  M.state.time, M.state.healthPct = nil, 1
+end)
+
+test("1.1.4: two items nearly ready: one grey icon at a time, each flashes once when it is ready", function()
+  local ns = M.load(nil, { bags = { [275688] = 1, [11952] = 1 } })
+  local herb
+  for i, g in ipairs(ns.GROUPS) do if g.key == "herb" then herb = i end end
+  local b, flashes = buttons(ns)[herb], {}
+  for _, l in ipairs(b.layers) do
+    l.flashAG.Play = function() flashes[#flashes + 1] = l.itemID end
+  end
+  M.state.maxMana, M.state.maxHP, M.state.manaPct, M.state.time = 5000, 4000, 0.1, 1000
+  M.state.cooldowns = { [275688] = { 884, 120 }, [11952] = { 882, 120 } } -- 4 s and 2 s left
+  M.tick()
+  local vis, l = slotVisible(ns, herb) -- an error when two are lit
+  eq(vis and l.itemID, 275688)
+  M.state.time = 1003; M.tick()
+  vis, l = slotVisible(ns, herb)
+  eq(vis and l.itemID, 11952); eq(table.concat(flashes, " "), "11952")
+  M.state.time = 1005; M.tick(); M.tick()
+  eq(table.concat(flashes, " "), "11952 275688")
+  M.state.time, M.state.cooldowns = nil, {}
+end)
+
+test("1.1.4: 'Strongest only' with nothing ready: the one that is nearly ready counts down", function()
+  local ns = M.load({ pickMode = "strongest" })
+  C_Item.IsEquippedItem = function(id) return id == 18371 or id == 11819 end
+  local gear
+  for i, g in ipairs(ns.GROUPS) do if g.key == "gear" then gear = i end end
+  M.state.maxMana, M.state.manaPct, M.state.time = 5000, 0.1, 1000
+  M.state.cooldowns = { [18371] = { 940, 120 }, [11819] = { 884, 120 } }; M.tick()
+  local vis, l = slotVisible(ns, gear)
+  eq(vis and l.itemID, 11819)
+  M.state.time, M.state.cooldowns = nil, {}
+end)
+
+test("1.1.4: a rune that can never light up does not stand in the way of an item that can", function()
+  -- need exactly 100 %: 2375 of 2500 plus the 5 % reserve
+  local ns = M.load({ pickMode = "strongest", runeMargin = 0 }, { bags = { [13443] = 1, [20520] = 1 } })
+  ns.AddCustom(20520, 1800, "potion")
+  M.state.maxMana, M.state.maxHP, M.state.manaPct = 5000, 2500, 0.1; M.tick()
+  local vis, l = slotVisible(ns, 1)
+  eq(vis and l.itemID, 13443)
+  ok(ns.NeverLights({ hpCost = 2500 }), "exactly the whole health")
+end)
+
+test("1.1.4: the first-day note does not ask for a potion that is carried but switched off", function()
+  local ns = M.load(nil, { bags = { [12190] = 5 }, level = 10, minLevel = { [12190] = 35 } })
+  eq(ns.CarriedAside(1), "off"); eq(ns.CarriedAside(2), nil)
+end)
+
 -- the status line of a group in the settings
 local function statusOf(ns, i)
   local rows = M.upvalue(ns.RefreshOptions, "groupRows")

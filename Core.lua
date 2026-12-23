@@ -471,10 +471,19 @@ local function CanBand(group)
   return not group.spells
 end
 
--- strongest first; equal restore: never the sleep potion, then list order (own items first)
+-- how much health an item asks for, to compare two of the same amount: none first, unknown last
+function ns.HpNeed(it)
+  local t = HpThreshold(it, UnitHealthMax("player"))
+  return t or (t == false and math.huge or 0)
+end
+
+-- strongest first; equal restore: never the sleep potion, then the one that asks for less health,
+-- then list order (own items first)
 local function ByRestore(a, b)
   if a.r ~= b.r then return a.r > b.r end
   if (a.it.sleep and true) ~= (b.it.sleep and true) then return not a.it.sleep end
+  local ha, hb = ns.HpNeed(a.it), ns.HpNeed(b.it)
+  if ha ~= hb then return ha < hb end
   return a.idx < b.idx
 end
 
@@ -501,17 +510,19 @@ function ns.NeverLights(it)
 end
 
 -- the item of a group when only one counts ("Strongest only", preview, status): ready before
--- cooling, never the sleep potion while there is another, one that can light up at all, then
--- the most mana; equal: list order (own items first)
+-- nearly ready before cooling, never the sleep potion while there is another, one that can light up at all, then
+-- the most mana; equal: the one that asks for less health, then list order (own items first)
 OwnedItem = function(i)
   local group, bg = ns.GROUPS[i], InBattleground()
   local best, bestN, bestRank, bestR
   for _, it in ipairs(lists[i]) do
     local n = ns.Carried(it, group.equipped, bg)
     if n then
-      local rank = (ns.NeverLights(it) and 0 or 4) + (CooldownState(it.id) and 2 or 0) + (it.sleep and 0 or 1)
+      local soon, left = Soon(it.id)
+      local rank = (ns.NeverLights(it) and 0 or 8) + (soon and (left <= 0 and 4 or 2) or 0) + (it.sleep and 0 or 1)
       local r = Restore(it)
-      if not best or rank > bestRank or (rank == bestRank and r > bestR) then
+      if not best or rank > bestRank or (rank == bestRank and (r > bestR
+        or (r == bestR and ns.HpNeed(it) < ns.HpNeed(best)))) then
         best, bestN, bestRank, bestR = it, n, rank, r
       end
     end
@@ -588,9 +599,11 @@ end
 function ns.CarriedAside(i)
   local equipped, why = ns.GROUPS[i].equipped, nil
   for _, it in ipairs(ns.FullList(i)) do
-    if ns.Carried(it, equipped, true) then
-      if ns.IsItemEnabled(it) then return "pvp" end
-      why = "off"
+    if ns.IsItemEnabled(it) then
+      if ns.Carried(it, equipped, true) then return "pvp" end
+    else
+      local n = equipped and (IsEquipped(it.id) and 1 or 0) or C_Item.GetItemCount(it.id)
+      if not IsSecret(n) and n and n > 0 then why = "off" end
     end
   end
   return why
@@ -905,14 +918,16 @@ local function CreateButton(layers)
   local b = {}
   b.outer = CreateFrame("Frame", nil, anchor)   -- gate 1: ready (Show/Hide)
   b.layers = {}
+  local soon = {} -- [item] = true: was shown counting down (MarkSoon); an item may change its layer
   for k = 1, layers do
     -- gate 2: enough health for this item. The stronger item (first) lies on top: it covers a weaker
     -- one that stays lit under it in case the health does not allow the stronger one
     local gate = CreateFrame("Frame", nil, b.outer)
     gate:SetAllPoints()
-    gate:SetFrameLevel((b.outer:GetFrameLevel() or 1) + 1 + math.max(0, 4 - k))
+    gate:SetFrameLevel((b.outer:GetFrameLevel() or 1) + 1 + 2 * (layers - k)) -- 2: the sweep of an icon
     b.layers[k] = CreateLayer(gate) -- gate 3: mana band per item
     b.layers[k].gate = gate
+    b.layers[k].soon = soon
   end
   b.outer:Hide()
   return b
@@ -1446,7 +1461,7 @@ local function ApplyStrata()
   anchor:SetFrameStrata(strata)
   if not bar then return end
   bar:SetFrameStrata(strata)
-  local level = (bar.top:GetFrameLevel() or 1) + 5
+  local level = (bar.top:GetFrameLevel() or 1) + 14
   for _, field in pairs(TEXT_KEYS) do
     bar[field]:SetFrameStrata(strata)
     bar[field]:SetFrameLevel(level)
@@ -2126,8 +2141,8 @@ local SOON_ALPHA = 0.6
 local function MarkSoon(l, soon, hold)
   l.icon:SetAlpha(soon and SOON_ALPHA or 1)
   -- a held potion is not "ready to drink": no flash (0.9.2)
-  if l.wasSoon and not soon and not hold and l.soonID == l.itemID and l.flashAG then l.flashAG:Play() end
-  l.wasSoon, l.soonID = soon, l.itemID
+  if l.soon[l.itemID] and not soon and not hold and l.flashAG then l.flashAG:Play() end
+  l.soon[l.itemID] = soon or nil
 end
 
 local function HideLayers(b, from)
@@ -2315,11 +2330,12 @@ local function UpdateButton(i, b, maxMana, maxHP)
     SetGlow(l, not hold and not cooling)
     if cooling then CountdownAt(l, OwnCooldown(c.it.id)) else ApplySweep(l, c.it.id) end
     -- strongest first: band (threshold of the stronger item, own threshold]. A stronger item that
-    -- costs health does not end the band of one that needs less: too little health hides it
+    -- costs health does not end the band of one that needs less: too little health hides it. Grey
+    -- ones (nearly ready) never lie over each other
     local t, lo = HpThreshold(c.it, maxHP), nil
     for j = k - 1, 1, -1 do
       local tj = HpThreshold(cands[j].it, maxHP)
-      if tj == nil or tj == t then lo = Threshold(cands[j].it, maxMana) break end
+      if tj == nil or tj == t or cooling then lo = Threshold(cands[j].it, maxMana) break end
     end
     ApplyBand(l, lo, Threshold(c.it, maxMana))
     l:Show()
