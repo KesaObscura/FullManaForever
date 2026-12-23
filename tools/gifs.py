@@ -20,29 +20,34 @@ REST, CALM = 10, 8
 
 # file, clip, start in s, crop (x, y, w, h), first and last picture, seconds the last one stays,
 # title, line below, captions [(from picture, text)],
-# areas of the crop where the addon and the cast bar are (x0, y0, x1, y1)
+# areas of the crop where the addon and the cast bar are: (x0, y0, x1, y1), then from which picture
+# up to before which one something is drawn there (nothing given: always)
 CLIPS = {
     "one-fight": ("full-mana-forever-one-fight", "one-fight.mp4", 2.4, (360, 250, 1300, 380), 7, 133, 1.0,
                   "Never waste a mana potion", "It lights up when it fits your missing mana.",
                   [(7, "Five-second rule: it counts down after a spell"), (21, "Casting: the darker part is the cost"),
                    (45, "Slightly down: a small potion fits"), (85, "Lower: a strong one fits"),
                    (116, "And your own mana spells")],
-                  [(510, 0, 1010, 165), (0, 170, 1010, 218), (1010, 175, 1100, 210), (1135, 175, 1300, 210),
-                   (395, 212, 640, 245), (235, 280, 795, 360)]),
+                  [(670, 0, 1010, 165, (45, 999)), (510, 0, 670, 165, (116, 999)), (0, 170, 1010, 218), (1010, 175, 1100, 210), (1135, 175, 1300, 210),
+                   (395, 212, 640, 245),
+                   (235, 280, 795, 360, (21, 49), (60, 89), (91, 120))]),
     "see-it-coming": ("see-it-coming-mana-potion", "see-it-coming-mana-potion.gif", 0, (0, 0, 425, 133), 5, 108, 1.0,
                       "See it coming", "Grey with a countdown, then it lights up.",
                       [(5, "Potion still on cooldown"), (15, "Ready in a few seconds"), (64, "Ready")],
-                      [(222, 0, 296, 70), (10, 68, 296, 94), (296, 72, 332, 90), (346, 72, 412, 90), (108, 92, 210, 104)]),
+                      [(224, 2, 294, 70, (15, 999)), (28, 68, 294, 92), (294, 72, 332, 90), (348, 72, 411, 90),
+                       (112, 92, 208, 104)]),
     "five-second-rule": ("five-second-rule-live-regen", "five-second-rule-live-regen.gif", 0, (0, 0, 425, 133), 0, 99, 1.0,
                          "Five-second rule at a glance", "Gold strip and seconds after every spell, then your regen runs again.",
                          [(0, "Before the spell"), (15, "Right after a spell: lower regen"),
                           (64, "5 s later: your regen runs again"), (77, "Next spell: it starts over")],
-                         [(222, 0, 296, 70), (10, 68, 296, 94), (296, 72, 332, 90), (346, 72, 412, 90), (108, 92, 210, 104)]),
+                         [(224, 2, 294, 70, (15, 999)), (12, 72, 28, 92, (15, 64), (77, 999)), (28, 68, 294, 92),
+                          (294, 72, 332, 90), (348, 72, 411, 90), (112, 92, 208, 104)]),
     "cast-cost": ("see-what-your-cast-costs", "see-what-your-cast-costs.gif", 0, (0, 0, 468, 133), 13, 99, 0.8,
                   "See what your cast costs", "The darker end of the bar is what this spell takes.",
                   [(13, "First cast"), (39, "Second cast"),
                    (63, "Third cast"), (93, "Fourth cast")],
-                  [(286, 0, 426, 70), (10, 68, 426, 94), (426, 72, 464, 90), (174, 92, 280, 104),
+                  [(286, 0, 356, 70, (93, 999)), (356, 0, 426, 70, (40, 56), (63, 999)), (12, 72, 28, 92, (39, 999)),
+                   (28, 68, 426, 94), (426, 72, 464, 90), (174, 92, 280, 104),
                    (110, 116, 340, 133)]),
 }
 
@@ -74,19 +79,22 @@ def make(key):
                            "%dx%d" % (W, H), "-r", str(FPS), "-i", "-", "-vf", vf, "-loop", "0", path],
                           stdin=subprocess.PIPE)
     scenes, kept = {}, None
-    live = np.zeros((crop[3], crop[2]), bool)
-    for x0, y0, x1, y1 in areas:
-        live[y0:y1, x0:x1] = True
+    shown = None
     for n, pic in enumerate(pics, first):
         pic = pic.astype(np.int16)
+        now = [a[:4] for a in areas if len(a) == 4 or any(at <= n < end for at, end in a[4:])]
+        live = np.zeros(pic.shape[:2], bool)
+        for x0, y0, x1, y1 in now:
+            live[y0:y1, x0:x1] = True
         if kept is None:
             kept = pic.copy()
         else:
             diff = np.abs(pic - kept).max(axis=2)
             moved = live & (diff > CALM)
-            if (n - first) % REST == 0:
-                moved |= ~live
+            if (n - first) % REST == 0 or n == last or now != shown:
+                moved[:] = True
             kept[moved] = pic[moved]
+        shown = now
         text = [t for at, t in captions if at <= n][-1]
         im = Image.fromarray(kept.astype(np.uint8)).resize((pw, ph), Image.LANCZOS)
         if text not in scenes:
