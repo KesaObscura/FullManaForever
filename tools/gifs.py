@@ -29,7 +29,7 @@ CLIPS = {
                    (45, "Slightly down: a small potion fits"), (85, "Lower: a strong one fits"),
                    (116, "And your own mana spells")],
                   [(670, 0, 1010, 165, (45, 999)), (510, 0, 670, 165, (116, 999)), (0, 170, 1010, 218), (1010, 175, 1100, 210), (1135, 175, 1300, 210),
-                   (395, 212, 640, 245),
+                   (395, 212, 640, 252),
                    (235, 280, 795, 360, (21, 51), (60, 89), (91, 120))]),
     "see-it-coming": ("see-it-coming-mana-potion", "see-it-coming-mana-potion.gif", 0, (0, 0, 425, 133), 5, 108, 1.0,
                       "See it coming", "Grey with a countdown, then it lights up.",
@@ -50,6 +50,9 @@ CLIPS = {
                    (28, 68, 426, 94), (426, 72, 464, 90), (174, 92, 280, 104),
                    (110, 116, 340, 133)]),
 }
+
+# where the icons and the cast bar are in the finished picture (x0, y0, x1, y1): their colours come first
+COLOURS = {"one-fight": (200, 138, 730, 380)}
 
 
 def pictures(clip, start, crop):
@@ -73,12 +76,7 @@ def make(key):
     g.footer(base, 48)
     os.makedirs(g.BASE + "out", exist_ok=True)
     path = g.BASE + "out/" + out + ".gif"
-    vf = ("tpad=stop_mode=clone:stop_duration=%s,split[a][b];[a]palettegen=stats_mode=full[p];"
-          "[b][p]paletteuse=dither=none:diff_mode=rectangle" % hold)
-    ff = subprocess.Popen(["ffmpeg", "-v", "error", "-y", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s",
-                           "%dx%d" % (W, H), "-r", str(FPS), "-i", "-", "-vf", vf, "-loop", "0", path],
-                          stdin=subprocess.PIPE)
-    scenes, kept = {}, None
+    scenes, kept, done = {}, None, []
     shown = None
     for n, pic in enumerate(pics, first):
         pic = pic.astype(np.int16)
@@ -106,10 +104,26 @@ def make(key):
         mask = Image.new("L", im.size, 0)
         ImageDraw.Draw(mask).rounded_rectangle((0, 0, pw - 1, ph - 1), 14, fill=255)
         bg.paste(im, (x, y), mask)
-        ff.stdin.write(bg.tobytes())
-    ff.stdin.close()
-    if ff.wait():
-        sys.exit("ffmpeg failed: " + key)
+        done.append(bg)
+    done += [done[-1]] * round(hold * FPS)
+    sheet = done[::6]
+    if key in COLOURS:
+        for im in done[::6]:
+            part, tiles = im.crop(COLOURS[key]), Image.new("RGB", (W, H))
+            for i in range(0, W, part.width):
+                for j in range(0, H, part.height):
+                    tiles.paste(part, (i, j))
+            sheet += [tiles] * 3
+    else:
+        sheet = done
+    pal = g.BASE + "out/" + out + "-palette.png"
+    raw = ["ffmpeg", "-v", "error", "-y", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", "%dx%d" % (W, H),
+           "-r", str(FPS), "-i", "-"]
+    subprocess.run(raw + ["-vf", "palettegen=stats_mode=full", pal], check=True,
+                   input=b"".join(im.tobytes() for im in sheet))
+    subprocess.run(raw + ["-i", pal, "-lavfi", "paletteuse=dither=none:diff_mode=rectangle", "-loop", "0", path],
+                   check=True, input=b"".join(im.tobytes() for im in done))
+    os.remove(pal)
     print(path, os.path.getsize(path))
 
 
