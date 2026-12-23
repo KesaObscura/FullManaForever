@@ -537,7 +537,7 @@ end
 function ns.IntroCommand()
   ns.acct.intro = ns.IntroFresh()
   ns.Print("introduction reset: the note under the bar shows " .. (ns.TagFits() and "now"
-    or "once it can (alive, character with mana, bar visible, default layout, frame locked, no fight, no instance)")
+    or "once it can (alive, character with mana, bar visible, no fading, default layout, frame locked, no fight, no instance)")
     .. ", the chat line about 10 s after the next /reload or login")
 end
 

@@ -2,8 +2,8 @@
 
 **Full Mana Forever 1.1.3**
 
-- For new players: at first, a short note under the mana bar says what it is. It goes away when you open the settings, after 10 minutes or after a few fights.
-- The welcome line after installing now comes a few seconds after login and names spells too.
+- For new players: at first, a short note under the mana bar says what it is. It goes away when you open the settings, after 10 minutes or after a few fights
+- The welcome line after installing now comes a few seconds after login and names spells too
 - Fixed: a frame unlocked during a fight showed every icon lit until the next one. Now it locks itself, also when you switch to a profile with an unlocked frame
 - Fixed: a text you were dragging when a fight started stuck to the mouse
 - Fixed: the command help in the chat lost some letters
