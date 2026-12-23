@@ -4,7 +4,7 @@
 
 - *Time to full mana* now counts that Spirit Tap, Evocation, Innervate and Read Leyline end, and a drink during the five-second rule. Before, it showed too few seconds
 - *Time to full mana* with *In combat too* now also works when everything is hidden out of combat
-- Two mana trinkets, or two items under *Other items*: the strongest one that is ready and fits your missing mana lights up. Before, a big one could hide a smaller one that already fit
+- Two mana trinkets, or two items under *Other consumables*: the strongest one that is ready and fits your missing mana lights up. Before, a big one could hide a smaller one that already fit
 - *Strongest only* now picks the item with the most mana that is ready. Sleep potions come last
 - Up to six kinds of mana potions share the icon (was four)
 - A rune that can never light up with your maximum health no longer keeps an empty place and a marker
