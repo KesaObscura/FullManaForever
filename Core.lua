@@ -2500,15 +2500,17 @@ local function UpdateFullTimer(visible)
   end
   -- the curve's points (x = share of max mana, y = seconds), from full mana (x = 1) down: each part
   -- of the regen (Regen.lua) adds one. Built again only when a part changed: rates count to
-  -- 0.01, seconds in half-second steps (the text shows whole seconds)
+  -- 0.01, seconds in half-second steps (the text shows whole seconds), while a raise runs in
+  -- tenths: its high rate makes half a second worth several
   local parts, n = ns.RegenParts(base, casting)
   local scale = Scale()
   local tk = timerKey or {}
   timerKey = tk
   local same = tk.n == n and tk.max == max and tk.scale == scale
+  local steps = parts[2 * n - 1] < base and 10 or 2
   for i = 1, 2 * n do
     local v = parts[i]
-    v = v and math.floor(v * (i % 2 == 1 and 100 or 2) + 0.5) or false
+    v = v and math.floor(v * (i % 2 == 1 and 100 or steps) + 0.5) or false
     if tk[i] ~= v then tk[i], same = v, false end
   end
   tk.n, tk.max, tk.scale = n, max, scale

@@ -15,7 +15,7 @@ for _, t in ipairs(tests) do
   if ok then io.write("ok   ", t.name, "\n") else failed = failed + 1; io.write("FAIL ", t.name, "\n     ", tostring(err), "\n") end
 end
 -- raise it with the suite: fewer tests than this means some were lost
-local MIN_TESTS = 351
+local MIN_TESTS = 353
 if #tests < MIN_TESTS then failed = failed + 1; io.write("FAIL only ", #tests, " tests, expected at least ", MIN_TESTS, "\n") end
 io.write(("\n%d tests, %d failed\n"):format(#tests, failed))
 os.exit(failed == 0 and 0 or 1)

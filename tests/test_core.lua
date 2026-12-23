@@ -4363,7 +4363,7 @@ end)
 -- 1.1.4 ------------------------------------------------------------------------------------
 
 test("1.1.4: thousands separators in a spell's text: the whole amount counts, in every language's form", function()
-  for _, num in ipairs({ "1,600", "1.600", "1 600", "1\194\160600", "1\226\128\175600", "1600" }) do
+  for _, num in ipairs({ "1,600", "1.600", "1 600", "1\194\160600", "1\226\128\175600", "1\226\128\153600", "1600" }) do
     local ns = M.load(nil, { class = "WARLOCK" })
     spellApis({ 1454 }, { desc = { [1454] = "Converts " .. num .. " Health into " .. num .. " Mana. 12 other" } })
     M.state.maxMana, M.state.maxHP, M.state.manaPct = 4000, 9000, 0.7
@@ -4424,7 +4424,51 @@ test("1.1.4: time to full: a drink or raise and the five-second rule together", 
   -- the raise ends 2 s into the rule: then the casting rate from before it (4/s)
   is({ base = 20, casting = 10, normalCasting = 4, auras = { { 15271, 2 } }, ruleAgo = 1 }, 4 + (1000 - 28) / 10, "raise shorter than the rule")
   is({ base = 20, casting = 10, normalCasting = 0, auras = { { 15271, 2 } }, ruleAgo = 1 }, 4 + (1000 - 20) / 10, "nothing in the rest of the rule")
+  is({ base = 20, casting = 8, auras = { { 15271, 2 } }, ruleAgo = 1 }, 4 + (1000 - 16) / 10, "casting rate only while raised")
   is({ base = 20, casting = 20, auras = {}, ruleAgo = 1 }, 50, "no raise: as before")
+end)
+
+test("1.1.4: time to full: runs down evenly under a strong raise, no jump when it ends or while two run", function()
+  local ns = M.load({ fadeAlpha = 1 }, { bags = POT })
+  M.state.maxMana, M.state.time = 8000, 100
+  local base = 10
+  _G.GetPowerRegen = function() return base, 0 end
+  _G.C_Spell = { GetSpellPowerCost = function() return {} end }
+  local auras = {}
+  _G.C_UnitAuras = { GetAuraDataByIndex = function(_, i) return auras[i] end }
+  local mana = 1000
+  local function show() M.state.manaPct = mana / 8000; M.tick(); return tonumber(bar(ns).fullIn.text:match("%d+")) end
+  show()
+  base, M.state.time = 160, 101
+  auras[1] = { spellId = 12051, expirationTime = 109 }; auras[2] = { spellId = 29166, expirationTime = 121 }
+  M.Fire("UNIT_AURA", "player")
+  local last = show()
+  for i = 1, 79 do
+    M.state.time = 101 + i * 0.1; mana = mana + 16
+    local v = show()
+    ok(v <= last and last - v <= 2, ("%.1f s: %d after %d"):format(i * 0.1, v, last))
+    last = v
+  end
+  -- Evocation ended, the game still says 160 and Innervate runs: no "for ever at 160"
+  auras[2] = nil; M.Fire("UNIT_AURA", "player"); M.state.time = 108.9; M.tick()
+  M.state.time = 109.2
+  ok(show() > 500, "the raised rate counted as lasting for a moment: " .. show())
+  _G.C_UnitAuras, _G.GetPowerRegen, _G.C_Spell = nil, nil, nil
+  M.state.maxMana, M.state.manaPct, M.state.time = 1000, 1, nil
+end)
+
+test("1.1.4: the estimate in a fight right after Innervate counts with the normal casting rate", function()
+  local ns = M.load({ fullTimerCombat = true, fadeAlpha = 1 }, { bags = POT })
+  M.state.maxMana, M.state.manaPct, M.state.time = 2000, 0.5, 100
+  regenApis(10, 0); M.tick()
+  local auras = { { spellId = 29166, expirationTime = 121 } }
+  _G.C_UnitAuras = { GetAuraDataByIndex = function(_, i) return auras[i] end }
+  M.Fire("UNIT_AURA", "player"); regenApis(50, 50); M.state.time = 101; M.tick()
+  M.Fire("UNIT_SPELLCAST_SUCCEEDED", "player", "g", 2050)
+  M.state.combat = true; M.Fire("PLAYER_REGEN_DISABLED"); M.tick()
+  eq(bar(ns).fullIn.text, ns.L.fullIn:format(105))
+  _G.C_UnitAuras = nil; noRegenApis()
+  M.state.maxMana, M.state.manaPct, M.state.time = 1000, 1, nil
 end)
 
 test("1.1.4: Innervate is not learned as the normal regen", function()

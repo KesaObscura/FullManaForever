@@ -24,22 +24,20 @@ local BOOST_SPELLS = {        -- [spell] = seconds of raised regen (own casts on
 }
 -- the lowest regen per 30 s, for the last 10 such parts with a sample (5 minutes out of combat)
 local BUCKET, KEEP = 30, 10
--- { { k = part number, v = lowest regen with the mana buffs, b = lowest regen the game reports }, ... }
+-- { { k = part number, v = lowest regen with the mana buffs, b = lowest regen the game reports, c = its casting rate then }, ... }
 local buckets = {}            -- oldest first
 -- a new level or other gear: the next clean sample replaces the normal rate (until then the old one
 -- stays, so a drink or Spirit Tap running at the level-up is never taken as normal)
 local relearn = false
-local normalCasting -- the casting rate the game reported with the last clean sample
 local function Learn(total, base, now, casting)
   if relearn then wipe(buckets); relearn = false end
-  normalCasting = casting
   local k = math.floor(now / BUCKET)
   local last = buckets[#buckets]
   if last and last.k == k then
     if total < last.v then last.v = total end
-    if base < last.b then last.b = base end
+    if base <= last.b then last.b, last.c = base, casting end
   else
-    buckets[#buckets + 1] = { k = k, v = total, b = base }
+    buckets[#buckets + 1] = { k = k, v = total, b = base, c = casting }
     if #buckets > KEEP then table.remove(buckets, 1) end
   end
 end
@@ -48,11 +46,11 @@ local function Normal()
   for _, b in ipairs(buckets) do if not m or b.v < m then m = b.v end end
   return m
 end
--- the same for the game's own number, without the mana buffs
+-- the same for the game's own number, without the mana buffs; and the casting rate that went with it
 local function NormalBase()
-  local m
-  for _, b in ipairs(buckets) do if not m or b.b < m then m = b.b end end
-  return m
+  local m, c
+  for _, b in ipairs(buckets) do if not m or b.b < m then m, c = b.b, b.c end end
+  return m, c
 end
 local boostUntil = 0
 local SICKNESS = 15007        -- Resurrection Sickness: -75 % attributes for up to 10 min
@@ -407,12 +405,21 @@ function ns.DrinkLeft()
 end
 
 -- seconds the regen of now stays raised, out of combat (0: not raised, or no end known). Of
--- several raises the strongest counts: once it is over, the rate is read anew anyway
+-- several raises the strongest counts: once it is over, the rate is read anew anyway. Second
+-- value: true when one has just ended, while the game may still report its rate for a moment
+local JUST = 2
 local function RaisedLeft(now)
-  if not ReadBuffs(now) then return math.max(boostUntil - now, 0) end
-  local exp = raised[EVOCATION] or raised[INNERVATE] or drinkExp or raised[SPIRIT_TAP] or raised[LEYLINE]
-  if not exp or exp <= now then exp = boostUntil end
-  return math.max(exp - now, 0)
+  local known, ended = ReadBuffs(now), now >= boostUntil and now < boostUntil + JUST
+  if known then
+    for k = 1, 5 do
+      local exp
+      if k == 1 then exp = raised[EVOCATION] elseif k == 2 then exp = raised[INNERVATE]
+      elseif k == 3 then exp = drinkExp elseif k == 4 then exp = raised[SPIRIT_TAP] else exp = raised[LEYLINE] end
+      if exp and exp > now then return exp - now, false end
+      if exp and now < exp + JUST then ended = true end
+    end
+  end
+  return math.max(boostUntil - now, 0), ended
 end
 
 -- the regen from now until the mana is full, as parts { rate, seconds } one after the other (the
@@ -428,10 +435,15 @@ function ns.RegenParts(base, casting)
   local now = GetTime()
   local rule, up = ns.FsrLeft(), 0
   casting = math.max(casting or 0, 0)
-  local normal = NormalBase()
+  local normal, slow = NormalBase() -- slow: the casting rate from before the raise
+  slow = math.min(casting, slow and slow + ns.BuffRegen() or casting)
   if normal and not (InCombatLockdown and InCombatLockdown()) then
     normal = normal + ns.BuffRegen()
-    if normal > 0 and normal < base then up = RaisedLeft(now) end
+    if normal > 0 and normal < base then
+      local ended
+      up, ended = RaisedLeft(now)
+      if up <= 0 and ended then base, casting = normal, slow end
+    end
   end
   partN = 0
   if up <= 0 then
@@ -443,7 +455,7 @@ function ns.RegenParts(base, casting)
       AddPart(base, up - rule)
     elseif rule > up then
       -- the raise ends first: the rest of the rule at the casting rate known from before it
-      AddPart(math.min(casting, normalCasting and normalCasting + ns.BuffRegen() or casting), rule - up)
+      AddPart(slow, rule - up)
     end
     AddPart(normal, nil)
   end
@@ -468,11 +480,14 @@ end
 -- guess too far: nothing seen yet, or own Evocation / Read Leyline running.
 function ns.CombatRates()
   if not lastBase or lastBase <= 0 or GetTime() < boostUntil then return nil end
-  local base = lastBase
-  local normal = NormalBase()
-  if normal and normal > 0 and normal < base then base = normal end
+  local base, casting = lastBase, lastCasting or 0
+  local normal, slow = NormalBase()
+  if normal and normal > 0 and normal < base then
+    base = normal
+    if slow and slow < casting then casting = slow end
+  end
   local extra = ns.BuffRegen()
-  return base + extra, (lastCasting or 0) + extra
+  return base + extra, casting + extra
 end
 
 -- learns the normal regen from the rate of now (out of combat, outside the rule, nothing raising

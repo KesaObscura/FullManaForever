@@ -71,14 +71,21 @@ local function BookByName(want)
   return found
 end
 
--- "1,600", "1.600", "1 600" (also with the narrow spaces of some languages) -> "1600"
-local THOUSANDS = { ",", "%.", "'", " ", "\194\160", "\226\128\175" }
-local function JoinThousands(d)
-  for _, sep in ipairs(THOUSANDS) do
-    local n
-    repeat d, n = d:gsub("(%d)" .. sep .. "(%d%d%d)%f[%D]", "%1%2") until n == 0
+-- the first whole number of a text, also with thousands separators: "1,600", "1.600", "1 600"
+-- (or the narrow spaces and apostrophes of some languages) -> 1600
+local THOUSANDS = { ",", "%.", "'", " ", "\194\160", "\226\128\175", "\226\128\137", "\226\128\153" }
+local function FirstNumber(d)
+  local _, at, num = d:find("(%d+)")
+  if not num then return nil end
+  local more = #num <= 3
+  while more do
+    more = false
+    for _, sep in ipairs(THOUSANDS) do
+      local _, e, group = d:find("^" .. sep .. "(%d%d%d)%f[%D]", at + 1)
+      if group then num, at, more = num .. group, e, true break end
+    end
   end
-  return d
+  return tonumber(num)
 end
 
 -- first whole number in the description ("Converts 499 Health into 499 Mana"); nil while
@@ -88,7 +95,7 @@ local function AmountFromText(id, atLeast)
   if C_Spell.RequestLoadSpellData then pcall(C_Spell.RequestLoadSpellData, id) end
   local ok, d = pcall(C_Spell.GetSpellDescription, id)
   if not ok or type(d) ~= "string" or IsSecret(d) then return nil end
-  local n = tonumber(JoinThousands(d):match("%d+"))
+  local n = FirstNumber(d)
   if n and n > 0 and n >= (atLeast or 0) then return n end
 end
 
