@@ -540,3 +540,31 @@ test("1.1.4: copy, reset and undo of a profile end a running self-test first; de
   ok(table.concat(M.printed):find(ns.L.selfNoMana, 1, true), "death not told")
   M.state.dead = false; C_Timer.After = real
 end)
+
+test("1.1.4: a fight that locks the frame keeps no place of a self-test, also after a reload in it", function()
+  local saved = { dbVersion = 10, profiles = { Shared = { locked = false, barFree = true, selftestBackup = { barFree = "__nil" } } }, chars = {} }
+  local realReset = M.reset
+  M.reset = function(o) realReset(o); M.state.combat = true end
+  local ns = M.load(saved); M.reset = realReset
+  eq(ns.db.barFree and true or false, false); eq(ns.db.barPoint, nil, "after a reload"); eq(ns.db.locked, true)
+  -- the fight starts during the test
+  ns = M.load({ locked = false })
+  local real, queue = C_Timer.After, nil
+  C_Timer.After = function(_, f) queue = f end
+  SlashCmdList.FULLMANAFOREVER("selftest")
+  for _ = 1, 200 do if ns.db.barFree then break end queue() end
+  ok(ns.db.barFree, "no such step")
+  M.state.combat = true; M.Fire("PLAYER_REGEN_DISABLED")
+  eq(ns.db.barPoint, nil, "a place nobody set"); eq(ns.db.selftestBackup, nil)
+  C_Timer.After = real
+end)
+
+test("1.1.4: with the class unknown and no realm nothing is merged on a guess", function()
+  local saved = { dbVersion = 10, profiles = { Shared = {}, ["Ann Bo-?"] = { iconSize = 77 } },
+    chars = { ["Ann Bo-?"] = { profile = "Ann Bo-?", name = "Ann Bo", class = "MAGE" },
+      ["Ann Bo-B"] = { profile = "Shared", name = "Ann Bo", realm = "B", class = "WARLOCK" } } }
+  local realReset = M.reset
+  M.reset = function(o) realReset(o); _G.UnitClass = function() return nil end end
+  local ns = M.load(saved, { name = "Ann", surname = "Bo", realm = "" }); M.reset = realReset
+  eq(ns.db.iconSize, 77); ok(saved.profiles["Ann Bo-?"] and saved.chars["Ann Bo-?"])
+end)

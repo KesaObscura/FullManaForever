@@ -3566,13 +3566,13 @@ boot:SetScript("OnEvent", function(self, event, arg1)
     local okS, errS = pcall(ns.Spells.Rebuild)
     if not okS then WarnOnce("spells", L.warnUpdate:format(tostring(errS))) end
     CreateAnchor()
+    ns.SelfTestRecover() -- before the lock, which keeps places
     ns.AutoLock() -- a reload in combat: the fight's start event has already passed
     if ns.InitOptions then
       local ok, err = pcall(ns.InitOptions)
       if not ok then Print(L.warnOptions, tostring(err)) end
     end
     C_Timer.NewTicker(0.1, SafeUpdate)
-    ns.SelfTestRecover()
     self:RegisterEvent("PLAYER_ENTERING_WORLD")
     -- one line only when the version changes (a fresh install gets the introduction instead;
     -- settings from before 0.8.3 have no seenVersion: those players get the version line)
