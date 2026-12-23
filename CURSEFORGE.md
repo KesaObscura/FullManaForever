@@ -33,7 +33,7 @@ Forever's mana regen is continuous: there are no 2-second mana ticks, so classic
 
 ![Several potions in your bags: the strongest one that will not overflow lights up](https://raw.githubusercontent.com/KesaObscura/FullManaForever/main/docs/images/right-mana-potion-for-missing-mana.png)
 
-![See it coming: the potion shows up grey with a countdown, lights up, you drink](https://raw.githubusercontent.com/KesaObscura/FullManaForever/main/docs/images/see-it-coming-mana-potion.gif)
+![See it coming: the potion shows up grey with a countdown, then lights up](https://raw.githubusercontent.com/KesaObscura/FullManaForever/main/docs/images/see-it-coming-mana-potion.gif)
 
 ![Your own mana spells: Evocation, Innervate, Eureka! and more light up at their own threshold](https://raw.githubusercontent.com/KesaObscura/FullManaForever/main/docs/images/own-mana-spells-evocation-innervate.png)
 
