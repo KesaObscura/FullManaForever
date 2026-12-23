@@ -75,7 +75,11 @@ end
 -- into it; an own profile it used stays in use.
 local function AdoptKnownRealm(r, unknownKey, full)
   local okC, _, myClass = pcall(UnitClass, "player")
-  if not okC or type(myClass) ~= "string" or IsSecret(myClass) then myClass = nil end
+  if not okC or type(myClass) ~= "string" or IsSecret(myClass) then
+    -- the class is not known now and there is a record in use: nothing is merged on a guess
+    if r.chars[unknownKey] then return nil end
+    myClass = nil
+  end
   local found
   for key, c in pairs(r.chars) do
     local name, realm = key:match("^(.*)%-([^%-]*)$")
@@ -109,7 +113,7 @@ end
 
 -- the other way round: the game tells the realm again and this character is only known under the
 -- unknown one: its record and own profile move to the key with the realm. Returns the key to use.
-local function LeaveUnknownRealm(r, key, full)
+local function LeaveUnknownRealm(r, key, full, oldKey)
   local unknownKey = full .. "-?"
   local rec = r.chars[unknownKey]
   if not rec or r.chars[key] then return key end
@@ -119,9 +123,20 @@ local function LeaveUnknownRealm(r, key, full)
     return unknownKey
   end
   if rec.class and rec.class ~= myClass then return key end -- another character of that name
+  -- only an empty record was made meanwhile, and the first-name record from before 0.8.6 is still
+  -- waiting: that one is taken (P.Init)
+  local old = oldKey ~= key and r.chars[oldKey]
+  if old and (not old.class or old.class == myClass) and rec.profile ~= unknownKey and not r.profiles[unknownKey] then
+    r.chars[unknownKey] = nil
+    return key
+  end
   r.chars[key], r.chars[unknownKey] = rec, nil
   if r.profiles[unknownKey] then
-    if r.profiles[key] then r.profiles[key .. "+old"] = r.profiles[key] end
+    if r.profiles[key] then
+      local keep = key .. "+old"
+      while r.profiles[keep] do keep = keep .. "+" end
+      r.profiles[keep] = r.profiles[key]
+    end
     r.profiles[key], r.profiles[unknownKey] = r.profiles[unknownKey], nil
   end
   if rec.profile == unknownKey then rec.profile = key end
@@ -138,7 +153,7 @@ function P.Init(r)
     me, realm, oldKey = adopted, r.chars[adopted].realm or adopted:match("%-([^%-]*)$"), adopted
   end
   if me and realm ~= "?" and not adopted then
-    me = LeaveUnknownRealm(r, me, full)
+    me = LeaveUnknownRealm(r, me, full, oldKey)
     if me == full .. "-?" then realm, oldKey = "?", me end
   end
   if me then

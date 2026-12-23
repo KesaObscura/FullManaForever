@@ -500,3 +500,43 @@ test("1.1.4: the realm name comes back: the record and own profile of the unknow
   ns = M.load(saved, { name = "Alda", surname = "Brook", realm = "Thunder", class = "MAGE" })
   eq(ns.db.iconSize, 77); eq(ns.Profiles.Me(), "Alda Brook-Thunder")
 end)
+
+test("1.1.4: a first-name record from before 0.8.6 is still taken after a login without a realm", function()
+  local saved = { dbVersion = 10, profiles = { Shared = { iconSize = 48 }, ["Ann-A"] = { iconSize = 77 } },
+    chars = { ["Ann-A"] = { profile = "Ann-A", class = "MAGE" } } }
+  M.load(saved, { name = "Ann", surname = "Bo", realm = "", class = "MAGE" })
+  local ns = M.load(saved, { name = "Ann", surname = "Bo", realm = "A", class = "MAGE" })
+  eq(ns.db.iconSize, 77); eq(ns.Profiles.Me(), "Ann Bo-A"); eq(saved.chars["Ann Bo-?"], nil)
+end)
+
+test("1.1.4: an own table without a record is kept beside the one that moves in, never replaced", function()
+  local saved = { dbVersion = 10, profiles = { Shared = {}, ["Ann Bo-?"] = { iconSize = 77 },
+      ["Ann Bo-A"] = { iconSize = 60 }, ["Ann Bo-A+old"] = { iconSize = 52 } },
+    chars = { ["Ann Bo-?"] = { profile = "Ann Bo-?", name = "Ann Bo", class = "MAGE" } } }
+  local ns = M.load(saved, { name = "Ann", surname = "Bo", realm = "A", class = "MAGE" })
+  eq(ns.db.iconSize, 77); eq(saved.profiles["Ann Bo-A+old"].iconSize, 52); eq(saved.profiles["Ann Bo-A+old+"].iconSize, 60)
+end)
+
+test("1.1.4: a cut-off self-test is put right in every profile, also when another character logs in", function()
+  local saved = { dbVersion = 10, profiles = { Shared = { iconSize = 24, selftestBackup = { iconSize = 48 } },
+      ["Cid Low-A"] = { iconSize = 60 } },
+    chars = { ["Cid Low-A"] = { profile = "Cid Low-A", name = "Cid Low", class = "MAGE" } } }
+  local ns = M.load(saved, { name = "Cid", surname = "Low", realm = "A", class = "MAGE" })
+  eq(ns.db.iconSize, 60); eq(saved.profiles.Shared.iconSize, 48); eq(saved.profiles.Shared.selftestBackup, nil)
+end)
+
+test("1.1.4: copy, reset and undo of a profile end a running self-test first; death ends it too", function()
+  local ns = M.load({ iconSize = 40, showBar = true })
+  local P = ns.Profiles
+  local real, queue = C_Timer.After, nil
+  C_Timer.After = function(_, f) queue = f end
+  local function start() SlashCmdList.FULLMANAFOREVER("selftest"); for _ = 1, 8 do queue() end; ok(ns.db.selftestBackup) end
+  start(); P.CopyFrom("Shared")
+  eq(ns.db.selftestBackup, nil, "copied"); eq(ns.db.showBar, true)
+  start(); P.Reset(); P.Undo()
+  eq(ns.db.selftestBackup, nil, "in the undo step"); eq(ns.db.showBar, true); eq(ns.db.iconSize, 40)
+  start(); M.printed = {}; M.state.dead = true; queue()
+  eq(ns.db.selftestBackup, nil)
+  ok(table.concat(M.printed):find(ns.L.selfNoMana, 1, true), "death not told")
+  M.state.dead = false; C_Timer.After = real
+end)

@@ -2106,6 +2106,7 @@ end
 -- being dragged right now keeps the place it was dropped at (0.9.2)
 function ns.AutoLock()
   if not db or db.locked or not anchor or not InCombatLockdown() then return end
+  ns.SelfTest("stop") -- first its test values out: the places below are kept
   anchor:StopMovingOrSizing()
   PinTopLeft()
   if bar and db.barFree then
@@ -3060,6 +3061,8 @@ local function SelfTestRestore(backup, note)
   db.selftestBackup = nil
   local ok, err = pcall(ns.Layout, true)
   if not ok and note then note(tostring(err)) end
+  ok, err = pcall(ns.ApplyLock) -- the backgrounds of the parts that can be dragged
+  if not ok and note then note(tostring(err)) end
   if ns.RefreshOptions then
     ok, err = pcall(ns.RefreshOptions)
     if not ok and note then note(tostring(err)) end
@@ -3161,6 +3164,14 @@ function ns.SelfTest(arg)
 end
 -- a self-test cut off by a /reload or logout: the settings it changed come back
 function ns.SelfTestRecover()
+  -- also in the profiles not in use now: the next character may use or copy them
+  for _, p in pairs(type(acct.profiles) == "table" and acct.profiles or {}) do
+    local b = p ~= db and p.selftestBackup
+    if type(b) == "table" then
+      for k, v in pairs(b) do if v == "__nil" then p[k] = nil else p[k] = v end end
+    end
+    if p ~= db then p.selftestBackup = nil end
+  end
   local backup = db and db.selftestBackup
   if type(backup) ~= "table" then return end
   SelfTestRestore(backup)

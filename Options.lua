@@ -1857,7 +1857,10 @@ local function BuildNews(version)
   end
   -- the same switch as "Show what's new after an update" in the settings
   local skip = Check(nwin, L.optShowNews, function() return not ns.db or ns.db.showNews ~= false end,
-    function(v) if ns.db then ns.db.showNews = v end end, L.tipShowNews)
+    function(v)
+      ns.SelfTest("stop") -- it would put the old choice back
+      if ns.db then ns.db.showNews = v end
+    end, L.tipShowNews)
   skip:SetPoint("TOPLEFT", PAD, y)
   nwin.skip = skip
   y = y - 32
