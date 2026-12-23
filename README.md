@@ -141,7 +141,7 @@ otherwise the game does not load it.
 | `/fmf probe` | print a status report for bug reports (also kept in the settings file, the last 3 runs) |
 | `/fmf log on` / `/fmf log off` | record what the game reports (casts, regen, in a group also the group's casts) for a bug report; `/fmf log clear` empties it |
 | `/fmf probe 5sr` | 30 seconds of casts and regen in the chat, for bug reports |
-| `/fmf selftest` | tries every setting for a moment and lists any error (about 20 s; your settings come back at the end), for bug reports |
+| `/fmf selftest` | tries every setting for a moment and lists any error (about 20 s; your settings come back at the end; needs a living character with mana), for bug reports |
 | `/fmf news` | show the "what's new" window of this version again |
 | `/fmf intro` | for testing: show the introduction again |
 | `/fmf log chat` | test whether the addon may send addon messages to your group (an invisible addon message and one visible line "[Full Mana Forever] chat test" in the party or raid chat, also in combat); the answer goes into the log |

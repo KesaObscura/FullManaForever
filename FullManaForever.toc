@@ -10,7 +10,7 @@
 ## Notes-koKR: 알맞은 마나 물약, 룬, 마나 보석이나 자신의 마나 주문이 준비되고 부족한 마나를 넘치지 않을 때 켜서 알려 줍니다. 5초 규칙, 실시간 마나 재생, 마나가 가득 찰 때까지의 시간을 보여 주는 마나 바.
 ## Notes-zhCN: 当合适的法力药水、符文、法力宝石或自身法力法术就绪，且恢复量不超过你缺少的法力时，将其亮起。另有法力条，显示五秒规则、实时法力回复和法力回满时间。
 ## Notes-zhTW: 當合適的法力藥水、符文、法力寶石或自身法力法術就緒，且恢復量不超過你缺少的法力時，將其亮起。另有法力條，顯示五秒規則、即時法力回復和法力回滿時間。
-## Version: 1.1.3
+## Version: 1.1.4
 ## OptionalDeps: AlmanacForever
 ## IconTexture: Interface\AddOns\FullManaForever\icon
 ## AddonCompartmentFunc: FullManaForever_OnCompartmentClick

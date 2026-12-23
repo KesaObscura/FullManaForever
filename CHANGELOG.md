@@ -1,5 +1,21 @@
 # Changelog
 
+**Full Mana Forever 1.1.4**
+
+- *Time to full mana* now counts that Spirit Tap, Evocation, Innervate and Read Leyline end, and a drink during the five-second rule. Before, it showed too few seconds
+- *Time to full mana* with *In combat too* now also works when everything is hidden out of combat
+- Two mana trinkets, or two items under *Other items*: the strongest one that is ready and fits your missing mana lights up. Before, a big one could hide a smaller one that already fit
+- *Strongest only* now picks the item with the most mana that is ready. Sleep potions come last
+- Up to six kinds of mana potions share the icon (was four)
+- A rune that can never light up with your maximum health no longer keeps an empty place and a marker
+- The status lines in the settings now say when an item gives more than your full mana, is switched off or works only in battlegrounds
+- *Fade the bar to*: the word for "off" no longer covers the arrows (German, French, Portuguese)
+- Life Tap and Dark Sacrifice: amounts of 1,000 and more are read right
+- *"Drink" between fights* no longer stays away until `/reload` after a hiccup
+- `/fmf selftest` needs a living character with mana and tests every setting with the bar, icons and texts on; opening the settings ends it
+- `/fmf reset` with a word it does not know shows the help and resets nothing
+- Characters keep their own settings if the game's realm name changes from empty to a name
+
 **Full Mana Forever 1.1.3**
 
 - For new players: at first, a short note under the mana bar says what it is. It goes away when you open the settings, after 10 minutes or after a few fights
