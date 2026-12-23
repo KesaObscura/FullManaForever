@@ -136,6 +136,36 @@ test("unlocking in a fight, or a profile with an unlocked frame: locked again at
   eq(#M.warnings(), 0, table.concat(M.warnings(), "|"))
 end)
 
+test("a frame, bar or text being dragged when the fight or /fmf lock locks it is dropped where it is", function()
+  for _, how in ipairs({ "fight", "lock" }) do
+    for _, what in ipairs({ "manaBox", "fsrBox", "regenBox", "bar", "anchor" }) do
+      local ns = M.load({ profiles = { Shared = { textFree = true, barFree = what == "bar" } } })
+      slash("unlock"); M.tick()
+      local f = what == "bar" and bar(ns) or what == "anchor" and FullManaForeverAnchor or bar(ns)[what]
+      local moving, mouse = false, true
+      f.StartMoving = function() moving = true end
+      f.StopMovingOrSizing = function() ok(mouse, "stopped after the mouse was switched off"); moving = false end
+      f.EnableMouse = function(_, on) mouse = on end
+      f.scripts.OnDragStart(f)
+      ok(moving)
+      f.GetCenter = function() return 321, 123 end
+      if how == "fight" then M.state.combat = true; M.Fire("PLAYER_REGEN_DISABLED") else slash("lock") end
+      eq(moving, false, what .. " sticks to the cursor, " .. how)
+      eq(ns.dragged, nil)
+      if what:find("Box") then
+        local key = what:gsub("Box", "")
+        eq(ns.db.textPoints[key][1], 321 * (ns.Plain(f:GetScale()) or 1), "place not saved: " .. what)
+        local n = 0
+        for _ in pairs(ns.db.textPoints) do n = n + 1 end
+        eq(n, 1, "a text nobody dragged got its own place")
+      end
+      M.tick()
+      eq(#M.warnings(), 0, table.concat(M.warnings(), "|"))
+      M.state.combat = false
+    end
+  end
+end)
+
 test("/fmf scale ends with the next loading, also one saved by an older version", function()
   local ns = M.load({ scale100 = true }, { bags = { [3385] = 2 } })
   eq(ns.acct.scale100, nil, "old value kept")

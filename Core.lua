@@ -1193,8 +1193,9 @@ local function CreateTextBox(key, width)
   box:SetMovable(true)
   box:SetClampedToScreen(true)
   box:RegisterForDrag("LeftButton")
-  box:SetScript("OnDragStart", box.StartMoving)
+  box:SetScript("OnDragStart", function(self) ns.dragged = self; self:StartMoving() end)
   box:SetScript("OnDragStop", function(self)
+    ns.dragged = nil
     self:StopMovingOrSizing()
     local x, y = self:GetCenter()
     x, y = ns.Plain(x), ns.Plain(y)
@@ -1244,10 +1245,11 @@ local function CreateBar()
   -- a bar next to the icons drags the whole frame, like the icons do (0.9.1)
   bar:SetScript("OnDragStart", function(self)
     if db.locked then return end
-    if db.barFree then self:StartMoving() else anchor:GetScript("OnDragStart")(anchor) end
+    if db.barFree then ns.dragged = self; self:StartMoving() else anchor:GetScript("OnDragStart")(anchor) end
   end)
   bar:SetScript("OnDragStop", function(self)
     if not db.barFree then anchor:GetScript("OnDragStop")(anchor) return end
+    ns.dragged = nil
     self:StopMovingOrSizing()
     local l, t = ns.Plain(self:GetLeft()), ns.Plain(self:GetTop())
     if l and t then db.barPoint = { l, t } end
@@ -1703,6 +1705,9 @@ end
 
 function ns.ApplyLock()
   local unlocked = not db.locked
+  -- what is being dragged right now is dropped here: without the mouse it would stick to the cursor
+  local d = ns.dragged
+  if d and not unlocked then d:GetScript("OnDragStop")(d) end
   anchor:EnableMouse(unlocked)
   anchor.bg:SetShown(unlocked)
   for _, e in ipairs(anchor.edge or {}) do e:SetShown(unlocked) end
@@ -1941,8 +1946,9 @@ local function CreateAnchor()
   anchor:SetMovable(true)
   anchor:SetClampedToScreen(true)
   anchor:RegisterForDrag("LeftButton")
-  anchor:SetScript("OnDragStart", anchor.StartMoving)
+  anchor:SetScript("OnDragStart", function(self) ns.dragged = self; self:StartMoving() end)
   anchor:SetScript("OnDragStop", function(self)
+    ns.dragged = nil
     self:StopMovingOrSizing()
     PinTopLeft()
   end)
