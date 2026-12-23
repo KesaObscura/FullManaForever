@@ -419,15 +419,14 @@ end
 -- value: true when one has just ended, while the game may still report its rate for a moment
 local JUST = 2
 local function RaisedLeft(now)
-  local known, ended = ReadBuffs(now), now < endedAt + JUST or (now >= boostUntil and now < boostUntil + JUST)
-  if known then
-    for k = 1, 5 do
-      local exp
-      if k == 1 then exp = raised[EVOCATION] elseif k == 2 then exp = raised[INNERVATE]
-      elseif k == 3 then exp = drinkExp elseif k == 4 then exp = raised[SPIRIT_TAP] else exp = raised[LEYLINE] end
-      if exp and exp > now then return exp - now, false end
-      if exp and now < exp + JUST then ended = true end
-    end
+  ReadBuffs(now) -- not readable now: what was known last still counts until its end
+  local ended = now < endedAt + JUST or (now >= boostUntil and now < boostUntil + JUST)
+  for k = 1, 5 do
+    local exp
+    if k == 1 then exp = raised[EVOCATION] elseif k == 2 then exp = raised[INNERVATE]
+    elseif k == 3 then exp = drinkExp elseif k == 4 then exp = raised[SPIRIT_TAP] else exp = raised[LEYLINE] end
+    if exp and exp > now then return exp - now, false end
+    if exp and now < exp + JUST then ended = true end
   end
   return math.max(boostUntil - now, 0), ended
 end

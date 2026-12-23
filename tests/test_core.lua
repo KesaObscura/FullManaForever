@@ -4457,6 +4457,10 @@ test("1.1.4: time to full: runs down evenly under a strong raise, no jump when i
   M.state.time = 200; M.Fire("UNIT_AURA", "player"); base = 10; M.tick()
   base, M.state.time = 50, 210; auras[1] = { spellId = 430, expirationTime = 230 }
   M.Fire("UNIT_AURA", "player"); M.tick()
+  local readable, d1 = C_UnitAuras.GetAuraDataByIndex, show()
+  C_UnitAuras.GetAuraDataByIndex = function() return M.secret({}) end
+  M.Fire("UNIT_AURA", "player"); eq(show(), d1, "the drink forgotten while the buffs cannot be read")
+  C_UnitAuras.GetAuraDataByIndex = readable
   M.state.time = 215; auras[1] = nil; M.Fire("UNIT_AURA", "player")
   local v = show(); base = 10; M.state.time = 215.6
   eq(v, show(), "the drink's rate counted as lasting when it was broken")
