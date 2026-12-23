@@ -24,7 +24,7 @@ shows the **five-second rule (5SR)**, your **live mana regen per second, also in
 
 | See it coming: grey with a countdown, then it lights up | Five-second rule: 5 to 1 at the casting regen, then the regen runs again |
 |---|---|
-| ![The mana potion shows up grey with a countdown, lights up, and is drunk](docs/images/see-it-coming-mana-potion.gif) | ![A spell starts the five-second rule: gold strip and seconds at the casting regen, then the full regen again](docs/images/five-second-rule-live-regen.gif) |
+| ![The mana potion shows up grey with a countdown, then lights up](docs/images/see-it-coming-mana-potion.gif) | ![A spell starts the five-second rule: gold strip and seconds at the casting regen, then the full regen again](docs/images/five-second-rule-live-regen.gif) |
 
 ## Built for WoW Forever's addon rules
 

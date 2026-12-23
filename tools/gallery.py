@@ -57,11 +57,11 @@ def panel(bg, im, x, y, r=18):
     d.rounded_rectangle((x - 3, y - 3, x + im.width + 2, y + im.height + 2), r + 2, outline=FRAME, width=3)
 
 
-def footer(bg):
+def footer(bg, x=64):
     d = ImageDraw.Draw(bg)
     ic = Image.open(ICON).convert("RGBA").resize((36, 36), Image.LANCZOS)
-    bg.paste(ic, (64, bg.height - 56 - 18), ic)
-    d.text((64 + 46, bg.height - 56), "Full Mana Forever", font=font(SEMI, 18), fill=FOOT, anchor="lm")
+    bg.paste(ic, (x, bg.height - 56 - 18), ic)
+    d.text((x + 46, bg.height - 56), "Full Mana Forever", font=font(SEMI, 18), fill=FOOT, anchor="lm")
 
 
 def bracket(bg, x0, x1, y, text):
