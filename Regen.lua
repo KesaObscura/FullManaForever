@@ -370,14 +370,24 @@ local function FindDrink(get, now)
   end
   return drink
 end
+local before = {}             -- the raises known at the last look
+local endedAt = -math.huge    -- when a drink or another raise was last seen to be gone
 -- reads the buffs again if they changed (out of combat only); false when they are not known now
 local function ReadBuffs(now)
   if InCombatLockdown and InCombatLockdown() then drinkDirty = true return false end
   local get = C_UnitAuras and C_UnitAuras.GetAuraDataByIndex
   if not get then return false end
   if drinkDirty then
+    wipe(before)
+    for id, e in pairs(raised) do before[id] = e end
     local exp = FindDrink(get, now)
-    if exp == false then return false end -- not readable now: tried again next time
+    if exp == false then -- not readable now: tried again next time
+      for id, e in pairs(before) do raised[id] = e end
+      return false
+    end
+    -- a drink or another raise is gone (over, or broken early)
+    if drinkExp and not exp then endedAt = now end
+    for id in pairs(before) do if not raised[id] then endedAt = now end end
     drinkExp, drinkDirty = exp, false
   end
   return true
@@ -409,7 +419,7 @@ end
 -- value: true when one has just ended, while the game may still report its rate for a moment
 local JUST = 2
 local function RaisedLeft(now)
-  local known, ended = ReadBuffs(now), now >= boostUntil and now < boostUntil + JUST
+  local known, ended = ReadBuffs(now), now < endedAt + JUST or (now >= boostUntil and now < boostUntil + JUST)
   if known then
     for k = 1, 5 do
       local exp

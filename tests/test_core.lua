@@ -3273,7 +3273,7 @@ test("0.9.8: the Forever teas (Nutritious Drink) count as drinking, by ID and by
     -- food without mana is no drink
     aura = { spellId = 1300001, name = "Well Fed", expirationTime = 111 }
     M.Fire("UNIT_AURA", "player") -- the game tells of every buff change
-    M.tick()
+    M.tick(); M.state.time = 104; M.tick() -- a moment after the drink its rate is no longer trusted
     eq(b.fullIn.text, ns.L.fullIn:format(1364 / 51), "a buff taken for a drink")
     _G.C_UnitAuras = nil
     M.state.maxMana, M.state.manaPct, M.state.time = 1000, 1, nil
@@ -4453,6 +4453,13 @@ test("1.1.4: time to full: runs down evenly under a strong raise, no jump when i
   auras[2] = nil; M.Fire("UNIT_AURA", "player"); M.state.time = 108.9; M.tick()
   M.state.time = 109.2
   ok(show() > 500, "the raised rate counted as lasting for a moment: " .. show())
+  -- a drink broken early: the buff is gone one moment before the new rate
+  M.state.time = 200; M.Fire("UNIT_AURA", "player"); base = 10; M.tick()
+  base, M.state.time = 50, 210; auras[1] = { spellId = 430, expirationTime = 230 }
+  M.Fire("UNIT_AURA", "player"); M.tick()
+  M.state.time = 215; auras[1] = nil; M.Fire("UNIT_AURA", "player")
+  local v = show(); base = 10; M.state.time = 215.6
+  eq(v, show(), "the drink's rate counted as lasting when it was broken")
   _G.C_UnitAuras, _G.GetPowerRegen, _G.C_Spell = nil, nil, nil
   M.state.maxMana, M.state.manaPct, M.state.time = 1000, 1, nil
 end)
