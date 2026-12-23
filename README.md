@@ -58,8 +58,8 @@ when the icon lights up.
   stronger potion becomes the best fit. Icons stand in the order they light up (highest
   threshold first), so lit icons never leave a gap. Icons in a row or a column, growing either way
   (to the left: they start at the bar's far end), bar on any side; color, thickness, length, icon size
-  and spacing are adjustable (click a number to type it). For unit frame addons: *Only
-  markers* (no fill, background or border: lay the markers and the five-second strip over your
+  and spacing are adjustable (click a number to type it). For unit frame addons: *Markers
+  only* (no fill, background or border: lay the markers and the five-second strip over your
   unit frame's mana bar), *Bar in its own place* (apart from the icons) and
   *Above other addons*. On a unit frame: *Style: Markers only*, unlock, *Bar in its own place*, drag the
   bar onto the unit frame's mana bar, match length and thickness, *Above other addons*.
@@ -75,6 +75,11 @@ when the icon lights up.
   as you spend mana), at full mana also in combat, or after a fight. *Show icons* off: only the bar.
 - **See it coming**: icons already show in the last seconds of their cooldown (5 s by default,
   up to 120), grey and counting down like the action bar; at 0 only when ready.
+- **Warn my group** (optional, off by default): "Low mana!" and "Out of mana!" to your group's chat, also
+  in your own words.
+- **"Drink" between fights** (optional): a hint beside the bar while your mana is at or below a share you set.
+- **For new players**: a short note under the bar says at first what it is; it goes away when you open
+  the settings, after 10 minutes or after a few fights.
 - **Sound when your potion is ready again** (optional, off by default): three sounds of the addon's own.
 - **Items and spells** (`/fmf items`): every supported item, on/off per item, add custom items;
   your class's mana spells with their threshold and, if you lack one, why (level, talent,
@@ -84,7 +89,7 @@ when the icon lights up.
 - **Profiles**: one shared set of settings or own settings per character; copy another
   character's settings, reset, delete old ones ("Profiles..." in the settings, `/fmf profile`).
 - 9 languages: English, Deutsch, Español (EU and AL), Français, Русский, 한국어, Português,
-  简体中文, 繁體中文. The addon follows your game language.
+  简体中文, 繁體中文. The addon follows your game language, or pick one in the settings.
 
 Supported items and their restore values are in [`Data.lua`](Data.lua); they were checked
 against the Wowhead Forever database (build 1.60.1) and the game's own item data (texts and the
@@ -138,9 +143,9 @@ otherwise the game does not load it.
 | `/fmf probe 5sr` | 30 seconds of casts and regen in the chat, for bug reports |
 | `/fmf selftest` | tries every setting for a moment and lists any error (about 20 s; your settings come back at the end), for bug reports |
 | `/fmf news` | show the "what's new" window of this version again |
+| `/fmf intro` | for testing: show the introduction again |
 | `/fmf log chat` | test whether the addon may send addon messages to your group (an invisible addon message and one visible line "[Full Mana Forever] chat test" in the party or raid chat, also in combat); the answer goes into the log |
 | `/fmf debug` | debug messages on/off |
-| `/fmf scale` | switch an internal scale (only if icons never react, for bug reports) |
 | `/fmf reset` | reset the position |
 | `/fmf reset size` | reset icon size, icon spacing, bar thickness, bar length and the text sizes on the bar |
 
@@ -159,7 +164,7 @@ share the file, if you like.
 ## Development
 
 Plain Lua 5.1, no libraries, no Blizzard templates. Files load in TOC order:
-`Locale.lua` → `Data.lua` → `Regen.lua` → `Spells.lua` → `Profiles.lua` → `Core.lua` → `Options.lua` →
+`Locale.lua` → `Data.lua` → `Regen.lua` → `Spells.lua` → `Profiles.lua` → `Skin.lua` → `Core.lua` → `Options.lua` →
 `Library.lua` → `Diag.lua`.
 
 Tests run outside the game against a small mock of the WoW API:

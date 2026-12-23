@@ -4,7 +4,7 @@ A mana potion, rune, mana gem or your own mana spell (Evocation, Innervate, Mana
 
 ![One fight: the cast cost on the bar, the five-second rule, time to full mana and the mana potion lighting up when it fits](https://raw.githubusercontent.com/KesaObscura/FullManaForever/main/docs/images/full-mana-forever-one-fight.gif)
 
-**New in 1.1.2:** all texts reworked in all 9 languages; tooltips show a setting's default and what a greyed setting needs; item and spell names in your game's language. **1.1.1:** also runs on the WoW Forever 1.60.2 test server (PTR). **1.1.0:** a new settings window with four tabs, a window size of 100 to 150 % for the settings and the item list, and characters with their own settings get them back (since about 20 November they could start on *Shared*). **1.0.6:** runes are safer, they also allow for a rare critical hit of their damage. **1.0.5:** reads the new data of Almanac Forever; "Move texts freely" is now "Texts in their own place". **1.0.4:** time to full mana stays right after a new level or a gear change; new gear items Robes of Insight and Sanctified Orb. **1.0.3:** Dark Sacrifice for undead priests, and more items with the data addon Almanac Forever. **1.0.2:** your own words for "Low mana!" and "Out of mana!". **1.0:** made for the raids: tested in dungeons and on their bosses. Since 0.9.15: Life Tap with its own threshold, "Drink" between fights, a choice of markers on the bar, Burst of Knowledge.
+**New in 1.1.3:** new players see at first a short note under the mana bar that says what it is; the frame locks itself when you unlock it during a fight, and a text you drag no longer sticks to the mouse when a fight starts. **1.1.2:** all texts reworked in all 9 languages; tooltips show a setting's default and what a greyed setting needs; item and spell names in your game's language. **1.1.1:** also runs on the WoW Forever 1.60.2 test server (PTR). **1.1.0:** a new settings window with four tabs, a window size of 100 to 150 % for the settings and the item list, and characters with their own settings get them back (since about 20 November they could start on *Shared*). **1.0.6:** runes are safer, they also allow for a rare critical hit of their damage. **1.0.5:** reads the new data of Almanac Forever; "Move texts freely" is now "Texts in their own place". **1.0.4:** time to full mana stays right after a new level or a gear change; new gear items Robes of Insight and Sanctified Orb. **1.0.3:** Dark Sacrifice for undead priests, and more items with the data addon Almanac Forever. **1.0.2:** your own words for "Low mana!" and "Out of mana!". **1.0:** made for the raids: tested in dungeons and on their bosses. Since 0.9.15: Life Tap with its own threshold, "Drink" between fights, a choice of markers on the bar, Burst of Knowledge.
 
 *The CurseForge app installs the data addon [Almanac Forever](https://www.curseforge.com/wow/addons/almanac-forever) along with it: it adds items Full Mana Forever does not know yet to the item list, marked and switched off until you tick them. Full Mana Forever also works without it.*
 
@@ -60,6 +60,7 @@ Forever's mana regen is continuous: there are no 2-second mana ticks, so classic
 ### Settings, item list and profiles
 
 - **Settings on four tabs:** *Consumables*, *Bar & texts*, *Layout* and *Show & warn*, in a narrower window with one column; the window and the item list can be 100 to 150 % large.
+- **A short introduction for new players.** After the first login one chat line says what the addon does, and a short note under the mana bar explains it at first (until you open the settings, for 10 minutes or a few fights).
 - **Settings that explain themselves.** Hover any option for a short explanation. *Reset position* and *Reset size* undo your experiments in one click.
 - **Items and spells.** See every supported item with icon, restore value and whether you carry it. Turn single items off (for example to save expensive potions) or add a custom item to any category. Your class's mana spells are listed too, each with its own threshold, and if you do not have one yet, the list says why: the level, a talent or the trainer.
 - **Profiles per character.** All characters share one set of settings, or a character gets its own (a copy of the shared ones to start with). Copy the settings of another character in one click, reset a profile or delete the settings of characters you no longer play; one undo if you clicked the wrong one. Language and your custom items stay the same for all.
@@ -95,6 +96,7 @@ Works in combat and follows Forever's addon rules: the right icon lights up at t
 | `/fmf probe` | print a status report for bug reports (also kept in the settings file) |
 | `/fmf selftest` | tries every setting for a moment and lists any error (about 20 s; your settings come back at the end) |
 | `/fmf news` | show the "what's new" window of this version again |
+| `/fmf intro` | for testing: show the introduction again |
 | `/fmf log on` / `/fmf log off` | record casts and regen for a bug report |
 
 The settings are also in *Options → AddOns → Full Mana Forever* and in the addon menu at the minimap (left-click: settings, right-click: items and spells).
@@ -118,7 +120,7 @@ The settings are also in *Options → AddOns → Full Mana Forever* and in the a
 
 ## Tested so far
 
-- **In the live game** since launch (4 Nov) and in the beta, priest level 16–47: in combat, solo, in a party and in full dungeon runs in a group of five (Gnomeregan and more, well over 150 fights and seven bosses recorded without an error).
+- **In the live game** since launch (4 Nov) and in the beta, priest level 16–52: in combat, solo, in a party and in full dungeon runs in a group of five (Gnomeregan and more, well over 150 fights and seven bosses recorded without an error).
 - Potions (also a second potion after the 2-minute cooldown in the same fight), wanding, Eureka! and Inner Focus, Read Leyline on a Skyborne mage.
 - Five-second rule and the regen colours: drinking, Spirit Tap, Read Leyline, Blessing of Wisdom, Mana Spring Totem, Resurrection Sickness; fading out of combat; time to full mana while drinking and in a fight; the cast cost on the bar, also in combat.
 - Profiles across several characters, `/fmf hold`, the icon order, the item list as priest, mage and druid.
@@ -145,13 +147,13 @@ Source code and issues: [GitHub](https://github.com/KesaObscura/FullManaForever)
 Vollständig auf Deutsch · Totalmente en español · Entièrement en français · Полностью на русском · 한국어 완전 지원 · Totalmente em português · 完整简体中文 · 完整繁體中文 — the addon follows your game language.
 
 - **Deutsch:** Zeigt den passenden Manatrank, die Rune, den Manaedelstein oder eigenen Manazauber, sobald er bereit ist und in dein fehlendes Mana passt. Manaleiste mit Fünf-Sekunden-Regel, aktueller Manaregeneration und Zeit bis volles Mana.
-- **Español:** Muestra la poción de maná, runa, gema de maná o hechizo de maná adecuado cuando está listo y cabe en tu maná que falta. Barra de maná con la regla de los cinco segundos, regeneración en vivo y tiempo hasta maná lleno.
+- **Español:** Ilumina la poción, runa, gema o hechizo de maná adecuado cuando está listo y cabe en el maná que te falta. Barra de maná con la regla de los cinco segundos, regeneración en tiempo real y tiempo hasta maná lleno.
 - **Français :** Affiche la bonne potion de mana, rune, gemme de mana ou sort de mana dès qu'il est prêt et tient dans ton mana manquant. Barre de mana avec la règle des cinq secondes, la régénération en direct et le temps avant mana plein.
-- **Русский:** Подсвечивает подходящее зелье маны, руну, камень маны или своё умение, когда оно готово и влезает в недостающую ману. Полоса маны с правилом пяти секунд, текущим регеном и временем до полной маны.
-- **한국어:** 준비되었고 부족한 마나에 딱 맞을 때 알맞은 마나 물약, 룬, 마나석 또는 자신의 마나 주문을 표시합니다. 5초 규칙, 실시간 마나 회복, 마나가 가득 찰 때까지의 시간을 보여 주는 마나 바.
-- **Português:** Mostra a poção de mana, runa, gema de mana ou feitiço de mana certo quando está pronto e cabe na mana que falta. Barra de mana com a regra dos cinco segundos, regeneração ao vivo e tempo até a mana cheia.
-- **简体中文：** 当合适的法力药水、符文、法力宝石或自身法力技能就绪且恰好补满缺失的法力时将其点亮。带五秒规则、实时法力回复和法力回满时间的法力条。
-- **繁體中文：** 當合適的法力藥水、符文、法力寶石或自身法力技能就緒且剛好補滿缺少的法力時將其點亮。帶五秒規則、即時法力回復和法力回滿時間的法力條。
+- **Русский:** Подсвечивает подходящее зелье маны, руну, камень маны или своё заклинание, когда оно готово и влезает в недостающую ману. Полоса маны с правилом пяти секунд, текущим регеном и временем до полной маны.
+- **한국어:** 알맞은 마나 물약, 룬, 마나 보석이나 자신의 마나 주문이 준비되고 부족한 마나를 넘치지 않을 때 켜서 알려 줍니다. 5초 규칙, 실시간 마나 재생, 마나가 가득 찰 때까지의 시간을 보여 주는 마나 바.
+- **Português:** Mostra a poção de mana, runa, gema de mana ou feitiço de mana certo quando está pronto e cabe na mana que falta. Barra de mana com a regra dos cinco segundos, regeneração em tempo real e tempo até a mana encher.
+- **简体中文：** 当合适的法力药水、符文、法力宝石或自身法力法术就绪，且恢复量不超过你缺少的法力时，将其亮起。另有法力条，显示五秒规则、实时法力回复和法力回满时间。
+- **繁體中文：** 當合適的法力藥水、符文、法力寶石或自身法力法術就緒，且恢復量不超過你缺少的法力時，將其亮起。另有法力條，顯示五秒規則、即時法力回復和法力回滿時間。
 
 ## More Forever addons
 

@@ -7,10 +7,14 @@ local function buttons(ns) return M.upvalue(ns.Layout, "buttons") end
 local function slotVisible(ns, i)
   local b = buttons(ns)[i]
   if not b.outer.shown then return false end
+  local lit
   for _, l in ipairs(b.layers) do
-    if l.shown and l.alpha == 1 and b.hp.alpha == 1 then return true, l end
+    if l.shown and l.alpha == 1 and b.hp.alpha == 1 then
+      if lit then error("two icons lit in slot " .. i, 2) end
+      lit = l
+    end
   end
-  return false
+  return lit ~= nil, lit
 end
 local POT = { [3385] = 2 } -- Lesser Mana Potion, restores up to 360 (max)
 
@@ -1481,14 +1485,14 @@ test("login: a short tip only the first time, the version line only when it chan
     return ns, table.concat(M.printed, "\n")
   end
   local ns, out = logins(nil)
-  ok(out:find("unlock", 1, true), "no first-run tip: " .. out)
+  eq(out, "", "a line at the first login (the introduction comes later)")
   eq(ns.acct.seenVersion, ns.VERSION)
   ns, out = logins({ seenVersion = ns.VERSION })
   ok(not out:find(ns.VERSION, 1, true) and not out:find("unlock", 1, true), "login message on every login: " .. out)
   ns, out = logins({ seenVersion = "0.0.1" })
   ok(out:find(ns.VERSION, 1, true), "no line after an update: " .. out)
   ns, out = logins({ dbVersion = 8 })
-  ok(out:find(ns.VERSION, 1, true) and not out:find("unlock", 1, true), "update from 0.8.2 shows the first-run tip: " .. out)
+  ok(out:find(ns.VERSION, 1, true) and not out:find(ns.L.firstRun, 1, true), "update from 0.8.2 shows the first-run tip: " .. out)
 end)
 
 
@@ -4053,4 +4057,305 @@ test("1.0.3: without Almanac Forever, with another format or with a broken libra
     eq(#M.warnings(), 0, "a warning from a broken library")
   end
   _G.AlmanacForever = nil
+end)
+
+-- first acquaintance (1.1.3): the chat line and the note under the bar ------------------------
+local INTRO = "|cff4fa3ffFull Mana Forever|r: "
+local function introLines(ns)
+  local out = {}
+  for _, p in ipairs(M.printed) do
+    if p:find(ns.L.firstRun, 1, true) or p:find(ns.L.introNoMana, 1, true) then out[#out + 1] = p end
+  end
+  return out
+end
+local function tag(ns) return bar(ns).tag end
+-- line 1 in the font's gold, line 2 white
+local function tagText(ns, line2) return ns.L.anchor .. "  ·  /fmf\n|cffebebeb" .. line2 .. "|r" end
+-- n ticks of dt seconds each
+local function run(n, dt)
+  for _ = 1, n do M.state.time = (M.state.time or 100) + (dt or 0.5); M.tick() end
+end
+local function fight(ns)
+  M.state.combat = true; M.Fire("PLAYER_REGEN_DISABLED"); M.tick()
+  M.state.combat = false; M.Fire("PLAYER_REGEN_ENABLED"); M.tick()
+end
+
+test("intro: the line comes after the first loading screen, only on a fresh install", function()
+  local ns = M.load(nil)
+  eq(#introLines(ns), 0, "a line at PLAYER_LOGIN")
+  eq(ns.acct.intro.line, true)
+  M.Fire("PLAYER_ENTERING_WORLD")
+  local lines = introLines(ns)
+  eq(#lines, 1, "no intro line after the loading screen")
+  eq(lines[1], INTRO .. ns.L.firstRun)
+  ok(not lines[1]:find("FMF|r:", 1, true), "short prefix")
+  eq(ns.acct.intro.line, nil, "line still pending")
+  M.Fire("PLAYER_ENTERING_WORLD")
+  eq(#introLines(ns), 1, "the line twice")
+  -- existing settings, flat settings of before 0.8.3, a new character on an existing account
+  for _, saved in ipairs({ { seenVersion = ns.VERSION }, { dbVersion = 8, iconSize = 60 },
+    { seenVersion = "1.1.2", profiles = { Shared = {} }, chars = { ["Old-Forever"] = { profile = "Shared" } } } }) do
+    ns = M.load(saved, { name = "New" })
+    M.Fire("PLAYER_ENTERING_WORLD"); run(3)
+    eq(#introLines(ns), 0, "an intro line on an existing account")
+    eq(ns.acct.intro, nil, "intro state on an existing account")
+    ok(not tag(ns).shown, "the note on an existing account")
+  end
+end)
+
+test("intro: the line waits 10 s, then for the end of a fight, and survives a /reload", function()
+  local pending = {}
+  local function load(saved)
+    local ns = M.load(saved)
+    _G.C_Timer.After = function(sec, f) pending[#pending + 1] = { sec, f } end
+    return ns
+  end
+  local ns = load(nil)
+  M.Fire("PLAYER_ENTERING_WORLD")
+  eq(#pending, 1, "no timer"); eq(pending[1][1], 10, "not 10 s")
+  M.state.combat = true
+  pending[1][2]()
+  eq(#introLines(ns), 0, "printed in a fight")
+  M.state.combat = false; M.Fire("PLAYER_REGEN_ENABLED")
+  eq(#introLines(ns), 1, "not printed after the fight")
+  -- a /reload before the timer ran: still pending, printed after the next loading screen
+  pending = {}
+  ns = load(nil)
+  M.Fire("PLAYER_ENTERING_WORLD")
+  local saved = ns.acct
+  ns = M.load(saved)
+  eq(ns.acct.intro.line, true, "lost on /reload")
+  M.Fire("PLAYER_ENTERING_WORLD")
+  eq(#introLines(ns), 1, "not printed after the /reload")
+end)
+
+test("intro: no mana gets its own line once, the real line waits for a mana character", function()
+  local ns = M.load(nil, { class = "WARRIOR" })
+  M.state.maxMana = 0
+  M.Fire("PLAYER_ENTERING_WORLD"); run(2)
+  local lines = introLines(ns)
+  eq(#lines, 1); eq(lines[1], INTRO .. ns.L.introNoMana)
+  eq(ns.acct.intro.line, true, "the mana line was used up")
+  ok(not tag(ns).shown, "the note on a character without mana")
+  local saved = ns.acct
+  ns = M.load(saved, { class = "WARRIOR", name = "Second" })
+  M.state.maxMana = 0
+  M.Fire("PLAYER_ENTERING_WORLD")
+  eq(#introLines(ns), 0, "a second warrior got a line")
+  ns = M.load(saved, { name = "Third" })
+  M.Fire("PLAYER_ENTERING_WORLD")
+  lines = introLines(ns)
+  eq(#lines, 1); eq(lines[1], INTRO .. ns.L.firstRun)
+end)
+
+test("intro: the real line uses up the no-mana line too", function()
+  local ns = M.load(nil)
+  M.Fire("PLAYER_ENTERING_WORLD")
+  eq(#introLines(ns), 1)
+  eq(ns.acct.intro.noMana, nil, "no-mana line still pending")
+  ns = M.load(ns.acct, { class = "WARRIOR", name = "Second" })
+  M.state.maxMana = 0
+  M.Fire("PLAYER_ENTERING_WORLD")
+  eq(#introLines(ns), 0, "a warrior after a priest got the no-mana line")
+end)
+
+test("intro: the note's text is chosen at most once a second, and again when it appears", function()
+  local ns = M.load(nil); M.tick()
+  eq(tag(ns).text, tagText(ns, ns.L.introTagNone))
+  M.state.bags[3385] = 2
+  M.tick()
+  eq(tag(ns).text, tagText(ns, ns.L.introTagNone), "text chosen again within the second")
+  M.state.time = (M.state.time or 100) + 1; M.tick()
+  eq(tag(ns).text, tagText(ns, ns.L.introTag), "text not chosen again after a second")
+  M.state.bags[3385] = nil
+  ns.db.showBar = false; M.tick(); ns.db.showBar = true; M.tick()
+  eq(tag(ns).text, tagText(ns, ns.L.introTagNone), "text not chosen when it appears again")
+end)
+
+test("intro: the note says 'carry a potion' only when nothing is carried or known", function()
+  local ns = M.load(nil)
+  M.tick()
+  ok(tag(ns).shown, "no note on a fresh install")
+  eq(tag(ns).text, tagText(ns, ns.L.introTagNone))
+  ns = M.load(nil, { bags = POT }); M.tick()
+  eq(tag(ns).text, tagText(ns, ns.L.introTag), "a carried potion")
+  -- a potion above the character's level
+  ns = M.load(nil, { level = 10, minLevel = { [3827] = 22 }, bags = { [3827] = 2 } }); M.tick()
+  eq(tag(ns).text, tagText(ns, ns.L.introTag), "a potion for later")
+  -- a potion of a switched-off group does not count
+  ns = M.load(nil, { bags = POT }); ns.db.enabled.potion = false; M.tick()
+  eq(tag(ns).text, tagText(ns, ns.L.introTagNone), "a switched-off group")
+  -- an own mana spell
+  ns = M.load(nil, { class = "WARLOCK" })
+  spellApis({ 1454 })
+  ns.Spells.Rebuild(); M.tick()
+  eq(tag(ns).text, tagText(ns, ns.L.introTag), "a known spell")
+  noSpellApis()
+end)
+
+test("intro: the note shows only in the default kind of layout, locked, out of combat and fights", function()
+  local cases = {
+    { "locked", false }, { "showBar", false }, { "barStyle", "markers" }, { "barPosition", "above" },
+    { "vertical", true }, { "barFree", true }, { "manaTextOn", false }, { "showIcons", false },
+    { "iconsCombat", true }, { "onlyCombat", true }, { "fadeAlpha", 0.5 }, { "fadeAlpha", 0 },
+  }
+  for _, c in ipairs(cases) do
+    local ns = M.load(nil); M.tick()
+    ok(tag(ns).shown, "not shown before " .. c[1])
+    local old = ns.db[c[1]]
+    ns.db[c[1]] = c[2]; M.tick()
+    ok(not ns.TagFits() and not tag(ns).shown, "shown with " .. c[1])
+    ns.db[c[1]] = old; M.tick()
+    ok(tag(ns).shown, "gone for good after " .. c[1])
+  end
+  local ns = M.load(nil); M.tick()
+  ns.db.textFree, ns.db.textPoints = true, { mana = { 100, 100 } }; M.tick()
+  ok(not tag(ns).shown, "shown with the mana numbers dragged away")
+  ns.db.textFree = false; M.tick()
+  ok(tag(ns).shown)
+  M.state.combat = true; M.tick()
+  ok(not tag(ns).shown, "shown in combat")
+  M.state.combat = false; M.state.maxMana = 0; M.tick()
+  ok(not tag(ns).shown, "shown without mana")
+  M.state.maxMana = 1000
+  for _, kind in ipairs({ "party", "raid", "pvp", "arena", "scenario" }) do
+    M.state.instance = kind; M.tick()
+    ok(not tag(ns).shown, "shown in " .. kind)
+  end
+  M.state.instance = "none"; M.tick()
+  ok(tag(ns).shown, "not back outside")
+end)
+
+test("intro: the note is at least 340 px wide, centred under the mana numbers", function()
+  -- no line limit (it would cut the text)
+  local limited = {}
+  local mt = getmetatable(M.new("probe")).__index
+  local oldML = mt.SetMaxLines
+  mt.SetMaxLines = function(self) limited[self] = true end
+  local ns = M.load(nil); M.tick()
+  mt.SetMaxLines = oldML
+  local b = bar(ns)
+  ok(not limited[b.tag], "the note has a line limit")
+  local p = b.tag.points[1]
+  eq(p[1], "TOP"); eq(p[2], b.text); eq(p[3], "BOTTOM"); eq(p[4], 0)
+  eq(b.text.points[1][2], b.manaBox); eq(b.manaBox.points[1][1], "TOP"); eq(b.manaBox.points[1][2], b)
+  eq(b.manaBox.points[1][4], 0, "the mana numbers off the bar's centre")
+  -- short and long bars (switched-off groups take icon slots away)
+  local seen = {}
+  for _, off in ipairs({ {}, { "rune" }, { "rune", "gem" } }) do
+    ns = M.load(nil, { class = "MAGE" })
+    for _, k in ipairs(off) do ns.db.enabled[k] = false end
+    ns.Layout(true); M.tick()
+    b = bar(ns)
+    seen[b.w] = true
+    eq(b.tag.w, math.max(b.w + 40, 340), "width with a bar of " .. b.w)
+  end
+  ns.db.barLength = 400; ns.Layout(true)
+  eq(bar(ns).tag.w, 440, "a long bar")
+  local n = 0
+  for _ in pairs(seen) do n = n + 1 end
+  ok(n >= 2, "only one bar length tried")
+  -- an unreadable width
+  ns = M.load(nil, { secretGeometry = true }); M.tick()
+  eq(bar(ns).tag.w, 340, "secret width")
+  ns = M.load(nil); M.tick()
+  bar(ns).GetWidth = function() return nil end
+  ns.db.barLength = 500; ns.Layout(true)
+  eq(bar(ns).tag.w, 340, "no width")
+  -- the first mana spell makes the auto bar longer: the note follows
+  ns = M.load(nil, { class = "MAGE" })
+  ns.db.iconSize = 80; ns.Layout(true); M.tick()
+  b = bar(ns)
+  local before = b.w
+  eq(b.tag.w, math.max(before + 40, 340))
+  spellApis({ 12051 })
+  ns.Spells.Rebuild(); ns.Layout(); M.state.manaPct = 0.2; M.tick()
+  ok(b.w > before, "the bar did not grow")
+  eq(b.tag.w, b.w + 40, "the note kept the old width")
+  noSpellApis()
+end)
+
+test("intro: a fight counts only when the note was shown at its start; the 3rd one ends it", function()
+  local ns = M.load(nil); M.tick()
+  local intro = ns.acct.intro
+  fight(ns)
+  eq(intro.tagFights, 1)
+  ok(tag(ns).shown, "not back after the fight")
+  ns.db.showBar = false; M.tick()
+  fight(ns)
+  eq(intro.tagFights, 1, "a fight without the note counted")
+  ns.db.showBar = true; M.tick()
+  fight(ns); eq(intro.tagFights, 2)
+  fight(ns)
+  eq(intro.tagFights, nil, "not ended after 3 fights"); eq(intro.tagSecs, nil)
+  run(5)
+  ok(not tag(ns).shown, "shown after its end")
+end)
+
+test("intro: the note ends on the settings, on unlock, after 10 minutes shown", function()
+  local ns = M.load(nil); M.tick()
+  ns.ToggleOptions(true); M.tick()
+  ok(not tag(ns).shown and ns.acct.intro.tagSecs == nil, "not ended by the settings")
+  for _, cmd in ipairs({ "unlock", "test" }) do
+    ns = M.load(nil); M.tick()
+    SlashCmdList.FULLMANAFOREVER(cmd)
+    SlashCmdList.FULLMANAFOREVER("lock"); M.tick()
+    ok(not tag(ns).shown and ns.acct.intro.tagSecs == nil, "not ended by /fmf " .. cmd)
+  end
+  -- time counts only while it is shown, saved every 10 s, kept over a /reload
+  ns = M.load(nil); M.tick()
+  ns.db.showBar = false
+  run(1500)
+  eq(ns.acct.intro.tagSecs, 0, "time counted while hidden")
+  ns.db.showBar = true
+  run(19)
+  eq(ns.acct.intro.tagSecs, 0, "saved before 10 s")
+  run(2)
+  ok(ns.acct.intro.tagSecs >= 10 and ns.acct.intro.tagSecs < 11, "not saved after 10 s")
+  run(60)
+  local saved = ns.acct
+  ns = M.load(saved); M.tick()
+  ok(saved.intro.tagSecs >= 30, "time lost on /reload")
+  ok(tag(ns).shown, "not shown after the /reload")
+  run(1000)
+  ok(saved.intro.tagSecs and saved.intro.tagSecs >= 500, "ended before 600 s")
+  run(200)
+  ok(saved.intro.tagSecs == nil and not tag(ns).shown, "not ended after 600 s")
+end)
+
+test("intro: account key, profiles do not restart it, /fmf intro does", function()
+  local ns = M.load(nil)
+  ok(ns.Profiles.ACCOUNT.intro, "intro not an account key")
+  M.Fire("PLAYER_ENTERING_WORLD"); M.tick()
+  fight(ns)
+  local P = ns.Profiles
+  P.Use("own"); M.tick()
+  P.Reset(); M.tick()
+  P.Use("shared"); M.tick()
+  P.CopyFrom(P.SHARED)
+  M.tick()
+  local intro = ns.acct.intro
+  eq(intro.line, nil, "the line came back"); eq(intro.tagFights, 1, "fights restarted")
+  SlashCmdList.FULLMANAFOREVER("reset"); M.tick()
+  eq(ns.acct.intro.tagFights, 1, "fights restarted by /fmf reset")
+  ns.ToggleOptions(true); ns.ToggleOptions()
+  SlashCmdList.FULLMANAFOREVER("intro")
+  local fresh = ns.acct.intro
+  eq(fresh.line, true); eq(fresh.noMana, true); eq(fresh.tagSecs, 0); eq(fresh.tagFights, 0); eq(fresh.page, true)
+  M.tick()
+  ok(tag(ns).shown, "the note not back after /fmf intro")
+  ns = M.load(ns.acct)
+  M.Fire("PLAYER_ENTERING_WORLD")
+  eq(#introLines(ns), 1, "the line not back after /fmf intro")
+end)
+
+test("intro: every language has the texts", function()
+  local en = M.load(nil).L
+  for _, loc in ipairs({ "enUS", "deDE", "ruRU", "esES", "esMX", "frFR", "ptBR", "koKR", "zhCN", "zhTW" }) do
+    local L = M.load(nil, { locale = loc }).L
+    for _, k in ipairs({ "firstRun", "introNoMana", "introTag", "introTagNone" }) do
+      ok(type(L[k]) == "string" and L[k] ~= "", loc .. " lacks " .. k)
+    end
+    if loc == "deDE" or loc == "ruRU" then ok(L.introTag ~= en.introTag, loc .. " in English") end
+  end
 end)

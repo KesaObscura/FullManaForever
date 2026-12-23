@@ -533,6 +533,14 @@ function ns.LogCommand(arg)
   end
 end
 
+-- /fmf intro (for testing): the introduction of a fresh install comes again
+function ns.IntroCommand()
+  ns.acct.intro = ns.IntroFresh()
+  ns.Print("introduction reset: the note under the bar shows " .. (ns.TagFits() and "now"
+    or "once it can (alive, character with mana, bar visible, no fading, default layout, frame locked, no fight, no instance)")
+    .. ", the chat line about 10 s after the next /reload or login")
+end
+
 -- the log keeps running across /reload and logins until it is switched off
 local boot = CreateFrame("Frame")
 boot:RegisterEvent("PLAYER_LOGIN")
